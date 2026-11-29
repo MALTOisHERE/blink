@@ -2197,7 +2197,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 420px;
+  max-width: 460px;
 }
 .price-card-name {
   font-size: .85rem;
@@ -2207,27 +2207,52 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   color: var(--text-muted);
   margin-bottom: 10px;
 }
-.price-card-price {
+.price-card-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.25);
+  color: var(--green);
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 2.2rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: -1px;
-  line-height: 1;
-  margin-bottom: 20px;
+  letter-spacing: -.2px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 22px;
 }
-.price-card-period {
-  font-size: .82rem;
-  font-weight: 400;
-  color: var(--text-dim);
-  letter-spacing: 0;
-  margin-left: 6px;
+.price-card-limits {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.price-card-limit {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.price-card-limit-num {
+  font-family: 'Space Grotesk', ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.1;
+  letter-spacing: -.3px;
+  font-variant-numeric: tabular-nums;
+}
+.price-card-limit-label {
+  font-size: .76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 .price-card-features {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px 16px;
+  margin-bottom: 0;
   flex: 1;
 }
 .price-card-features li {
@@ -2296,4 +2321,5 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 }
 @media (max-width: 380px) {
   .features { grid-template-columns: 1fr; }
+  .price-card-limits, .price-card-features { grid-template-columns: 1fr; }
 }
