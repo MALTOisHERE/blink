@@ -2,6 +2,36 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v2.2.0 - 2026-11-29
+
+### Bug Fixes
+
+- Lower file secrets to 5 MB and cap them at 5/day per IP
+
+
+### Documentation
+
+- Update remaining pages, env vars, and docs for the free pivot
+
+- Regenerate changelog for v2.1.1
+
+
+### Features
+
+- Remove Pro UI from the homepage, add a donate link
+
+- Remove Pro tier, licensing, and sign-in - everything is free now
+
+- Replace lemonsqueezy paddle v3 (#8)
+
+
+### Other
+
+- Revert "feat: replace lemonsqueezy paddle v3 (#8)" (#9)
+
+This reverts commit 939065e2b9209045757760c1fc332b9c74e71ad7.
+
+
 ## v2.1.1 - 2026-11-25
 
 ### Bug Fixes
