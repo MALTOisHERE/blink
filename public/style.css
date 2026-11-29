@@ -1696,11 +1696,10 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 .loading-box p { color: var(--text-muted); font-size: .9rem; }
 
 /* These cards sit inside .view-main's 1400px-wide column, same as the
-   about/changelog/index pages' own content - but unlike those, each one
-   holds a single small block of centered text, so left unconstrained it
-   stretches into one huge, mostly-empty glass panel. The OTP/passphrase
-   entry card (.otp-card) is kept full-width on purpose, not an oversight. */
-.reveal-card, .secret-card, .expired-card, .cleared-card, .file-reveal-card {
+   about/changelog/index pages' own content, but each one holds a single
+   small block of centered text, so left unconstrained it stretches into
+   one huge, mostly-empty glass panel. */
+.reveal-card, .secret-card, .expired-card, .cleared-card, .file-reveal-card, .otp-card {
   max-width: 640px;
   margin: 0 auto;
 }
@@ -1896,6 +1895,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  padding-right: 10px;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 .pass-input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
@@ -1906,6 +1906,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   background: transparent;
   margin-bottom: 0;
   text-align: left;
+  padding-right: 0;
 }
 .pass-input-wrap .pass-input:focus { border: none; box-shadow: none; }
 
