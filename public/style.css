@@ -1438,6 +1438,8 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 .btn-github-stars:hover { border-color: var(--green); color: var(--text); }
 .btn-github-stars svg { flex-shrink: 0; }
 .btn-donate {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1449,10 +1451,33 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   font-size: .78rem;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color var(--transition), color var(--transition);
+  transition: border-color var(--transition), color var(--transition), box-shadow var(--transition);
 }
-.btn-donate:hover { border-color: #F5A623; color: var(--text); }
+.btn-donate::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(245,166,35,.6), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.btn-donate:hover {
+  border-color: #F5A623;
+  color: var(--text);
+  box-shadow: 0 0 0 1px rgba(245,166,35,.15), 0 3px 12px rgba(245,166,35,.25);
+}
+.btn-donate:hover::before { animation: donateShine .9s ease; }
 .btn-donate svg { flex-shrink: 0; }
+@keyframes donateShine {
+  from { left: -75%; }
+  to   { left: 125%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-donate::before { display: none; }
+}
 @media (max-width: 760px) { .btn-donate span.label { display: none; } }
 .github-stars-count {
   display: inline-flex;
