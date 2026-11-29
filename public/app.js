@@ -1,9 +1,10 @@
 // ── Homepage: create-secret page ─────────────────────────────────────────────
 // Drives index.html's create flow end to end: client-side AES-256-GCM
 // encryption and the K1/K2 key split, the password generator, file-secret
-// drag/drop, the Pro upgrade/license modal, and the result/rate-limit
-// popups. Nothing here ever sends plaintext or the full key to the server -
-// see encryptSecret()/encryptFile() below for the split itself.
+// drag/drop, and the result/rate-limit popups. Every option here (passphrase,
+// multi-view, 7-day expiry, view notifications) is free for anyone. Nothing
+// here ever sends plaintext or the full key to the server - see
+// encryptSecret()/encryptFile() below for the split itself.
 (() => {
   const MAX_SECRET_BYTES = 10 * 1024; // 10 KB
 
@@ -39,140 +40,6 @@
       openModal(introVideoOverlay);
     }, 1200);
   }
-
-  // ── Pro license state ──────────────────────────────────────────────────────
-  // Checkout URL comes from the server (PRO_CHECKOUT_URL env) so deployments
-  // configure their own store without touching code.
-  let proCheckoutUrl = null;
-  fetch('/api/config')
-    .then(r => r.json())
-    .then(cfg => {
-      proCheckoutUrl = cfg.proCheckoutUrl || null;
-      if (!proCheckoutUrl) {
-        document.getElementById('pro-modal-buy')?.classList.add('hidden');
-      }
-    })
-    .catch(() => {});
-
-  // Pro is gated by a Google-verified session, not a client-held key. The
-  // license key and its Lemon Squeezy instance ID live only on the server
-  // (see server.js); the browser just carries a session cookie automatically
-  // on same-origin requests. This is what stops casual key sharing — a raw
-  // key pasted into a chat is useless without also being the signed-in
-  // Google account it's bound to.
-  let isPro      = false;
-  let isLoggedIn = false;
-  let isOwner    = false;
-  let userEmail  = null;
-
-  async function fetchAuthState() {
-    try {
-      const res = await fetch('/api/auth/me');
-      return await res.json();
-    } catch {
-      return { loggedIn: false };
-    }
-  }
-
-  async function activateLicense(key) {
-    try {
-      const res = await fetch('/api/license/activate', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ licenseKey: key }),
-      });
-      return await res.json();
-    } catch {
-      return { valid: false, error: 'network' };
-    }
-  }
-
-  async function signOutOfGoogle() {
-    // Ends this browser's session only — the license stays bound to the
-    // account server-side, ready to resume Pro on next sign-in with no
-    // need to re-paste the key.
-    try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
-    location.reload();
-  }
-
-  async function deactivatePro() {
-    const ok = await confirmDiscard(
-      'You can re-activate anytime by signing in and pasting the same license key.',
-      'Remove Pro',
-      'Remove Blink Pro?',
-      'Cancel'
-    );
-    if (!ok) return;
-    try { await fetch('/api/license/deactivate', { method: 'POST' }); } catch {}
-    location.reload();
-  }
-
-  function updateProModalState() {
-    const loginSection   = document.getElementById('pro-login-section');
-    const licenseSection = document.getElementById('pro-license-section');
-    const signedInAs     = document.getElementById('pro-signed-in-as');
-    const ownerBadge     = document.getElementById('pro-owner-badge');
-    const keySection     = document.getElementById('pro-key-section');
-    if (isLoggedIn) {
-      loginSection?.classList.add('hidden');
-      licenseSection?.classList.remove('hidden');
-      if (signedInAs) signedInAs.textContent = userEmail ? `Signed in as ${userEmail}` : 'Signed in';
-      ownerBadge?.classList.toggle('hidden', !isOwner);
-      keySection?.classList.toggle('hidden', isOwner);
-    } else {
-      loginSection?.classList.remove('hidden');
-      licenseSection?.classList.add('hidden');
-    }
-  }
-
-  function unlockProUI() {
-    isPro = true;
-    document.querySelectorAll('.pro-lock').forEach(el => { el.classList.add('hidden'); });
-    document.querySelectorAll('.pro-real').forEach(el => { el.classList.remove('hidden'); });
-    const hint = document.querySelector('.file-drop-hint');
-    if (hint) hint.innerHTML = 'Max 25 MB &nbsp;&middot;&nbsp; Encrypted before upload';
-    const cta = document.getElementById('btn-pro-cta');
-    if (cta) {
-      if (isOwner) {
-        cta.textContent = 'Owner account';
-        cta.disabled = false;
-      } else {
-        cta.textContent = 'Remove Pro from my account';
-        cta.disabled = false;
-        cta.classList.add('price-card-cta-remove');
-      }
-    }
-    const freeCta = document.getElementById('free-plan-cta');
-    if (freeCta) freeCta.textContent = 'Included in Pro';
-  }
-
-  fetchAuthState().then(state => {
-    isLoggedIn = state.loggedIn === true;
-    userEmail  = state.email || null;
-    isOwner    = state.isOwner === true;
-    updateProModalState();
-    if (state.isPro) unlockProUI();
-  });
-
-  // Land back here after the Google OAuth redirect with ?auth=success|error
-  (function handleAuthRedirect() {
-    const params = new URLSearchParams(window.location.search);
-    const authResult = params.get('auth');
-    if (!authResult) return;
-    history.replaceState(null, '', window.location.pathname);
-    if (authResult === 'success') {
-      fetchAuthState().then(state => {
-        isLoggedIn = state.loggedIn === true;
-        userEmail  = state.email || null;
-        isOwner    = state.isOwner === true;
-        updateProModalState();
-        if (state.isPro) unlockProUI();
-        showProModal('Blink Pro');
-      });
-    } else {
-      showError('Google sign-in failed. Please try again.');
-    }
-  })();
 
   // ── Link pending guard ─────────────────────────────────────────────────────
   // True after a link is created, false once copied or result hidden voluntarily.
@@ -337,10 +204,10 @@
     'reg', 'inf', 'cpl', 'dll', 'so', 'dylib',
     'jar', 'apk', 'ipa', 'dmg', 'pkg', 'deb', 'rpm',
   ]);
-  // Mirrors server.js's MAX_FILE_CT_LEN(_PRO) - this is just an early,
-  // friendlier rejection before spending time encrypting; the server
-  // re-checks the real ciphertext size regardless and is the actual limit.
-  const maxFileBytes = () => (isPro ? 25 : 2) * 1024 * 1024;
+  // Mirrors server.js's MAX_FILE_CT_LEN - this is just an early, friendlier
+  // rejection before spending time encrypting; the server re-checks the
+  // real ciphertext size regardless and is the actual limit.
+  const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
   let _selectedFile = null;
 
@@ -513,45 +380,19 @@
     });
   }
 
-  // ── Pro modal ──────────────────────────────────────────────────────────────
-  function showProModal(featureName) {
-    document.getElementById('pro-feature-name').textContent =
-      featureName.charAt(0).toUpperCase() + featureName.slice(1);
-    document.getElementById('license-error').classList.add('hidden');
-    updateProModalState();
-    openModal(document.getElementById('pro-overlay'));
-  }
-
-  document.querySelectorAll('[data-pro-feature]').forEach(el => {
-    el.addEventListener('click', e => {
-      e.preventDefault();
-      showProModal(el.dataset.proFeature);
-    });
-  });
-
-  const proOverlay = document.getElementById('pro-overlay');
-  document.getElementById('pro-modal-close').addEventListener('click', () => proOverlay.classList.add('hidden'));
-  proOverlay.addEventListener('click', e => { if (e.target === proOverlay) proOverlay.classList.add('hidden'); });
-
   // ── Rate limit modal ─────────────────────────────────────────────────────
-  // A 429 is rare enough, and important enough to actually read (which plan
-  // tier, when it resets), that it deserves a popup like the Pro modal
-  // instead of a toast that auto-dismisses after 5 seconds.
+  // A 429 is rare enough, and important enough to actually read (when the
+  // daily cap resets), that it deserves a popup instead of a toast that
+  // auto-dismisses after 5 seconds.
   const limitOverlay = document.getElementById('limit-overlay');
-  const limitUpgradeBtn = document.getElementById('limit-modal-upgrade');
-  function showLimitModal(msg, offerUpgrade) {
+  function showLimitModal(msg) {
     document.getElementById('limit-modal-body').textContent = msg;
-    limitUpgradeBtn.classList.toggle('hidden', !offerUpgrade);
     openModal(limitOverlay);
   }
   document.getElementById('limit-modal-close').addEventListener('click', () => limitOverlay.classList.add('hidden'));
-  limitUpgradeBtn.addEventListener('click', () => {
-    limitOverlay.classList.add('hidden');
-    showProModal('Blink Pro');
-  });
   limitOverlay.addEventListener('click', e => { if (e.target === limitOverlay) limitOverlay.classList.add('hidden'); });
 
-  // ── QR code modal (Pro) ─────────────────────────────────────────────────
+  // ── QR code modal ──────────────────────────────────────────────────────
   const qrOverlay = document.getElementById('qr-overlay');
   function showQrModal(link) {
     const wrap = document.getElementById('qr-code-wrap');
@@ -587,45 +428,6 @@
   }
   document.getElementById('result-close').addEventListener('click', closeResult);
   resultOverlay.addEventListener('click', e => { if (e.target === resultOverlay) closeResult(); });
-  document.getElementById('pro-modal-buy').addEventListener('click', () => {
-    if (proCheckoutUrl) window.open(proCheckoutUrl, '_blank', 'noopener');
-  });
-  document.getElementById('pro-sign-out').addEventListener('click', signOutOfGoogle);
-  document.getElementById('btn-pro-cta').addEventListener('click', () => {
-    if (isOwner) {
-      showProModal('Blink Pro'); // nothing to remove, but still reachable for sign out
-    } else if (isPro) {
-      deactivatePro();
-    } else {
-      showProModal('Blink Pro');
-    }
-  });
-
-  const licenseActivateBtn = document.getElementById('license-activate');
-  licenseActivateBtn.addEventListener('click', async () => {
-    const input = document.getElementById('license-input');
-    const errEl = document.getElementById('license-error');
-    const key   = input.value.trim();
-    if (!key) return;
-    errEl.classList.add('hidden');
-    licenseActivateBtn.disabled = true;
-    licenseActivateBtn.textContent = 'Checking…';
-    const result = await activateLicense(key);
-    licenseActivateBtn.disabled = false;
-    licenseActivateBtn.textContent = 'Activate';
-    if (!result.valid) {
-      errEl.textContent = result.error === 'activation_limit'
-        ? 'This license is already linked to another account. If that was you, remove Pro there first, or contact support.'
-        : result.error === 'login_required'
-          ? 'Please sign in with Google first.'
-          : 'That key is not valid. Check it and try again.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-    unlockProUI();
-    proOverlay.classList.add('hidden');
-    showSuccess('Blink Pro activated. All Pro features are unlocked.');
-  });
 
   btnCreate.addEventListener('click', async () => {
     if (linkPending) {
@@ -652,8 +454,8 @@
         showError(`.${ext} files are not allowed for security reasons.`);
         return;
       }
-      if (_selectedFile.size > maxFileBytes()) {
-        showError(`File is too large. Maximum size is ${isPro ? 25 : 2} MB.`);
+      if (_selectedFile.size > MAX_FILE_BYTES) {
+        showError('File is too large. Maximum size is 5 MB.');
         return;
       }
       fileToEncrypt = _selectedFile;
@@ -694,21 +496,18 @@
         payload.mimetype = fileToEncrypt.type || 'application/octet-stream';
       }
 
-      let viewsCount = 1;
-      if (isPro) {
-        viewsCount = parseInt(document.querySelector('input[name="views"]:checked')?.value || '1', 10);
-        if (viewsCount > 1) payload.views = viewsCount;
-        const passphrase = document.getElementById('passphrase-input')?.value || '';
-        if (passphrase) {
-          if (passphrase.length < 4 || passphrase.length > 128) {
-            showError('Passphrase must be between 4 and 128 characters.');
-            return;
-          }
-          payload.passphrase = passphrase;
+      const viewsCount = parseInt(document.querySelector('input[name="views"]:checked')?.value || '1', 10);
+      if (viewsCount > 1) payload.views = viewsCount;
+      const passphrase = document.getElementById('passphrase-input')?.value || '';
+      if (passphrase) {
+        if (passphrase.length < 4 || passphrase.length > 128) {
+          showError('Passphrase must be between 4 and 128 characters.');
+          return;
         }
-        const notifyEmail = document.getElementById('notify-email')?.value.trim() || '';
-        if (notifyEmail) payload.notifyEmail = notifyEmail;
+        payload.passphrase = passphrase;
       }
+      const notifyEmail = document.getElementById('notify-email')?.value.trim() || '';
+      if (notifyEmail) payload.notifyEmail = notifyEmail;
 
       const res = await fetch('/api/secret', {
         method:  'POST',
@@ -722,10 +521,7 @@
           ? 'Too many requests. Please wait a moment and try again.'
           : 'Something went wrong. Please try again.');
         if (res.status === 429) {
-          // Only the free-tier daily cap is actually solved by upgrading -
-          // the per-minute burst limiter applies to every plan alike, so
-          // offering "Upgrade to Pro" there would be a dead end.
-          showLimitModal(message, !isPro && message.startsWith('Free plan is limited'));
+          showLimitModal(message);
         } else {
           showError(message);
         }
@@ -778,27 +574,17 @@
   let _toast = null;
   let _toastTimer = null;
 
-  const CHECK_ICON_HTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>';
-
-  function showToast(msg, type, icon) {
+  function showError(msg) {
     if (_toast) { _toast.remove(); clearTimeout(_toastTimer); }
     _toast = document.createElement('div');
-    _toast.className = `toast ${type}`;
-    _toast.innerHTML = icon + '<span></span><button class="toast-close" aria-label="Dismiss">&times;</button>';
+    _toast.className = 'toast toast-error';
+    _toast.innerHTML = WARN_ICON_HTML + '<span></span><button class="toast-close" aria-label="Dismiss">&times;</button>';
     _toast.querySelector('span').textContent = msg;
     _toast.querySelector('.toast-close').addEventListener('click', hideError);
     document.body.appendChild(_toast);
     void _toast.offsetWidth;
     _toast.classList.add('toast-show');
     _toastTimer = setTimeout(hideError, 5000);
-  }
-
-  function showError(msg) {
-    showToast(msg, 'toast-error', WARN_ICON_HTML);
-  }
-
-  function showSuccess(msg) {
-    showToast(msg, 'toast-success', CHECK_ICON_HTML);
   }
 
   function hideError() {

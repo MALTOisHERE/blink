@@ -56,12 +56,12 @@ _Avoid_: open, view (as a verb), unlock
 The default behavior: a secret created with exactly one view, deleted immediately after its single reveal.
 _Avoid_: single-use, one-time
 
-**Multi-view** (Pro):
+**Multi-view**:
 A secret created with more than one view. Decrements per reveal; deleted after the last one.
 _Avoid_: multiple reads
 
 **Expiry**:
-The time window (1, 6, 24, or 48 hours - 7 days for Pro) after which an unrevealed secret is purged regardless of views remaining.
+The time window (1, 6, 24, 48 hours, or 7 days) after which an unrevealed secret is purged regardless of views remaining.
 _Avoid_: TTL, timeout
 
 **Graceful-restart snapshot**:
@@ -74,7 +74,7 @@ _Avoid_: backup, persistence layer
 A 6-digit code emailed to a recipient, required before reveal when a sender locks a link to a specific recipient's email. Five wrong attempts destroys the secret.
 _Avoid_: verification code, 2FA code
 
-**Passphrase** (Pro):
+**Passphrase**:
 An additional secret string, chosen by the sender, that a recipient must supply before reveal - independent of the link itself.
 _Avoid_: password (reserved for the password-generator feature, a different concept)
 
@@ -87,20 +87,6 @@ _Avoid_: creator, user
 **Recipient**:
 The person who opens a link and reveals the secret.
 _Avoid_: viewer, reader, user
-
-### Pro & licensing
-
-**Pro**:
-The paid tier: unlocks multi-view, passphrase protection, 7-day expiry, and view notifications.
-_Avoid_: premium, paid plan
-
-**Owner account**:
-An email listed in `OWNER_EMAILS`, always treated as Pro with no license key or purchase needed - for the deployment's own operator(s).
-_Avoid_: admin, superuser
-
-**License**:
-A Lemon Squeezy-issued key a Pro account activates once to unlock Pro features, bound to exactly one signed-in account (Activation Limit = 1).
-_Avoid_: subscription, token
 
 ### Browser extension
 

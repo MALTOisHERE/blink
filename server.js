@@ -2,14 +2,18 @@
 
 // ── Blink server ─────────────────────────────────────────────────────────────
 // Express app for the whole backend: creating/revealing view-once encrypted
-// secrets, the optional passphrase/email-OTP gates on a reveal, Pro
-// licensing (Lemon Squeezy) behind Google/GitHub sign-in, rate limiting, and
-// the in-memory store with graceful-restart snapshotting. See the README's
-// "Key architecture" section for the K1-K4 model this file implements; this
-// is the only place K3/K4 and the license store live. AES-GCM decryption
-// itself never happens here, on purpose - this server only ever sees
-// ciphertext and key *halves*, never the complete key or any plaintext; see
-// unmaskK2() below and clientDecrypt() in public/view.js.
+// secrets, the optional passphrase/email-OTP gates on a reveal, rate
+// limiting, and the in-memory store with graceful-restart snapshotting. See
+// the README's "Key architecture" section for the K1-K4 model this file
+// implements; this is the only place K3/K4 live. AES-GCM decryption itself
+// never happens here, on purpose - this server only ever sees ciphertext and
+// key *halves*, never the complete key or any plaintext; see unmaskK2()
+// below and clientDecrypt() in public/view.js.
+//
+// Blink is entirely free - every feature below (passphrase, multi-view,
+// 7-day expiry, view notifications) is available to anyone, no account or
+// payment involved. If you'd like to support development, there's a donate
+// link in the site header.
 
 const express      = require('express');
 const crypto       = require('node:crypto');
@@ -25,25 +29,14 @@ const { version: APP_VERSION } = require('./package.json');
 
 const app = express();
 
-// Every persisted file under the data directory (licenses, secrets/rate-limit
-// snapshots, stats) holds either real credentials or encrypted secret state,
-// so both the directory and the files themselves are created non-world/group
-// readable rather than left to the process umask. Each save goes through a
-// temp-file-then-rename (see saveLicenses() etc. below), so a file that
-// predates this restriction gets corrected to 0600 the next time it's saved,
-// not just on first creation.
+// Every persisted file under the data directory (secrets/rate-limit
+// snapshots, stats) holds encrypted secret state, so both the directory and
+// the files themselves are created non-world/group readable rather than
+// left to the process umask. Each save goes through a temp-file-then-rename
+// (see saveStats() etc. below), so a file that predates this restriction
+// gets corrected to 0600 the next time it's saved, not just on first creation.
 const SENSITIVE_DIR_MODE  = 0o700;
 const SENSITIVE_FILE_MODE = 0o600;
-
-// Every call out to Lemon Squeezy/Google/GitHub below went through plain
-// fetch() with no timeout - if any of those ever hung (not even down, just
-// slow), the request handling it would hang right along with it, for as
-// long as the client stayed connected. AbortSignal.timeout() turns that
-// into a bounded, catchable error instead.
-const EXTERNAL_API_TIMEOUT_MS = 8_000;
-function fetchWithTimeout(url, options = {}) {
-  return fetch(url, { ...options, signal: AbortSignal.timeout(EXTERNAL_API_TIMEOUT_MS) });
-}
 
 // ── Trust reverse proxy (Docker bridge, plus whatever each deployment adds) ─
 // Used to be a bare hop count (`trust proxy, 2`): trusts the 2 rightmost
@@ -205,496 +198,22 @@ if (process.env.NODE_ENV === 'production' && process.env.HOST) {
 const createLimiter = new RateLimiter(60_000,    parseInt(process.env.CREATE_RATE_LIMIT || '10',  10), 'create');
 const readLimiter   = new RateLimiter(60_000,    parseInt(process.env.READ_RATE_LIMIT   || '30',  10), 'read');
 const emailLimiter  = new RateLimiter(3_600_000, parseInt(process.env.EMAIL_RATE_LIMIT  || '3',   10), 'email');
-// Bucketed by the signed-in account, so every session using the same
-// license — however it ended up authenticated — shares one daily quota. This
-// is now a secondary safety net: the real protection is that Pro requires a
-// live session per account (Activation Limit = 1), not a copy-pasteable
-// key. This limiter just guards against runaway/automated abuse of one account.
-const licenseUsageLimiter = new RateLimiter(86_400_000, parseInt(process.env.PRO_USAGE_RATE_LIMIT || '50', 10), 'pro-usage');
-// Free tier has no account concept, so this is bucketed by IP — the only
-// signal available for an anonymous creator.
-const freeUsageLimiter = new RateLimiter(86_400_000, parseInt(process.env.FREE_USAGE_RATE_LIMIT || '5', 10), 'free-usage');
+// Every creator is anonymous (no accounts), so this is bucketed by IP - the
+// only signal available. One tier for everyone now that every feature is free.
+const usageLimiter = new RateLimiter(86_400_000, parseInt(process.env.USAGE_RATE_LIMIT || '20', 10), 'usage');
+// Files cost far more memory/disk per secret than text, so they get their own,
+// tighter daily cap - counted against usageLimiter too, not instead of it.
+const fileLimiter = new RateLimiter(86_400_000, parseInt(process.env.FILE_RATE_LIMIT || '5', 10), 'file');
 
 // All five share one list purely so the snapshot below can loop over them —
 // the limiters themselves are otherwise unrelated and bucket independently.
-const allRateLimiters = [createLimiter, readLimiter, emailLimiter, licenseUsageLimiter, freeUsageLimiter];
+const allRateLimiters = [createLimiter, readLimiter, emailLimiter, usageLimiter, fileLimiter];
 
-// ── Blink Pro licensing (Lemon Squeezy + Google/GitHub Sign-In) ─────────────
-// The license key and its Lemon Squeezy instance ID live ONLY on the server,
-// keyed by a hash of the signed-in account's verified email — never in the
-// browser. The browser only ever holds a signed session cookie proving "this
-// email is logged in right now." Keying by email (rather than a
-// provider-specific account ID) is deliberate: it's what makes Google and
-// GitHub sign-in resolve to the SAME Pro account whenever both are verified
-// for the same address. Two different emails are, correctly, two different
-// accounts — no linking happens unless the email itself matches.
-// A raw license key + instance ID pasted into a chat is just two
-// copy-pasteable strings; a live OAuth login is not something people hand
-// out the same way, which is what actually stops casual key sharing.
-// Set the Lemon Squeezy product's Activation Limit to 1 so a key can only
-// ever be bound to one account (one email) at a time.
-const LS_STORE_ID    = process.env.LS_STORE_ID   ? Number(process.env.LS_STORE_ID)   : null;
-const LS_PRODUCT_ID  = process.env.LS_PRODUCT_ID ? Number(process.env.LS_PRODUCT_ID) : null;
-const PRO_DEV_KEY    = process.env.BLINK_PRO_DEV_KEY || null;
-// Site owner allowlist — these accounts (by email, either sign-in provider)
-// always have Pro, no license or Lemon Squeezy involved. Safer than a shared
-// bearer key for this: even if the env var leaked, it only grants Pro to a
-// specific real, provider-verified email, not to anyone who happens to read
-// the value. Comma-separated in OWNER_EMAILS.
-const OWNER_EMAILS = new Set(
-  (process.env.OWNER_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
-);
-const LICENSE_KEY_RE      = /^[A-Za-z0-9-]{8,64}$/;
-const LICENSE_INSTANCE_RE = /^[A-Za-z0-9-]{1,64}$/;
-const LICENSE_CACHE_TTL = 3_600_000; // 1 hour
-const licenseCache = new Map(); // "key:instanceId" -> { valid, exp }
-
-// The next three functions are thin wrappers around Lemon Squeezy's hosted
-// license API (activate/deactivate/validate a key against their servers) -
-// this app never stores or checks license validity on its own.
-function licenseMetaMatches(data) {
-  return (!LS_STORE_ID   || data?.meta?.store_id   === LS_STORE_ID)
-      && (!LS_PRODUCT_ID || data?.meta?.product_id === LS_PRODUCT_ID);
-}
-
-async function activateLicense(key, instanceName) {
-  const resp = await fetchWithTimeout('https://api.lemonsqueezy.com/v1/licenses/activate', {
-    method:  'POST',
-    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ license_key: key, instance_name: instanceName }),
-  });
-  const data   = await resp.json();
-  const status = data?.license_key?.status;
-  const ok = data?.activated === true
-    && status !== 'expired' && status !== 'disabled'
-    && licenseMetaMatches(data);
-  return { ok, instanceId: data?.instance?.id || null, error: data?.error || null };
-}
-
-async function deactivateLicense(key, instanceId) {
-  await fetchWithTimeout('https://api.lemonsqueezy.com/v1/licenses/deactivate', {
-    method:  'POST',
-    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ license_key: key, instance_id: instanceId }),
-  });
-}
-
-async function checkLicenseInstance(key, instanceId) {
-  if (typeof key !== 'string' || !LICENSE_KEY_RE.test(key)) return false;
-  if (PRO_DEV_KEY && key === PRO_DEV_KEY) return true;
-  if (typeof instanceId !== 'string' || !LICENSE_INSTANCE_RE.test(instanceId)) return false;
-
-  const cacheKey = `${key}:${instanceId}`;
-  const cached = licenseCache.get(cacheKey);
-  if (cached && Date.now() < cached.exp) return cached.valid;
-
-  let valid = false;
-  try {
-    const resp = await fetchWithTimeout('https://api.lemonsqueezy.com/v1/licenses/validate', {
-      method:  'POST',
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ license_key: key, instance_id: instanceId }),
-    });
-    const data   = await resp.json();
-    const status = data?.license_key?.status;
-    valid = data?.valid === true
-      && !!data?.instance
-      && status !== 'expired' && status !== 'disabled'
-      && licenseMetaMatches(data);
-  } catch (err) {
-    logger.error({ err, licenseFragment: key.slice(-6) }, 'license validation request failed');
-    // Lemon Squeezy unreachable: honour a stale cache entry rather than lock out a paying user
-    if (cached) return cached.valid;
-    return false;
-  }
-
-  licenseCache.set(cacheKey, { valid, exp: Date.now() + LICENSE_CACHE_TTL });
-  if (licenseCache.size > 5_000) {
-    licenseCache.delete(licenseCache.keys().next().value);
-  }
-  return valid;
-}
-
-// ── Persistent license store, keyed by a hash of the account's verified email ──
-// { [sha256(email.toLowerCase())]: { licenseKey, instanceId, email, activatedAt } }
-// Never sent to the browser — only the session cookie is. Mirrors the
-// STATS_FILE persistence pattern already used elsewhere in this file.
-const LICENSES_FILE = process.env.LICENSES_FILE || path.join(__dirname, 'data', 'licenses.json');
-let licenses = {};
-
-try {
-  fs.mkdirSync(path.dirname(LICENSES_FILE), { recursive: true, mode: SENSITIVE_DIR_MODE });
-  licenses = JSON.parse(fs.readFileSync(LICENSES_FILE, 'utf8'));
-} catch {}
-
-// One-time migration: older records were keyed by a hash of the Google
-// account's "sub" ID rather than email. Re-key anything we can (every record
-// already stores its email) so Google and GitHub sign-in start resolving to
-// the same account immediately, instead of only for newly-activated licenses.
-{
-  let migrated = false;
-  for (const [oldKey, record] of Object.entries(licenses)) {
-    if (!record?.email) continue;
-    const newKey = emailHash(record.email);
-    if (newKey === oldKey) continue; // already keyed correctly
-    if (licenses[newKey]) {
-      logger.warn({ oldKey, newKey }, 'license migration: email already has a record under the new key, leaving old key in place for manual review');
-      continue;
-    }
-    licenses[newKey] = record;
-    delete licenses[oldKey];
-    migrated = true;
-  }
-  if (migrated) saveLicenses(); // hoisted function, defined just below
-}
-
-function saveLicenses() {
-  try {
-    const tmp = LICENSES_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(licenses, null, 2), { mode: SENSITIVE_FILE_MODE });
-    fs.renameSync(tmp, LICENSES_FILE);
-  } catch (err) {
-    logger.error({ err }, 'failed to persist licenses file');
-  }
-}
-
-// ── Signed session cookies ──────────────────────────────────────────────────
-// Hand-rolled (one HMAC-signed cookie) instead of adding a cookie-parser /
-// express-session dependency for something this simple.
-const SESSION_SECRET     = process.env.SESSION_SECRET || null;
-const SESSION_COOKIE     = 'blink_session';
-const SESSION_MAX_AGE    = 7 * 24 * 3_600_000; // 7 days
-
-// Per-provider, not a single shared name: with one cookie, starting a Google
-// sign-in in one tab and a GitHub sign-in in another (or just retrying)
-// overwrites the first flow's state/verifier before its callback runs,
-// failing it with a false "mismatched state".
-function oauthStateCookieName(provider)    { return `blink_oauth_state_${provider}`; }
-function oauthVerifierCookieName(provider) { return `blink_oauth_verifier_${provider}`; }
-
-// PKCE (RFC 7636): binds the authorization code to this specific browser
-// round-trip, so a code that leaks somewhere along the redirect chain (a
-// referrer header, a proxy log) can't be replayed by someone who doesn't
-// also have the verifier. Both Google and GitHub document support for the
-// S256 challenge method on their standard OAuth authorization-code flow.
-function generatePkcePair() {
-  const verifier  = crypto.randomBytes(32).toString('base64url'); // 43 chars - meets RFC 7636's 43-128 range
-  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
-  return { verifier, challenge };
-}
-
-function parseCookies(header) {
-  // Keys come straight from the raw Cookie header (attacker-controlled).
-  // A null-prototype object means a key like "__proto__" or "constructor"
-  // just becomes an own property, never a prototype-pollution vector.
-  const out = Object.create(null);
-  if (!header) return out;
-  for (const pair of header.split(';')) {
-    const idx = pair.indexOf('=');
-    if (idx === -1) continue;
-    const k = pair.slice(0, idx).trim();
-    const v = pair.slice(idx + 1).trim();
-    if (k) { try { out[k] = decodeURIComponent(v); } catch { out[k] = v; } }
-  }
-  return out;
-}
-
-function signValue(value, secret) {
-  const sig = crypto.createHmac('sha256', secret).update(value).digest('base64url');
-  return `${value}.${sig}`;
-}
-
-function unsignValue(signed, secret) {
-  const idx = signed.lastIndexOf('.');
-  if (idx === -1) return null;
-  const value = signed.slice(0, idx);
-  const sig   = signed.slice(idx + 1);
-  const expected = crypto.createHmac('sha256', secret).update(value).digest('base64url');
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  return value;
-}
-
-// The one identity key shared across every sign-in provider: whichever
-// provider you authenticate with, this is what actually gets looked up in
-// `licenses`. Same verified email -> same hash -> same Pro account.
-function emailHash(email) {
-  return crypto.createHash('sha256').update(String(email).toLowerCase()).digest('hex');
-}
-
-function cookieAttrs(maxAgeSeconds) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  return `HttpOnly${secure}; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
-}
-
-function setSessionCookie(res, subHash, email) {
-  const payload = JSON.stringify({ sub: subHash, email: email || null, exp: Date.now() + SESSION_MAX_AGE });
-  const value   = signValue(Buffer.from(payload).toString('base64url'), SESSION_SECRET);
-  res.append('Set-Cookie', `${SESSION_COOKIE}=${value}; ${cookieAttrs(Math.floor(SESSION_MAX_AGE / 1000))}`);
-}
-
-function clearSessionCookie(res) {
-  res.append('Set-Cookie', `${SESSION_COOKIE}=; ${cookieAttrs(0)}`);
-}
-
-function readSession(req) {
-  if (!SESSION_SECRET) return null;
-  const raw = parseCookies(req.headers.cookie)[SESSION_COOKIE];
-  if (!raw) return null;
-  const encoded = unsignValue(raw, SESSION_SECRET);
-  if (!encoded) {
-    // Signature didn't match — either a forged/tampered cookie, or an old
-    // one signed under a SESSION_SECRET that's since been rotated. Worth
-    // knowing about either way; this is otherwise indistinguishable from
-    // "not logged in" anywhere else in the request's handling.
-    req.log?.warn('session cookie present but signature invalid');
-    return null;
-  }
-  try {
-    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
-    if (typeof payload.sub !== 'string' || typeof payload.exp !== 'number') {
-      req.log?.warn('session cookie present but malformed payload');
-      return null;
-    }
-    if (Date.now() > payload.exp) {
-      req.log?.debug({ account: payload.sub }, 'session cookie expired');
-      return null;
-    }
-    return payload;
-  } catch {
-    req.log?.warn('session cookie present but not valid JSON');
-    return null;
-  }
-}
-
-async function isProForSession(session) {
-  if (!session) return false;
-  if (session.email && OWNER_EMAILS.has(session.email.toLowerCase())) return true;
-  const record = licenses[session.sub];
-  if (!record) return false;
-  return checkLicenseInstance(record.licenseKey, record.instanceId);
-}
-
-// ── Google OAuth (server-side redirect flow — no client-side Google JS SDK,
-// so the strict script-src 'self' CSP never needs loosening) ───────────────
-// See the GitHub OAuth block further down for the second sign-in option;
-// both resolve to the same account whenever the verified email matches.
-const GOOGLE_CLIENT_ID       = process.env.GOOGLE_CLIENT_ID     || null;
-const GOOGLE_CLIENT_SECRET   = process.env.GOOGLE_CLIENT_SECRET || null;
-const GOOGLE_REDIRECT_URI    = process.env.GOOGLE_REDIRECT_URI  || null;
-const GOOGLE_AUTH_CONFIGURED = !!(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && GOOGLE_REDIRECT_URI && SESSION_SECRET);
-
-app.get('/api/auth/google/start', (req, res) => {
-  if (!GOOGLE_AUTH_CONFIGURED) {
-    req.log.warn('google sign-in attempted but not configured on this server');
-    return res.status(503).send('Google sign-in is not configured on this server.');
-  }
-  const state = crypto.randomBytes(24).toString('base64url');
-  const { verifier, challenge } = generatePkcePair();
-  res.append('Set-Cookie', `${oauthStateCookieName('google')}=${state}; ${cookieAttrs(600)}`);
-  res.append('Set-Cookie', `${oauthVerifierCookieName('google')}=${verifier}; ${cookieAttrs(600)}`);
-  const params = new URLSearchParams({
-    client_id:             GOOGLE_CLIENT_ID,
-    redirect_uri:          GOOGLE_REDIRECT_URI,
-    response_type:         'code',
-    scope:                 'openid email',
-    state,
-    prompt:                'select_account',
-    code_challenge:        challenge,
-    code_challenge_method: 'S256',
-  });
-  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
-});
-
-app.get('/api/auth/google/callback', async (req, res) => {
-  res.append('Set-Cookie', `${oauthStateCookieName('google')}=; ${cookieAttrs(0)}`);
-  res.append('Set-Cookie', `${oauthVerifierCookieName('google')}=; ${cookieAttrs(0)}`);
-  if (!GOOGLE_AUTH_CONFIGURED) {
-    req.log.warn('google oauth callback hit but not configured on this server');
-    return res.status(503).send('Google sign-in is not configured on this server.');
-  }
-  const { code, state } = req.query;
-  const cookies = parseCookies(req.headers.cookie);
-  const expectedState = cookies[oauthStateCookieName('google')];
-  const verifier       = cookies[oauthVerifierCookieName('google')];
-  if (!code || !state || !expectedState || state !== expectedState || !verifier) {
-    req.log.warn('google oauth callback rejected: missing or mismatched state');
-    return res.redirect('/?auth=error');
-  }
-
-  try {
-    const tokenResp = await fetchWithTimeout('https://oauth2.googleapis.com/token', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code:          String(code),
-        client_id:     GOOGLE_CLIENT_ID,
-        client_secret: GOOGLE_CLIENT_SECRET,
-        redirect_uri:  GOOGLE_REDIRECT_URI,
-        grant_type:    'authorization_code',
-        code_verifier: verifier,
-      }),
-    });
-    const tokenData = await tokenResp.json();
-    if (!tokenData.id_token) {
-      req.log.warn('google oauth callback: token exchange returned no id_token');
-      return res.redirect('/?auth=error');
-    }
-
-    // Google's own docs call tokeninfo a *debugging* endpoint ("may be
-    // throttled or otherwise subject to intermittent errors" in production)
-    // and don't document it as enforcing exp itself - both checked here
-    // explicitly rather than assumed. The real production-recommended path
-    // is local JWKS verification; tokeninfo is kept for now to avoid adding
-    // a JWT/JWKS dependency, but see the README/issue tracker for this as a
-    // follow-up.
-    const infoResp = await fetchWithTimeout(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokenData.id_token)}`);
-    const info = await infoResp.json();
-    const issuerOk = info.iss === 'https://accounts.google.com' || info.iss === 'accounts.google.com';
-    const expOk    = Number(info.exp) > Date.now() / 1000;
-    if (info.aud !== GOOGLE_CLIENT_ID || info.email_verified !== 'true' || !info.sub || !issuerOk || !expOk) {
-      req.log.warn('google oauth callback: tokeninfo failed verification');
-      return res.redirect('/?auth=error');
-    }
-
-    setSessionCookie(res, emailHash(info.email), info.email);
-    req.log.info({ provider: 'google', emailHash: emailHash(info.email) }, 'oauth login succeeded');
-    res.redirect('/?auth=success');
-  } catch (err) {
-    req.log.error({ err, provider: 'google' }, 'oauth callback failed');
-    res.redirect('/?auth=error');
-  }
-});
-
-// ── GitHub OAuth (same server-side redirect flow as Google) ────────────────
-// Resolves to the exact same account as Google whenever the verified email
-// matches — see emailHash() above and the licenses-store comment. GitHub
-// accounts can have a private primary email, so this requires the
-// "user:email" scope and reads the dedicated /user/emails endpoint rather
-// than the basic /user profile.
-const GITHUB_CLIENT_ID       = process.env.GITHUB_CLIENT_ID     || null;
-const GITHUB_CLIENT_SECRET   = process.env.GITHUB_CLIENT_SECRET || null;
-const GITHUB_REDIRECT_URI    = process.env.GITHUB_REDIRECT_URI  || null;
-const GITHUB_AUTH_CONFIGURED = !!(GITHUB_CLIENT_ID && GITHUB_CLIENT_SECRET && GITHUB_REDIRECT_URI && SESSION_SECRET);
-
-app.get('/api/auth/github/start', (req, res) => {
-  if (!GITHUB_AUTH_CONFIGURED) {
-    req.log.warn('github sign-in attempted but not configured on this server');
-    return res.status(503).send('GitHub sign-in is not configured on this server.');
-  }
-  const state = crypto.randomBytes(24).toString('base64url');
-  const { verifier, challenge } = generatePkcePair();
-  res.append('Set-Cookie', `${oauthStateCookieName('github')}=${state}; ${cookieAttrs(600)}`);
-  res.append('Set-Cookie', `${oauthVerifierCookieName('github')}=${verifier}; ${cookieAttrs(600)}`);
-  const params = new URLSearchParams({
-    client_id:             GITHUB_CLIENT_ID,
-    redirect_uri:          GITHUB_REDIRECT_URI,
-    scope:                 'read:user user:email',
-    state,
-    allow_signup:          'true',
-    code_challenge:        challenge,
-    code_challenge_method: 'S256',
-  });
-  res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
-});
-
-app.get('/api/auth/github/callback', async (req, res) => {
-  res.append('Set-Cookie', `${oauthStateCookieName('github')}=; ${cookieAttrs(0)}`);
-  res.append('Set-Cookie', `${oauthVerifierCookieName('github')}=; ${cookieAttrs(0)}`);
-  if (!GITHUB_AUTH_CONFIGURED) {
-    req.log.warn('github oauth callback hit but not configured on this server');
-    return res.status(503).send('GitHub sign-in is not configured on this server.');
-  }
-  const { code, state } = req.query;
-  const cookies = parseCookies(req.headers.cookie);
-  const expectedState = cookies[oauthStateCookieName('github')];
-  const verifier       = cookies[oauthVerifierCookieName('github')];
-  if (!code || !state || !expectedState || state !== expectedState || !verifier) {
-    req.log.warn('github oauth callback rejected: missing or mismatched state');
-    return res.redirect('/?auth=error');
-  }
-
-  try {
-    const tokenResp = await fetchWithTimeout('https://github.com/login/oauth/access_token', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
-      body: new URLSearchParams({
-        code:          String(code),
-        client_id:     GITHUB_CLIENT_ID,
-        client_secret: GITHUB_CLIENT_SECRET,
-        redirect_uri:  GITHUB_REDIRECT_URI,
-        code_verifier: verifier,
-      }),
-    });
-    const tokenData = await tokenResp.json();
-    if (!tokenData.access_token) {
-      req.log.warn('github oauth callback: token exchange returned no access_token');
-      return res.redirect('/?auth=error');
-    }
-
-    // GitHub's /user endpoint only returns a public email if the account has
-    // one set; the verified primary address lives in /user/emails instead,
-    // and requires its own request with the "user:email" scope.
-    const emailsResp = await fetchWithTimeout('https://api.github.com/user/emails', {
-      headers: {
-        'Authorization': `Bearer ${tokenData.access_token}`,
-        'Accept':        'application/vnd.github+json',
-        'User-Agent':    'blink-app',
-      },
-    });
-    const emails = await emailsResp.json();
-    const primary = Array.isArray(emails)
-      ? emails.find(e => e.primary && e.verified) || emails.find(e => e.verified)
-      : null;
-    if (!primary?.email) {
-      req.log.warn('github oauth callback: no verified email on account');
-      return res.redirect('/?auth=error');
-    }
-
-    setSessionCookie(res, emailHash(primary.email), primary.email);
-    req.log.info({ provider: 'github', emailHash: emailHash(primary.email) }, 'oauth login succeeded');
-    res.redirect('/?auth=success');
-  } catch (err) {
-    req.log.error({ err, provider: 'github' }, 'oauth callback failed');
-    res.redirect('/?auth=error');
-  }
-});
-
-app.get('/api/auth/me', async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  const session = readSession(req);
-  if (!session) return res.json({ loggedIn: false });
-  const isPro   = await isProForSession(session);
-  const isOwner = !!(session.email && OWNER_EMAILS.has(session.email.toLowerCase()));
-  res.json({ loggedIn: true, email: session.email || null, isPro, isOwner });
-});
-
-app.post('/api/auth/logout', (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  const session = readSession(req);
-  clearSessionCookie(res);
-  if (session) req.log.info({ account: session.sub }, 'logged out');
-  res.json({ ok: true });
-});
-
-// Dev-only bypass so the full session -> license flow can be tested locally
-// without real Google/GitHub OAuth credentials. Never registered in production.
-if (process.env.NODE_ENV !== 'production' && PRO_DEV_KEY) {
-  app.get('/api/auth/dev-login', (req, res) => {
-    const devEmail = 'dev@example.com';
-    setSessionCookie(res, emailHash(devEmail), devEmail);
-    req.log.warn('dev-login used: auth bypass session created');
-    res.redirect('/?auth=success');
-  });
-}
-
-// ── Body parsers ─────────────────────────────────────────────────────────────
-// Pro uploads (25 MB files) need a larger limit than everything else. Applied
-// per-route (not globally) so static assets and other endpoints never pay for
-// a session/license lookup on every request.
-const jsonSmall = express.json({ limit: '4mb',  strict: true });
-const jsonLarge = express.json({ limit: '40mb', strict: true });
+// ── Body parser ──────────────────────────────────────────────────────────────
+// 10mb covers the largest allowed file upload (5 MB file, base64-encoded)
+// plus headroom. Applied per-route (not globally) so static assets never pay
+// for parsing a body that isn't there.
+const jsonBody = express.json({ limit: '10mb', strict: true });
 
 // ── Static files (HTML pages served no-store) ──────────────────────────────
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -721,8 +240,8 @@ app.use(express.static(path.join(__dirname, 'public'), {
 // graceful-shutdown moment to snapshot in that case, same as always.
 const secrets     = new Map();
 const MAX_SECRETS      = 10_000;
-// MAX_SECRETS alone doesn't bound memory: a Pro file secret's ciphertext
-// can be ~35MB (base64), so 10,000 of those would be ~350GB, nowhere near
+// MAX_SECRETS alone doesn't bound memory: a file secret's ciphertext can be
+// ~35MB (base64), so 10,000 of those would be ~350GB, nowhere near
 // the container's actual memory limit (512MB by default - see
 // docker-compose.yml). This caps the combined ciphertext size actually
 // held in memory at once, independent of how many secrets that is.
@@ -757,10 +276,9 @@ function capacityExceeded(ciphertextLen) {
   return secrets.size >= MAX_SECRETS
     || totalStoredCiphertextBytes() + ciphertextLen + PER_SECRET_OVERHEAD_BYTES > MAX_TOTAL_CIPHERTEXT_BYTES;
 }
-const ALLOWED_TTL_HOURS     = new Set([1, 6, 24, 48]);
-const ALLOWED_TTL_HOURS_PRO = new Set([1, 6, 24, 48, 168]);
-const DEFAULT_TTL_HOURS = 48;
-const MAX_VIEWS_PRO       = 5;
+const ALLOWED_TTL_HOURS   = new Set([1, 6, 24, 48, 168]);
+const DEFAULT_TTL_HOURS   = 48;
+const MAX_VIEWS           = 5;
 const PASSPHRASE_MIN_LEN  = 4;
 const PASSPHRASE_MAX_LEN  = 128;
 const MAX_AUTH_ATTEMPTS   = 5;
@@ -971,10 +489,8 @@ const K2_B64_LEN  = 44;
 const MIN_CT_LEN      = 24;
 // Max plaintext 10 KB + 16-byte GCM tag → ≤ 13 720 base-64 chars
 const MAX_CT_LEN      = 13_720;
-// Max file 2 MB + 16-byte GCM tag → ≤ 2 796 224 base-64 chars
-const MAX_FILE_CT_LEN = 2_796_224;
-// Pro: max file 25 MB + 16-byte GCM tag → ≤ 34 952 556 base-64 chars
-const MAX_FILE_CT_LEN_PRO = 34_952_556;
+// Max file 5 MB + 16-byte GCM tag → ≤ 6 990 528 base-64 chars
+const MAX_FILE_CT_LEN = 6_990_528;
 const MAX_FILENAME_LEN = 255;
 
 // ── Startup checks ────────────────────────────────────────────────────────────
@@ -1195,97 +711,8 @@ async function sendViewNotification(to, viewsLeft, id) {
   if (error) throw new Error(error.message);
 }
 
-// ── POST /api/license/activate ───────────────────────────────────────────────
-// Requires a verified session (Google or GitHub). Binds the submitted key to
-// THIS account's email — the Lemon Squeezy product's Activation Limit (set
-// to 1) enforces that no other account can ever activate the same key. The
-// key and instance ID are stored server-side only; the browser never
-// receives them.
-app.post('/api/license/activate', createLimiter.middleware(), jsonSmall, async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  const session = readSession(req);
-  if (!session) {
-    return res.status(401).json({ valid: false, error: 'login_required' });
-  }
-
-  const key = typeof req.body?.licenseKey === 'string' ? req.body.licenseKey.trim() : '';
-  if (!LICENSE_KEY_RE.test(key)) {
-    return res.json({ valid: false, error: 'invalid' });
-  }
-
-  const subHash  = session.sub;
-  const existing = licenses[subHash];
-
-  if (PRO_DEV_KEY && key === PRO_DEV_KEY) {
-    licenses[subHash] = { licenseKey: key, instanceId: 'dev', email: session.email || null, activatedAt: Date.now() };
-    saveLicenses();
-    req.log.info({ account: subHash, dev: true }, 'license activated');
-    return res.json({ valid: true });
-  }
-
-  // Already activated with this exact key on this account — nothing to do.
-  if (existing && existing.licenseKey === key) {
-    req.log.info({ account: subHash }, 'license re-activation: already active, no-op');
-    return res.json({ valid: true });
-  }
-
-  // Switching to a different key: free the old slot first (best-effort).
-  if (existing) {
-    try { await deactivateLicense(existing.licenseKey, existing.instanceId); }
-    catch (err) { req.log.error({ err, account: subHash }, 'failed to deactivate previous license before switching keys'); }
-    delete licenses[subHash];
-    req.log.info({ account: subHash }, 'license deactivated (switching keys)');
-  }
-
-  try {
-    const { ok, instanceId, error } = await activateLicense(key, `account-${subHash}`);
-    if (!ok) {
-      saveLicenses();
-      const limitReached = /activation limit/i.test(error || '');
-      req.log.warn({ account: subHash, reason: limitReached ? 'activation_limit' : 'invalid' }, 'license activation rejected');
-      return res.json({ valid: false, error: limitReached ? 'activation_limit' : 'invalid' });
-    }
-    licenses[subHash] = { licenseKey: key, instanceId, email: session.email || null, activatedAt: Date.now() };
-    saveLicenses();
-    req.log.info({ account: subHash }, 'license activated');
-    res.json({ valid: true });
-  } catch (err) {
-    req.log.error({ err, account: subHash }, 'license activation request failed');
-    res.status(503).json({ valid: false, error: 'unavailable' });
-  }
-});
-
-// ── POST /api/license/deactivate ─────────────────────────────────────────────
-// Frees this account's activation slot. No body needed — the server already
-// knows which license belongs to this session.
-app.post('/api/license/deactivate', createLimiter.middleware(), async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  const session = readSession(req);
-  if (!session) {
-    return res.status(401).json({ ok: false });
-  }
-  const record = licenses[session.sub];
-  if (!record) {
-    return res.json({ ok: true });
-  }
-  licenseCache.delete(`${record.licenseKey}:${record.instanceId}`);
-  delete licenses[session.sub];
-  saveLicenses();
-  if (!(PRO_DEV_KEY && record.licenseKey === PRO_DEV_KEY)) {
-    try { await deactivateLicense(record.licenseKey, record.instanceId); }
-    catch (err) { req.log.error({ err, account: session.sub }, 'failed to deactivate license with Lemon Squeezy'); }
-  }
-  req.log.info({ account: session.sub }, 'license deactivated');
-  res.json({ ok: true });
-});
-
 // ── POST /api/secret ────────────────────────────────────────────────────────
-app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
-  const session = readSession(req);
-  req.session = session;
-  req.isPro   = await isProForSession(session);
-  return (req.isPro ? jsonLarge : jsonSmall)(req, res, next);
-}, async (req, res) => {
+app.post('/api/secret', createLimiter.middleware(), jsonBody, async (req, res) => {
   const body = req.body;
   if (!body || typeof body !== 'object') {
     return res.status(400).json({ error: 'Invalid payload.' });
@@ -1297,29 +724,23 @@ app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
     views: viewsRaw, passphrase: passphraseRaw, notifyEmail: notifyEmailRaw,
   } = body;
 
-  const isPro = req.isPro === true;
-  if (isPro) {
-    // Bucketed by the account (already a one-way hash of its verified
-    // email), not the license key — with Activation Limit = 1 the two
-    // are equivalent, and this way the raw key is never touched here.
-    const retryAfter = licenseUsageLimiter.check(req.session.sub);
-    if (retryAfter > 0) {
-      res.setHeader('Retry-After', String(retryAfter));
-      req.log.warn({ limiter: 'pro-usage', account: req.session.sub, retryAfter }, 'rate limit exceeded');
-      return res.status(429).json({ error: 'This license has reached its daily usage limit. Try again tomorrow, or contact support if this seems wrong.' });
-    }
-  } else {
-    const retryAfter = freeUsageLimiter.check(req.ip);
-    if (retryAfter > 0) {
-      res.setHeader('Retry-After', String(retryAfter));
-      req.log.warn({ limiter: 'free-usage', retryAfter }, 'rate limit exceeded');
-      return res.status(429).json({ error: `Free plan is limited to ${freeUsageLimiter.max} secrets per day. Upgrade to Pro for more, or try again tomorrow.` });
-    }
+  const retryAfter = usageLimiter.check(req.ip);
+  if (retryAfter > 0) {
+    res.setHeader('Retry-After', String(retryAfter));
+    req.log.warn({ limiter: 'usage', retryAfter }, 'rate limit exceeded');
+    return res.status(429).json({ error: `Limited to ${usageLimiter.max} secrets per day per IP. Try again tomorrow.` });
   }
   const isFileSecret = isFile === true;
-  const maxCtLen = isFileSecret
-    ? (isPro ? MAX_FILE_CT_LEN_PRO : MAX_FILE_CT_LEN)
-    : MAX_CT_LEN;
+  const maxCtLen = isFileSecret ? MAX_FILE_CT_LEN : MAX_CT_LEN;
+
+  if (isFileSecret) {
+    const fileRetryAfter = fileLimiter.check(req.ip);
+    if (fileRetryAfter > 0) {
+      res.setHeader('Retry-After', String(fileRetryAfter));
+      req.log.warn({ limiter: 'file', retryAfter: fileRetryAfter }, 'rate limit exceeded');
+      return res.status(429).json({ error: `Limited to ${fileLimiter.max} file uploads per day per IP. Try again tomorrow.` });
+    }
+  }
 
   if (
     typeof ciphertext !== 'string' || typeof iv !== 'string' || typeof k2 !== 'string' || typeof k1Hash !== 'string' ||
@@ -1352,16 +773,11 @@ app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
   // recipient with multiple pending secrets match a code to the right link.
   const id = crypto.randomUUID();
 
-  // ── Pro-gated options ──
   let viewsAllowed = 1;
   if (viewsRaw !== undefined) {
     const v = Number(viewsRaw);
-    if (!Number.isInteger(v) || v < 1 || v > MAX_VIEWS_PRO) {
+    if (!Number.isInteger(v) || v < 1 || v > MAX_VIEWS) {
       return res.status(400).json({ error: 'Invalid views value.' });
-    }
-    if (v > 1 && !isPro) {
-      req.log.info({ feature: 'multi-view links' }, 'pro feature blocked: not a pro account');
-      return res.status(403).json({ error: 'pro_required', feature: 'multi-view links' });
     }
     viewsAllowed = v;
   }
@@ -1369,10 +785,6 @@ app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
   let passHash = null;
   let passSalt = null;
   if (passphraseRaw !== undefined) {
-    if (!isPro) {
-      req.log.info({ feature: 'passphrase protection' }, 'pro feature blocked: not a pro account');
-      return res.status(403).json({ error: 'pro_required', feature: 'passphrase protection' });
-    }
     if (typeof passphraseRaw !== 'string' ||
         passphraseRaw.length < PASSPHRASE_MIN_LEN || passphraseRaw.length > PASSPHRASE_MAX_LEN) {
       return res.status(400).json({ error: `Passphrase must be ${PASSPHRASE_MIN_LEN}-${PASSPHRASE_MAX_LEN} characters.` });
@@ -1383,10 +795,6 @@ app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
 
   let notifyEmail = null;
   if (notifyEmailRaw !== undefined) {
-    if (!isPro) {
-      req.log.info({ feature: 'view notifications' }, 'pro feature blocked: not a pro account');
-      return res.status(403).json({ error: 'pro_required', feature: 'view notifications' });
-    }
     if (!resendClient) {
       req.log.warn('view notification requested but RESEND_API_KEY is not configured');
       return res.status(503).json({ error: 'Email is not configured on this server.' });
@@ -1397,15 +805,9 @@ app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
     notifyEmail = notifyEmailRaw;
   }
 
-  if (Number(expiresInRaw) === 168 && !isPro) {
-    req.log.info({ feature: '7-day expiry' }, 'pro feature blocked: not a pro account');
-    return res.status(403).json({ error: 'pro_required', feature: '7-day expiry' });
-  }
-
   // Computed before the OTP email below so the email can tell the recipient
   // how long the link lasts and how many times the sender allowed it to be viewed.
-  const allowedTtl = isPro ? ALLOWED_TTL_HOURS_PRO : ALLOWED_TTL_HOURS;
-  const expiresInHours = allowedTtl.has(Number(expiresInRaw)) ? Number(expiresInRaw) : DEFAULT_TTL_HOURS;
+  const expiresInHours = ALLOWED_TTL_HOURS.has(Number(expiresInRaw)) ? Number(expiresInRaw) : DEFAULT_TTL_HOURS;
   const expiresAt = Date.now() + expiresInHours * 3_600_000;
 
   let otpHash = null;
@@ -1481,7 +883,6 @@ app.post('/api/secret', createLimiter.middleware(), async (req, res, next) => {
   req.log.info({
     secretId:    idFragment(id),
     source:      requestSource(req),
-    isPro,
     isFile:      isFileSecret,
     viewsAllowed,
     expiresInHours,
@@ -1548,7 +949,7 @@ app.get('/api/secret/:id', readLimiter.middleware(), (req, res) => {
     return res.status(400).json({ error: 'Invalid key. The link may be corrupted.' });
   }
 
-  // Passphrase verification (Pro)
+  // Passphrase verification
   if (secret.passHash) {
     const rawHeader = (req.headers['x-passphrase'] || '').trim();
     if (!rawHeader) {
@@ -1622,7 +1023,7 @@ app.get('/api/secret/:id', readLimiter.middleware(), (req, res) => {
     ? { ciphertext: rawCt, iv: secret.iv, k2, isFile: true, filename: secret.filename, mimetype: secret.mimetype }
     : { ciphertext: rawCt, iv: secret.iv, k2, isFile: false };
 
-  // Multi-view (Pro): only destroy once all allowed views are consumed
+  // Multi-view: only destroy once all allowed views are consumed
   secret.viewsLeft = (secret.viewsLeft ?? 1) - 1;
   const viewsLeft = secret.viewsLeft;
   if (viewsLeft <= 0) {
@@ -1642,11 +1043,10 @@ app.get('/api/secret/:id', readLimiter.middleware(), (req, res) => {
 });
 
 // ── GET /api/config ──────────────────────────────────────────────────────────
-// Public frontend configuration. The checkout URL is not a secret (it is a
-// public payment page) — env keeps it configurable per deployment.
+// Public frontend configuration - just the running version today.
 app.get('/api/config', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ proCheckoutUrl: process.env.PRO_CHECKOUT_URL || null, version: APP_VERSION });
+  res.json({ version: APP_VERSION });
 });
 
 // ── GET /api/stats ───────────────────────────────────────────────────────────
@@ -1723,18 +1123,6 @@ if (process.env.NODE_ENV !== 'test') {
   }
   if (!process.env.RESEND_API_KEY) {
     logger.warn('RESEND_API_KEY not set: email OTP feature is disabled');
-  }
-  if (!process.env.LS_STORE_ID || !process.env.LS_PRODUCT_ID) {
-    logger.warn('LS_STORE_ID / LS_PRODUCT_ID not set: Lemon Squeezy keys from ANY store would validate, Pro effectively limited to BLINK_PRO_DEV_KEY');
-  }
-  if (!GOOGLE_AUTH_CONFIGURED) {
-    logger.warn('Google sign-in not fully configured (GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REDIRECT_URI/SESSION_SECRET): Google Pro sign-in is disabled');
-  }
-  if (!GITHUB_AUTH_CONFIGURED) {
-    logger.warn('GitHub sign-in not fully configured (GITHUB_CLIENT_ID/GITHUB_CLIENT_SECRET/GITHUB_REDIRECT_URI/SESSION_SECRET): GitHub Pro sign-in is disabled');
-  }
-  if (!GOOGLE_AUTH_CONFIGURED && !GITHUB_AUTH_CONFIGURED) {
-    logger.warn('No Pro sign-in provider configured: only BLINK_PRO_DEV_KEY dev-login works locally');
   }
   if (process.env.NODE_ENV === 'production' && !process.env.HOST) {
     logger.warn('HOST not set: HTTPS redirect will not work in production');

@@ -24,7 +24,7 @@ process.env.SECRETS_SNAPSHOT_FILE     = SECRETS_SNAPSHOT_FILE;
 process.env.RATE_LIMITS_SNAPSHOT_FILE = RATE_LIMITS_SNAPSHOT_FILE;
 process.env.CREATE_RATE_LIMIT         = '1000';
 process.env.READ_RATE_LIMIT           = '1000';
-process.env.FREE_USAGE_RATE_LIMIT     = '2';
+process.env.USAGE_RATE_LIMIT          = '2';
 
 const { describe, test, after } = require('node:test');
 const assert                    = require('node:assert/strict');
@@ -86,7 +86,7 @@ function clientDecrypt(ciphertextB64, ivB64, k1B64, k2B64) {
 }
 
 describe('Graceful-restart snapshot', () => {
-  test('a pending secret and the free-tier usage count both survive a simulated restart', async () => {
+  test('a pending secret and the daily usage count both survive a simulated restart', async () => {
     cleanupSnapshotFiles();
 
     // ── "Before the deploy" ──────────────────────────────────────────────
@@ -96,7 +96,7 @@ describe('Graceful-restart snapshot', () => {
     assert.equal(createRes.status, 201);
     const { id } = createRes.body;
 
-    // Use up the free-tier daily limit (2) so the restored count can be
+    // Use up the daily limit (2) so the restored count can be
     // checked precisely: the secret above was create #1, this is #2.
     const secondCreate = await request(before.app).post('/api/secret').send(makePayload('second').payload);
     assert.equal(secondCreate.status, 201);
@@ -113,7 +113,7 @@ describe('Graceful-restart snapshot', () => {
     assert.ok(savedSecrets.some(([savedId]) => savedId === id));
 
     const savedLimits = JSON.parse(fs.readFileSync(RATE_LIMITS_SNAPSHOT_FILE, 'utf8'));
-    assert.ok(Array.isArray(savedLimits['free-usage']), 'free-usage limiter state should be serialized by name');
+    assert.ok(Array.isArray(savedLimits.usage), 'usage limiter state should be serialized by name');
 
     // ── Simulate the process exiting and a fresh one starting up ──────────
     delete require.cache[SERVER_PATH];
@@ -128,7 +128,7 @@ describe('Graceful-restart snapshot', () => {
     assert.equal(revealRes.status, 200);
     assert.equal(clientDecrypt(revealRes.body.ciphertext, revealRes.body.iv, k1, revealRes.body.k2), plaintext);
 
-    // The free-tier count (2 used, limit 2) carried over, not reset to 0 -
+    // The daily count (2 used, limit 2) carried over, not reset to 0 -
     // a 3rd create should be rejected immediately on the restored process.
     const thirdCreate = await request(after_.app).post('/api/secret').send(makePayload('third').payload);
     assert.equal(thirdCreate.status, 429);

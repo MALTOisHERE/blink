@@ -40,6 +40,10 @@
             <span class="label">Star</span>
             <span class="github-stars-count" id="github-stars-count"></span>
           </a>
+          <a href="https://buymeacoffee.com/malto" target="_blank" rel="noopener noreferrer" class="btn-donate" aria-label="Support Blink on Buy Me a Coffee">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span class="label">Donate</span>
+          </a>
           <button id="btn-theme-toggle" class="btn-theme-toggle" type="button" aria-label="Switch to dark mode">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           </button>
@@ -56,7 +60,7 @@
       </section>
 
       <nav class="privacy-toc" aria-label="Sections">
-        <p class="privacy-updated">Last updated: October 2026</p>
+        <p class="privacy-updated">Last updated: November 2026</p>
         <ol>
           <li><a href="#never-see">What we never see</a></li>
           <li><a href="#processed">What is processed, and why</a></li>
@@ -77,8 +81,6 @@
         <ul>
           <li><strong>Ciphertext, IV, and masked key half:</strong> held in server memory only (never written to disk), for as long as the secret is unviewed and unexpired. Deleted immediately on first view, or automatically purged at your chosen expiry.</li>
           <li><strong>Recipient email (optional):</strong> if you use the "lock to a recipient" feature, that address is used once to send a one-time verification code via our email provider, Resend. It is not kept beyond the secret's lifetime and is never added to a mailing list.</li>
-          <li><strong>Google or GitHub sign-in (optional, Pro):</strong> we store a one-way hash of your verified email address, plus the address itself, solely to tie a Pro license to your account. Signing in with Google and with GitHub using the same email resolves to the same account and the same license; different emails are different accounts. We never receive or request your Google or GitHub password.</li>
-          <li><strong>Payment details (optional, Pro):</strong> handled entirely by Lemon Squeezy. Blink's own server never receives your card number or billing details.</li>
           <li><strong>IP address:</strong> used transiently for rate limiting (to stop abuse), not logged or stored.</li>
         </ul>
       </section>
@@ -99,8 +101,7 @@
         <h2 class="about-section-title">4. Third parties we rely on</h2>
         <ul>
           <li><strong>Resend</strong>, for sending one-time email codes (only when you use that optional feature).</li>
-          <li><strong>Lemon Squeezy</strong>, for processing Pro subscription payments and license validation.</li>
-          <li><strong>Google</strong>, only if you choose to sign in for Pro.</li>
+          <li><strong>Buy Me a Coffee</strong>, only if you choose to follow the donate link - we don't see or process anything from that page ourselves.</li>
         </ul>
         <p>None of these receive your secret's plaintext, and none are used for advertising or tracking.</p>
       </section>
