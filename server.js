@@ -201,16 +201,19 @@ const emailLimiter  = new RateLimiter(3_600_000, parseInt(process.env.EMAIL_RATE
 // Every creator is anonymous (no accounts), so this is bucketed by IP - the
 // only signal available. One tier for everyone now that every feature is free.
 const usageLimiter = new RateLimiter(86_400_000, parseInt(process.env.USAGE_RATE_LIMIT || '20', 10), 'usage');
+// Files cost far more memory/disk per secret than text, so they get their own,
+// tighter daily cap - counted against usageLimiter too, not instead of it.
+const fileLimiter = new RateLimiter(86_400_000, parseInt(process.env.FILE_RATE_LIMIT || '5', 10), 'file');
 
-// All four share one list purely so the snapshot below can loop over them —
+// All five share one list purely so the snapshot below can loop over them —
 // the limiters themselves are otherwise unrelated and bucket independently.
-const allRateLimiters = [createLimiter, readLimiter, emailLimiter, usageLimiter];
+const allRateLimiters = [createLimiter, readLimiter, emailLimiter, usageLimiter, fileLimiter];
 
 // ── Body parser ──────────────────────────────────────────────────────────────
-// 40mb covers the largest allowed file upload (25 MB file, base64-encoded)
+// 10mb covers the largest allowed file upload (5 MB file, base64-encoded)
 // plus headroom. Applied per-route (not globally) so static assets never pay
 // for parsing a body that isn't there.
-const jsonBody = express.json({ limit: '40mb', strict: true });
+const jsonBody = express.json({ limit: '10mb', strict: true });
 
 // ── Static files (HTML pages served no-store) ──────────────────────────────
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -486,8 +489,8 @@ const K2_B64_LEN  = 44;
 const MIN_CT_LEN      = 24;
 // Max plaintext 10 KB + 16-byte GCM tag → ≤ 13 720 base-64 chars
 const MAX_CT_LEN      = 13_720;
-// Max file 25 MB + 16-byte GCM tag → ≤ 34 952 556 base-64 chars
-const MAX_FILE_CT_LEN = 34_952_556;
+// Max file 5 MB + 16-byte GCM tag → ≤ 6 990 528 base-64 chars
+const MAX_FILE_CT_LEN = 6_990_528;
 const MAX_FILENAME_LEN = 255;
 
 // ── Startup checks ────────────────────────────────────────────────────────────
@@ -729,6 +732,15 @@ app.post('/api/secret', createLimiter.middleware(), jsonBody, async (req, res) =
   }
   const isFileSecret = isFile === true;
   const maxCtLen = isFileSecret ? MAX_FILE_CT_LEN : MAX_CT_LEN;
+
+  if (isFileSecret) {
+    const fileRetryAfter = fileLimiter.check(req.ip);
+    if (fileRetryAfter > 0) {
+      res.setHeader('Retry-After', String(fileRetryAfter));
+      req.log.warn({ limiter: 'file', retryAfter: fileRetryAfter }, 'rate limit exceeded');
+      return res.status(429).json({ error: `Limited to ${fileLimiter.max} file uploads per day per IP. Try again tomorrow.` });
+    }
+  }
 
   if (
     typeof ciphertext !== 'string' || typeof iv !== 'string' || typeof k2 !== 'string' || typeof k1Hash !== 'string' ||

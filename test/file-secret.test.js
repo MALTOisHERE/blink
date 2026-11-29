@@ -10,6 +10,7 @@ process.env.CIPHER_KEY         = 'deadbeef'.repeat(8);
 process.env.CREATE_RATE_LIMIT     = '1000';
 process.env.READ_RATE_LIMIT       = '1000';
 process.env.USAGE_RATE_LIMIT      = '1000';
+process.env.FILE_RATE_LIMIT       = '1000';
 
 const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');

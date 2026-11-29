@@ -21,6 +21,7 @@ services:
       - LOGS_DIR=/data/logs
       - LOG_LEVEL=${LOG_LEVEL:-info}
       - USAGE_RATE_LIMIT=${USAGE_RATE_LIMIT}
+      - FILE_RATE_LIMIT=${FILE_RATE_LIMIT}
     volumes:
       - /var/www/blink/data:/data
     deploy:

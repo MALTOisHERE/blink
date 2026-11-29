@@ -207,7 +207,7 @@
   // Mirrors server.js's MAX_FILE_CT_LEN - this is just an early, friendlier
   // rejection before spending time encrypting; the server re-checks the
   // real ciphertext size regardless and is the actual limit.
-  const MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
   let _selectedFile = null;
 
@@ -455,7 +455,7 @@
         return;
       }
       if (_selectedFile.size > MAX_FILE_BYTES) {
-        showError('File is too large. Maximum size is 25 MB.');
+        showError('File is too large. Maximum size is 5 MB.');
         return;
       }
       fileToEncrypt = _selectedFile;
