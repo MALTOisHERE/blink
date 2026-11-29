@@ -1424,6 +1424,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 .btn-github-stars {
   display: inline-flex;
   align-items: center;
+  height: 32px;
   gap: 6px;
   padding: 4px 6px 4px 10px;
   background: none;
@@ -1442,6 +1443,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   overflow: hidden;
   display: inline-flex;
   align-items: center;
+  height: 32px;
   gap: 6px;
   padding: 4px 10px;
   background: none;
