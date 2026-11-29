@@ -2,9 +2,9 @@
 
 // ── Core secret create/reveal flow ──────────────────────────────────────────
 // Payload validation on POST /api/secret, the full create-then-reveal round
-// trip, view-once deletion, and GET /api/stats. See license.test.js for the
-// Pro-gated features (passphrase, multi-view, 7-day expiry) and otp.test.js
-// for the email-OTP gate - both build secrets through this same endpoint.
+// trip, view-once deletion, and GET /api/stats. See secret-options.test.js
+// for passphrase/multi-view/7-day expiry and otp.test.js for the email-OTP
+// gate - both build secrets through this same endpoint.
 //
 // Set env vars before requiring server (K3/K4/rates read at module load)
 process.env.NODE_ENV          = 'test';
@@ -12,7 +12,7 @@ process.env.SECRET_KEY        = 'test-hmac-secret-key-for-k3';
 process.env.CIPHER_KEY        = 'deadbeef'.repeat(8); // 64 hex chars = 32 bytes
 process.env.CREATE_RATE_LIMIT     = '1000';
 process.env.READ_RATE_LIMIT       = '1000';
-process.env.FREE_USAGE_RATE_LIMIT = '1000';
+process.env.USAGE_RATE_LIMIT      = '1000';
 
 const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');

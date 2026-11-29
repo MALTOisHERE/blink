@@ -1,17 +1,17 @@
 'use strict';
 
-// ── Free-tier rate-limit message ─────────────────────────────────────────────
-// Deliberately low free-tier limit so this test can actually trip it —
+// ── Daily rate-limit message ─────────────────────────────────────────────────
+// Deliberately low daily limit so this test can actually trip it —
 // regression coverage for a real bug: the frontend used to show a generic
 // "too many requests" message for every 429, masking the server's real one
-// (the free-tier daily cap). This asserts the server's response body directly.
-process.env.NODE_ENV              = 'test';
-process.env.SECRET_KEY            = 'test-hmac-secret-key-for-k3';
-process.env.CIPHER_KEY            = 'deadbeef'.repeat(8);
-process.env.FREE_USAGE_RATE_LIMIT = '2';
-process.env.EMAIL_RATE_LIMIT      = '1000'; // not under test here
-process.env.CREATE_RATE_LIMIT     = '1000'; // keep the burst limiter out of the way
-process.env.READ_RATE_LIMIT       = '1000';
+// (the daily per-IP cap). This asserts the server's response body directly.
+process.env.NODE_ENV          = 'test';
+process.env.SECRET_KEY        = 'test-hmac-secret-key-for-k3';
+process.env.CIPHER_KEY        = 'deadbeef'.repeat(8);
+process.env.USAGE_RATE_LIMIT  = '2';
+process.env.EMAIL_RATE_LIMIT  = '1000'; // not under test here
+process.env.CREATE_RATE_LIMIT = '1000'; // keep the burst limiter out of the way
+process.env.READ_RATE_LIMIT   = '1000';
 
 const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');
@@ -38,14 +38,14 @@ function makePayload(plaintext = 'test secret value') {
   };
 }
 
-describe('Free-tier daily limit message', () => {
-  test('the 3rd secret of the day for a free account returns the real daily-cap message, not a generic one', async () => {
+describe('Daily limit message', () => {
+  test('the 3rd secret of the day from one IP returns the real daily-cap message, not a generic one', async () => {
     await request(app).post('/api/secret').send(makePayload());
     await request(app).post('/api/secret').send(makePayload());
     const res = await request(app).post('/api/secret').send(makePayload());
 
     assert.equal(res.status, 429);
-    assert.match(res.body.error, /Free plan is limited to 2 secrets per day/);
+    assert.match(res.body.error, /Limited to 2 secrets per day per IP/);
     assert.ok(res.headers['retry-after']);
   });
 });

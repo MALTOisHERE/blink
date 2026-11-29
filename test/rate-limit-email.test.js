@@ -21,7 +21,7 @@ process.env.CIPHER_KEY            = 'deadbeef'.repeat(8);
 process.env.RESEND_API_KEY        = 'test-resend-key';
 process.env.RESEND_BASE_URL       = `http://127.0.0.1:${MOCK_RESEND_PORT}`;
 process.env.EMAIL_RATE_LIMIT      = '1';
-process.env.FREE_USAGE_RATE_LIMIT = '1000'; // not under test here
+process.env.USAGE_RATE_LIMIT      = '1000'; // not under test here
 process.env.CREATE_RATE_LIMIT     = '1000';
 process.env.READ_RATE_LIMIT       = '1000';
 
