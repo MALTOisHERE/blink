@@ -16,24 +16,11 @@ services:
       - EMAIL_FROM=${EMAIL_FROM:-Blink <noreply@yourdomain.com>}
       - LOGO_URL=${LOGO_URL}
       - STATS_FILE=/data/stats.json
-      - LICENSES_FILE=/data/licenses.json
       - SECRETS_SNAPSHOT_FILE=/data/secrets-snapshot.json
       - RATE_LIMITS_SNAPSHOT_FILE=/data/rate-limits-snapshot.json
       - LOGS_DIR=/data/logs
       - LOG_LEVEL=${LOG_LEVEL:-info}
-      - LS_STORE_ID=${LS_STORE_ID}
-      - LS_PRODUCT_ID=${LS_PRODUCT_ID}
-      - PRO_CHECKOUT_URL=${PRO_CHECKOUT_URL}
-      - PRO_USAGE_RATE_LIMIT=${PRO_USAGE_RATE_LIMIT}
-      - FREE_USAGE_RATE_LIMIT=${FREE_USAGE_RATE_LIMIT}
-      - OWNER_EMAILS=${OWNER_EMAILS}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
-      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
-      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
-      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
-      - GITHUB_REDIRECT_URI=${GITHUB_REDIRECT_URI}
-      - SESSION_SECRET=${SESSION_SECRET}
+      - USAGE_RATE_LIMIT=${USAGE_RATE_LIMIT}
     volumes:
       - /var/www/blink/data:/data
     deploy:

@@ -237,8 +237,8 @@ app.use(express.static(path.join(__dirname, 'public'), {
 // graceful-shutdown moment to snapshot in that case, same as always.
 const secrets     = new Map();
 const MAX_SECRETS      = 10_000;
-// MAX_SECRETS alone doesn't bound memory: a Pro file secret's ciphertext
-// can be ~35MB (base64), so 10,000 of those would be ~350GB, nowhere near
+// MAX_SECRETS alone doesn't bound memory: a file secret's ciphertext can be
+// ~35MB (base64), so 10,000 of those would be ~350GB, nowhere near
 // the container's actual memory limit (512MB by default - see
 // docker-compose.yml). This caps the combined ciphertext size actually
 // held in memory at once, independent of how many secrets that is.
