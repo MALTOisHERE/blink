@@ -1168,11 +1168,6 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   line-height: 1.7;
   margin-bottom: 20px;
 }
-/* Caps these at the same width as the homepage's own .pricing section
-   (760px), so a card isn't stretched edge-to-edge now that .about-main
-   itself is as wide as .main - matches index.html's price cards exactly. */
-.about-pricing-grid { max-width: 760px; margin: 28px auto 0; }
-
 /* ── FAQ ── */
 .faq {
   margin-top: 40px;
