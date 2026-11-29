@@ -780,12 +780,6 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   transition: var(--transition);
 }
 .qr-btn:hover { border-color: var(--border-hi); color: var(--text); background: var(--surface-3); }
-.qr-btn.pro-lock {
-  border-style: dashed;
-  border-color: var(--border-hi);
-  color: var(--text-dim);
-}
-.qr-btn.pro-lock:hover { border-color: rgba(97,207,90,.4); color: var(--text-muted); }
 
 .qr-code-wrap {
   display: flex;
@@ -1448,6 +1442,23 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 }
 .btn-github-stars:hover { border-color: var(--green); color: var(--text); }
 .btn-github-stars svg { flex-shrink: 0; }
+.btn-donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--transition), color var(--transition);
+}
+.btn-donate:hover { border-color: #F5A623; color: var(--text); }
+.btn-donate svg { flex-shrink: 0; }
+@media (max-width: 760px) { .btn-donate span.label { display: none; } }
 .github-stars-count {
   display: inline-flex;
   align-items: center;
@@ -2085,218 +2096,6 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 }
 .btn-download-file:hover { filter: brightness(1.1); box-shadow: 0 6px 28px rgba(97,207,90,.38); }
 
-/* ── Pro badges & locked features ── */
-.pro-badge {
-  display: inline-block;
-  font-size: .58rem;
-  font-weight: 800;
-  letter-spacing: .08em;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #61cf5a, #8df589);
-  color: #000;
-  line-height: 1.2;
-  vertical-align: middle;
-}
-.pill-locked {
-  display: flex;
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: inherit;
-}
-.pill-locked span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 14px;
-  border: 1px dashed var(--border-hi);
-  border-radius: 99px;
-  font-size: .81rem;
-  color: var(--text-dim);
-  background: var(--well-bg);
-  transition: var(--transition);
-  user-select: none;
-}
-.pill-locked:hover span {
-  border-color: rgba(97,207,90,.4);
-  color: var(--text-muted);
-}
-.pill-locked svg { opacity: .7; }
-.pro-field-lock {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  background: var(--well-bg);
-  border: 1px dashed var(--border-hi);
-  border-radius: var(--radius-sm);
-  padding: 11px 14px;
-  color: var(--text-dim);
-  font-family: inherit;
-  font-size: .88rem;
-  cursor: pointer;
-  transition: var(--transition);
-  text-align: left;
-}
-.pro-field-lock:hover {
-  border-color: rgba(97,207,90,.35);
-  color: var(--text-muted);
-}
-.pro-field-lock-text { flex: 1; }
-.btn-link-pro {
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: inherit;
-  font-size: inherit;
-  color: var(--text-dim);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: color var(--transition);
-}
-.btn-link-pro:hover { color: var(--text-muted); }
-
-/* ── License activation ── */
-.modal-license {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-}
-.modal-license input {
-  flex: 1;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
-  font-size: .78rem;
-  padding: 10px 12px;
-  outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-.modal-license input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
-.modal-license input::placeholder { color: var(--text-dim); font-family: 'IBM Plex Sans', system-ui, sans-serif; }
-.modal-license button {
-  flex-shrink: 0;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #61cf5a, #4db849);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: #000;
-  font-family: inherit;
-  font-size: .82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: filter var(--transition);
-}
-.modal-license button:hover { filter: brightness(1.08); }
-.modal-license button:disabled { opacity: .5; cursor: wait; }
-.license-error { color: var(--danger); }
-
-/* ── Google sign-in ── */
-.btn-google-signin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 14px;
-  padding: 11px 16px;
-  background: #3c3c3c;
-  border: 1px solid rgba(255,255,255,.25);
-  border-radius: var(--radius-sm);
-  color: #e3e3e3;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  font-size: .88rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: box-shadow var(--transition), transform var(--transition);
-}
-.btn-google-signin:hover { box-shadow: 0 2px 10px rgba(0,0,0,.25); transform: translateY(-1px); }
-.btn-google-signin svg { flex-shrink: 0; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn-google-signin {
-    background: #fff;
-    border-color: rgba(0,0,0,.1);
-    color: #3c4043;
-  }
-  :root:not([data-theme="light"]) .btn-google-signin:hover { box-shadow: 0 2px 10px rgba(0,0,0,.25); }
-}
-:root[data-theme="dark"] .btn-google-signin {
-  background: #fff;
-  border-color: rgba(0,0,0,.1);
-  color: #3c4043;
-}
-:root[data-theme="dark"] .btn-google-signin:hover { box-shadow: 0 2px 10px rgba(0,0,0,.25); }
-.btn-github-signin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 10px;
-  padding: 11px 16px;
-  background: #24292f;
-  border: 1px solid rgba(255,255,255,.1);
-  border-radius: var(--radius-sm);
-  color: #fff;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  font-size: .88rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: box-shadow var(--transition), transform var(--transition);
-}
-.btn-github-signin:hover { box-shadow: 0 2px 10px rgba(0,0,0,.25); transform: translateY(-1px); }
-.btn-github-signin svg { flex-shrink: 0; }
-#pro-signed-in-as { color: var(--text); font-weight: 600; }
-.pro-signed-in-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.btn-sign-out {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  padding: 5px 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: .74rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: var(--transition);
-}
-.btn-sign-out:hover {
-  border-color: rgba(239,68,68,.35);
-  color: var(--danger);
-  background: rgba(239,68,68,.06);
-}
-.btn-sign-out svg { flex-shrink: 0; }
-
-.pro-owner-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  padding: 10px 14px;
-  background: var(--green-dim);
-  border: 1px solid rgba(97,207,90,.3);
-  border-radius: var(--radius-sm);
-  color: var(--green);
-  font-size: .82rem;
-  font-weight: 600;
-}
-.pro-owner-badge svg { flex-shrink: 0; }
-
 /* ── Pricing ── */
 .extension-section {
   margin: 48px auto 0;
@@ -2385,9 +2184,8 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   margin-bottom: 28px;
 }
 .pricing-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  display: flex;
+  justify-content: center;
   text-align: left;
 }
 .price-card {
@@ -2398,21 +2196,8 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   padding: 28px 26px;
   display: flex;
   flex-direction: column;
-}
-.price-card-pro {
-  border: 1.5px solid #61cf5a;
-}
-.price-card-flag {
-  position: absolute;
-  top: -10px;
-  right: 20px;
-  font-size: .62rem;
-  font-weight: 800;
-  letter-spacing: .1em;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: linear-gradient(135deg, #61cf5a, #8df589);
-  color: #000;
+  width: 100%;
+  max-width: 420px;
 }
 .price-card-name {
   font-size: .85rem;
@@ -2464,78 +2249,11 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   transform: rotate(-45deg);
   opacity: .8;
 }
-.price-card-cta {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  padding: 11px;
-  border-radius: var(--radius-sm);
-  font-size: .88rem;
-  font-weight: 600;
-  font-family: inherit;
-  line-height: 1.3;
-}
-.price-card-cta-current {
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-}
-.price-card-cta-pro {
-  background: linear-gradient(135deg, #61cf5a, #4db849);
-  border: none;
-  color: #000;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba(97,207,90,.22);
-  transition: filter var(--transition), box-shadow var(--transition);
-}
-.price-card-cta-pro:hover { filter: brightness(1.08); box-shadow: 0 6px 28px rgba(97,207,90,.35); }
-.price-card-cta-pro:disabled {
-  cursor: default;
-  filter: none;
-  box-shadow: none;
-  transform: none;
-}
-.price-card-cta-remove {
-  background: rgba(239,68,68,.08) !important;
-  color: var(--danger) !important;
-  box-shadow: none !important;
-}
-.price-card-cta-remove:hover {
-  background: rgba(239,68,68,.14) !important;
-  filter: none !important;
-}
-
-@media (max-width: 640px) {
-  /* Cards stay cards, but swipe left/right instead of stacking vertically.
-     Each card takes most of the width so the next one peeks at the edge,
-     signaling there's more to swipe to. */
-  .pricing-grid {
-    display: flex;
-    grid-template-columns: unset;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* overflow-x: auto forces overflow-y to clip too (can't mix auto/visible
-       per spec), which cuts off the "PRO" badge poking above the card's top
-       edge. Top padding gives it room. */
-    padding-top: 18px;
-    padding-bottom: 2px;
-  }
-  .pricing-grid::-webkit-scrollbar { display: none; }
-  .price-card {
-    scroll-snap-align: start;
-    flex: 0 0 86%;
-  }
-}
-
 /* ── Micro-interactions ── */
 .btn-primary:active,
 .copy-link-btn:active,
 .btn-copy-secret:active,
-.btn-download-file:active,
-.price-card-cta-pro:active { transform: scale(.98); }
+.btn-download-file:active { transform: scale(.98); }
 .card { transition: box-shadow .3s ease; }
 @keyframes checkPop {
   0%   { transform: scale(0); }
