@@ -34,7 +34,7 @@ The server gates every reveal (it decides whether to release `K2` at all), but i
 - **Configurable expiry** - choose 1, 6, 24, or 48 hours; unviewed secrets are automatically purged at expiry
 - **Email verification (optional)** - lock a link to a specific recipient; they must enter a 6-digit code sent to their inbox to reveal the secret. Wrong code 5 times → secret self-destructs
 - **Password generator** - configurable length, charset, with strength meter
-- **Browser extension** - create a link from the popup, the right-click menu, or a floating button on any text selection, without opening the site (see below)
+- **Browser extension** - create a link from the popup, the right-click menu, or a floating button on any text selection, without opening the site ([separate repo](https://github.com/MALTOisHERE/blink-extension))
 - **Light/dark theme** - defaults to light, remembers your choice
 - **Rate limited** - 10 creates / 30 reads per minute per IP; 3 email OTPs per hour per IP
 - **No database** - in-memory store, ephemeral by design. Both pending secrets and rate-limiter state (daily usage counts, burst windows) survive a graceful restart (a deploy) via a snapshot to disk, deleted the moment it's reloaded - but a hard crash or `SIGKILL` still loses everything in memory, by design, same as always
@@ -51,7 +51,7 @@ Same encryption model as the website - the secret is encrypted locally before an
 - **Floating selection button** - a small button appears next to any text you select on a page; click it for the same one-click link
 - **Options page** - toggle the right-click menu and the floating button independently, pick a theme
 
-The extension talks directly to `blink.malto.icu`'s API (`host_permissions` in `extension/manifest.json`); it needs no server-side changes and ships from the `extension/` directory in this repo, versioned separately from the web app.
+The extension talks directly to `blink.malto.icu`'s API (`host_permissions` in `manifest.json`); it needs no server-side changes and lives in its own repo, [blink-extension](https://github.com/MALTOisHERE/blink-extension), versioned separately from the web app.
 
 ## Key architecture
 
@@ -148,7 +148,6 @@ The test that usually settles `feat` vs `fix`: if this commit didn't exist, woul
 - **`build.yml`**: manual only. Actions tab → "Build and Publish Image" → "Run workflow". Runs its own lint+test first (same pattern as `release.yml`), then builds the Docker image and publishes it to GHCR as both `ghcr.io/maltoishere/blink:latest` and `ghcr.io/maltoishere/blink:<short-sha>` of whichever commit it was run against.
 - **`release.yml`**: manual only. Actions tab → "Release" → "Run workflow" → pick `patch`/`minor`/`major`. Runs lint+test first, then bumps `package.json`'s version via `npm version`, commits, tags (`vX.Y.Z`), regenerates `CHANGELOG.md` and the `/changelog` page's data (via [git-cliff](https://git-cliff.org), parsing conventional-commit prefixes per `cliff.toml`/`cliff-site.toml`), pushes both commits and the tag, and publishes a GitHub Release with auto-generated notes. This only versions the source; it doesn't build or deploy.
 - **`deploy.yml`**: manual only, intentionally decoupled from both releases and builds (cutting a version, building an image, and deploying are three separate decisions). Takes an optional `tag` input (default `latest`). Set it to any earlier build's short SHA (shown in that build's "Image publish summary") to roll back to that exact image instead - either way, the image must already exist on GHCR (published by `build.yml`) or the pull fails. SSHes into the VPS, syncs `docker-compose.yml` (via `git fetch` + `reset --hard`, never a plain `git pull`, so a dirty VPS checkout can never block a deploy), logs into GHCR with that run's own short-lived `GITHUB_TOKEN`, then pulls and restarts the requested image tag. Needs `VPS_HOST`, `VPS_USER`, and `VPS_SSH_KEY` set as repo secrets (Settings → Secrets and variables → Actions).
-- **`deploy-beszel.yml`**: manual only, separate from `deploy.yml` on purpose (the [Beszel monitoring stack](monitoring/beszel/README.md) is host infrastructure, not part of the Blink app, so it updates on its own schedule). Reuses the same three VPS secrets. See `monitoring/beszel/README.md` for the one-time setup this assumes is already done.
 
 ### nginx config
 
@@ -220,22 +219,12 @@ blink/
 │   ├── manifest.json      # PWA manifest
 │   ├── sw.js / register-sw.js  # Offline-capable service worker
 │   └── fonts/              # Self-hosted woff2 files
-├── extension/             # Chrome/Firefox browser extension (Manifest V3)
-│   ├── manifest.json      # Permissions, content script, options page
-│   ├── background.js      # Service worker: context menu, link creation, clipboard
-│   ├── content.js         # Floating button on text selection
-│   ├── popup.html / popup.js / popup.css    # Toolbar popup (create + password tabs)
-│   ├── options.html / options.js / options.css  # Settings page (toggles, theme)
-│   └── crypto.js / config.js  # Shared encryption + API config with the website
 ├── .github/workflows/
 │   ├── ci.yml            # Lint, test, audit on every push/PR to main
 │   ├── codeql.yml        # Static security analysis
 │   ├── build.yml         # Manual: build + publish the Docker image to GHCR
 │   ├── release.yml       # Manual: bump version, tag, publish a GitHub Release
-│   ├── deploy.yml        # Manual: pull + restart the published image on the VPS
-│   └── deploy-beszel.yml # Manual: update the Beszel monitoring stack (separate from the app deploy)
-├── monitoring/
-│   └── beszel/           # VPS monitoring (hub + agent), not part of the Blink app itself
+│   └── deploy.yml        # Manual: pull + restart the published image on the VPS
 ├── Dockerfile
 ├── docker-compose.yml
 ├── cliff.toml            # git-cliff config for CHANGELOG.md

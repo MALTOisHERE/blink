@@ -21,7 +21,7 @@ Please do not open a public GitHub issue for security reports.
 
 ## Scope
 
-In scope: the Blink web app (`blink.malto.icu`), its API, and the browser extension in `extension/`.
+In scope: the Blink web app (`blink.malto.icu`), its API, and the browser extension ([blink-extension](https://github.com/MALTOisHERE/blink-extension)).
 
 Out of scope: third-party services Blink depends on (Cloudflare, Resend), social engineering, and denial-of-service testing against the live instance - use a local/self-hosted copy for load testing.
 

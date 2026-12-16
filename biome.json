@@ -35,17 +35,5 @@
 		"formatter": {
 			"enabled": true
 		}
-	},
-	"overrides": [
-		{
-			"includes": ["extension/config.js", "extension/crypto.js"],
-			"linter": {
-				"rules": {
-					"correctness": {
-						"noUnusedVariables": "off"
-					}
-				}
-			}
-		}
-	]
+	}
 }
