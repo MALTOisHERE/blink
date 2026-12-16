@@ -35,6 +35,7 @@ The server gates every reveal (it decides whether to release `K2` at all), but i
 - **Email verification (optional)** - lock a link to a specific recipient; they must enter a 6-digit code sent to their inbox to reveal the secret. Wrong code 5 times → secret self-destructs
 - **Password generator** - configurable length, charset, with strength meter
 - **Browser extension** - create a link from the popup, the right-click menu, or a floating button on any text selection, without opening the site ([separate repo](https://github.com/MALTOisHERE/blink-extension))
+- **CLI** - create and reveal secrets from the terminal, same encryption and key split as the website ([separate repo](https://github.com/MALTOisHERE/blink-cli))
 - **Light/dark theme** - defaults to light, remembers your choice
 - **Rate limited** - 10 creates / 30 reads per minute per IP; 3 email OTPs per hour per IP
 - **No database** - in-memory store, ephemeral by design. Both pending secrets and rate-limiter state (daily usage counts, burst windows) survive a graceful restart (a deploy) via a snapshot to disk, deleted the moment it's reloaded - but a hard crash or `SIGKILL` still loses everything in memory, by design, same as always
@@ -52,6 +53,10 @@ Same encryption model as the website - the secret is encrypted locally before an
 - **Options page** - toggle the right-click menu and the floating button independently, pick a theme
 
 The extension talks directly to `blink.malto.icu`'s API (`host_permissions` in `manifest.json`); it needs no server-side changes and lives in its own repo, [blink-extension](https://github.com/MALTOisHERE/blink-extension), versioned separately from the web app.
+
+## CLI
+
+A terminal client, [blink-cli](https://github.com/MALTOisHERE/blink-cli), using the same server API and client-side AES-256-GCM encryption/key-splitting as the website - links made by one decrypt on the other. `blink create` and `blink reveal` never take a secret, passphrase, OTP, or `K1` as a flag; both read from piped stdin or a masked interactive prompt. Install via Homebrew, Scoop, `.deb`/`.rpm`, `go install`, or a curl script - see that repo for details. Defaults to `blink.malto.icu`; point it at a self-hosted instance with `--server`, `$BLINK_SERVER`, or `blink config set server`.
 
 ## Key architecture
 
