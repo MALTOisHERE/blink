@@ -1,0 +1,50 @@
+'use strict';
+
+const js = require('@eslint/js');
+const security = require('eslint-plugin-security');
+const globals = require('globals');
+
+module.exports = [
+  {
+    ignores: ['node_modules/**', 'public/qrcode.min.js'],
+  },
+  js.configs.recommended,
+  security.configs.recommended,
+  {
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: { ...globals.node },
+    },
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
+      'no-console': 'error',
+      'prefer-const': 'error',
+      'no-var': 'error',
+      eqeqeq: ['error', 'always'],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'security/detect-object-injection': 'off',
+      'security/detect-non-literal-fs-filename': 'off',
+    },
+  },
+  {
+    files: ['public/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: { ...globals.browser, ...globals.serviceworker },
+    },
+    rules: {
+      'no-console': ['error', { allow: ['error', 'warn'] }],
+      'security/detect-object-injection': 'off',
+      'security/detect-non-literal-fs-filename': 'off',
+      'security/detect-unsafe-regex': 'off',
+    },
+  },
+  {
+    files: ['public/app.js'],
+    languageOptions: {
+      globals: { qrcode: 'readonly' },
+    },
+  },
+];

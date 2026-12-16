@@ -956,7 +956,7 @@ app.get('/api/secret/:id', readLimiter.middleware(), (req, res) => {
       req.log.debug({ secretId: idFragment(id) }, 'passphrase required, not yet supplied');
       return res.status(403).json({ error: 'passphrase_required' });
     }
-    let pass = '';
+    let pass;
     try { pass = decodeURIComponent(rawHeader); } catch { pass = rawHeader; }
     const inputHash = crypto.scryptSync(
       pass.slice(0, PASSPHRASE_MAX_LEN),
