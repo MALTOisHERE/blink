@@ -520,7 +520,7 @@
 
       const res = await fetch('/api/secret', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Blink-Client': 'web' },
         body:    JSON.stringify(payload),
       });
 

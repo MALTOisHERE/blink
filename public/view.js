@@ -122,7 +122,7 @@
 
   async function revealSecret(id, k1B64, auth = {}, onDone = null) {
     try {
-      const headers = { 'X-Key-Hash': await hashK1(k1B64) };
+      const headers = { 'X-Key-Hash': await hashK1(k1B64), 'X-Blink-Client': 'web' };
       if (auth.otp)        headers['X-OTP']        = auth.otp;
       if (auth.passphrase) headers['X-Passphrase'] = encodeURIComponent(auth.passphrase);
       const res = await fetch(`/api/secret/${id}`, { headers });

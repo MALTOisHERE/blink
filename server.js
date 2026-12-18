@@ -577,12 +577,17 @@ function idFragment(id) {
   return id.slice(-8);
 }
 
-// Chrome's own behavior, not anything the extension sets deliberately: a
-// fetch() from an extension's background service worker always carries
-// Origin: chrome-extension://<id>, while the website's own same-origin
-// requests carry Origin: https://blink.malto.icu. No CORS handling needed
-// either way - this is purely for telling the two apart in logs.
+// Every first-party client (website, extension, CLI) sends an explicit
+// X-Blink-Client header identifying itself - just a self-reported label for
+// log/stats breakdowns, not a security boundary, so it's trusted as-is.
+// Falls back to sniffing Origin (set by the browser itself, not the caller -
+// a fetch() from an extension's background worker always carries
+// Origin: chrome-extension://<id>/moz-extension://<id>, the website's own
+// same-origin requests carry Origin: https://blink.malto.icu) for older
+// extension builds and third-party scripts that predate the header.
 function requestSource(req) {
+  const declared = (req.headers['x-blink-client'] || '').toLowerCase();
+  if (declared === 'web' || declared === 'extension' || declared === 'cli') return declared;
   const origin = req.headers.origin || '';
   if (origin.startsWith('chrome-extension://') || origin.startsWith('moz-extension://')) return 'extension';
   if (origin) return 'web';
@@ -1030,7 +1035,7 @@ app.get('/api/secret/:id', readLimiter.middleware(), (req, res) => {
     secrets.delete(id);
   }
   stats.secretsRevealed++;
-  req.log.info({ secretId: idFragment(id), viewsLeft, destroyed: viewsLeft <= 0 }, 'secret viewed');
+  req.log.info({ secretId: idFragment(id), source: requestSource(req), viewsLeft, destroyed: viewsLeft <= 0 }, 'secret viewed');
 
   if (secret.notifyEmail && resendClient) {
     sendViewNotification(secret.notifyEmail, viewsLeft, id)
