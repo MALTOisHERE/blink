@@ -2,6 +2,47 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v2.3.0 - 2026-12-18
+
+### Bug Fixes
+
+- Cap the passphrase/OTP reveal card width, balance its input padding
+
+- Swap the eye icon itself when toggling passphrase visibility
+
+- Make the donate button the same height as the star button
+
+- Give the pricing-sub donate link the same green styling as elsewhere
+
+
+### Chores
+
+- Migrate ESLint to flat config, bump to v10
+
+- Drop Beszel monitoring stack, move the browser extension to its own repo
+
+- Drop the redundant pricing card from the about page
+
+
+### Documentation
+
+- Mention the blink-cli terminal client in the README
+
+- Regenerate changelog for v2.2.0
+
+
+### Features
+
+- Add a CLI page, link it everywhere, lead self-hosting docs with the image pull
+
+- Add a shine sweep + glow to the donate button on hover
+
+
+### Other
+
+- Restructure the free-tier card as limit stats + a checklist
+
+
 ## v2.2.0 - 2026-11-29
 
 ### Bug Fixes
