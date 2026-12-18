@@ -2,6 +2,20 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v2.3.2 - 2026-12-18
+
+### Documentation
+
+- Add blink-cli to the security policy scope, fix stale repo-name links
+
+- Regenerate changelog for v2.3.1
+
+
+### Features
+
+- Tag requests with an explicit X-Blink-Client header for logs
+
+
 ## v2.3.1 - 2026-12-18
 
 ### Documentation
