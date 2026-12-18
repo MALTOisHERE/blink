@@ -72,22 +72,43 @@
       <!-- Install -->
       <section class="about-section">
         <h2 class="about-section-title">Install</h2>
-        <div class="security-grid">
-          <div class="security-card">
-            <div class="security-card-title">Homebrew (macOS/Linux)</div>
-            <div class="cli-code">brew install MALTOisHERE/tap/blink-cli</div>
+        <div class="cli-grid">
+          <div class="cli-block">
+            <div class="cli-block-label">Homebrew (macOS/Linux)</div>
+            <div class="cli-line">
+              <code>brew install MALTOisHERE/tap/blink-cli</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="security-card">
-            <div class="security-card-title">Scoop (Windows)</div>
-            <div class="cli-code">scoop bucket add MALTOisHERE https://github.com/MALTOisHERE/scoop-bucket<br>scoop install blink-cli</div>
+          <div class="cli-block">
+            <div class="cli-block-label">Go</div>
+            <div class="cli-line">
+              <code>go install github.com/MALTOisHERE/blink-cli/cmd/blink@latest</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="security-card">
-            <div class="security-card-title">Go</div>
-            <div class="cli-code">go install github.com/MALTOisHERE/blink-cli/cmd/blink@latest</div>
+          <div class="cli-block">
+            <div class="cli-block-label">Scoop (Windows)</div>
+            <div class="cli-line">
+              <code>scoop bucket add MALTOisHERE https://github.com/MALTOisHERE/scoop-bucket</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <div class="cli-line">
+              <code>scoop install blink-cli</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="security-card">
-            <div class="security-card-title">.deb / .rpm / install script</div>
-            <div class="security-card-desc">Packages for Debian/Ubuntu and Fedora/RHEL, plus a curl-to-sh installer, are on the <a href="https://github.com/MALTOisHERE/blink-cli/releases" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Releases page</a>.</div>
+          <div class="cli-block">
+            <div class="cli-block-label">.deb / .rpm / install script</div>
+            <p class="cli-block-desc">Packages for Debian/Ubuntu and Fedora/RHEL, plus a curl-to-sh installer, are on the <a href="https://github.com/MALTOisHERE/blink-cli/releases" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Releases page</a>.</p>
           </div>
         </div>
       </section>
@@ -95,26 +116,70 @@
       <!-- Usage -->
       <section class="about-section">
         <h2 class="about-section-title">Usage</h2>
-        <div class="security-grid">
-          <div class="security-card">
-            <div class="security-card-title">Create a secret</div>
-            <div class="cli-code">blink create<br>cat secret.txt | blink create --expires 24h</div>
-            <div class="security-card-desc">Reads the secret from an interactive masked prompt or piped stdin, never a flag. Supports <code class="cli-inline">--file</code> (up to 5 MB), <code class="cli-inline">--email</code>, <code class="cli-inline">--views</code>, <code class="cli-inline">--qr</code>, and <code class="cli-inline">--passphrase</code> (prompts separately, masked).</div>
+        <div class="cli-list">
+          <div class="cli-block">
+            <div class="cli-block-label">Create a secret</div>
+            <div class="cli-line">
+              <code>blink create</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <div class="cli-line">
+              <code>cat secret.txt | blink create --expires 24h</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <p class="cli-block-desc">Reads the secret from an interactive masked prompt or piped stdin, never a flag. Supports <code class="cli-inline">--file</code> (up to 5 MB), <code class="cli-inline">--email</code>, <code class="cli-inline">--views</code>, <code class="cli-inline">--qr</code>, and <code class="cli-inline">--passphrase</code> (prompts separately, masked).</p>
           </div>
-          <div class="security-card">
-            <div class="security-card-title">Reveal a secret</div>
-            <div class="cli-code">blink reveal https://blink.malto.icu/view/...<br>blink reveal --copy --quiet</div>
-            <div class="security-card-desc">Prompts for the link if one isn't given. <code class="cli-inline">--copy</code> sends the plaintext straight to your clipboard instead of the screen; <code class="cli-inline">--quiet</code> prints bare plaintext for piping into another command.</div>
+          <div class="cli-block">
+            <div class="cli-block-label">Reveal a secret</div>
+            <div class="cli-line">
+              <code>blink reveal https://blink.malto.icu/view/...</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <div class="cli-line">
+              <code>blink reveal --copy --quiet</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <p class="cli-block-desc">Prompts for the link if one isn't given. <code class="cli-inline">--copy</code> sends the plaintext straight to your clipboard instead of the screen; <code class="cli-inline">--quiet</code> prints bare plaintext for piping into another command.</p>
           </div>
-          <div class="security-card">
-            <div class="security-card-title">Check server stats</div>
-            <div class="cli-code">blink stats</div>
-            <div class="security-card-desc">Same public counter the website shows: total secrets created on the target server.</div>
+          <div class="cli-block">
+            <div class="cli-block-label">Check server stats</div>
+            <div class="cli-line">
+              <code>blink stats</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <p class="cli-block-desc">Same public counter the website shows: total secrets created on the target server.</p>
           </div>
-          <div class="security-card">
-            <div class="security-card-title">Point it at your own server</div>
-            <div class="cli-code">blink create --server https://blink.yourdomain.com<br>export BLINK_SERVER=https://blink.yourdomain.com<br>blink config set server https://blink.yourdomain.com</div>
-            <div class="security-card-desc">Checked in that order - a one-off flag, then the environment variable, then the saved config. Falls back to blink.malto.icu if none are set. See <a href="/about#self-hosting" class="footer-link">self-hosting</a> below to run your own instance first.</div>
+          <div class="cli-block">
+            <div class="cli-block-label">Point it at your own server</div>
+            <div class="cli-line">
+              <code>blink create --server https://blink.yourdomain.com</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <div class="cli-line">
+              <code>export BLINK_SERVER=https://blink.yourdomain.com</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <div class="cli-line">
+              <code>blink config set server https://blink.yourdomain.com</code>
+              <button class="cli-copy-btn" type="button" aria-label="Copy command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <p class="cli-block-desc">Checked in that order - a one-off flag, then the environment variable, then the saved config. Falls back to blink.malto.icu if none are set. See <a href="/about#self-hosting" class="footer-link">self-hosting</a> below to run your own instance first.</p>
           </div>
         </div>
       </section>
@@ -131,6 +196,7 @@
   <script src="/theme-toggle.js"></script>
   <script src="/version.js"></script>
   <script src="/github-stars.js"></script>
+  <script src="/cli.js"></script>
   <script src="/register-sw.js"></script>
 </body>
 </html>
