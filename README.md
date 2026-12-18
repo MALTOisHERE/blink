@@ -17,11 +17,11 @@ Blink is a self-hosted, end-to-end encrypted secret sharing app. Paste a passwor
 
 ## Architecture
 
-<a href="https://raw.githubusercontent.com/MALTOisHERE/onlyonce/main/.docs/architecture-light.png">
+<a href="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-light.png">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MALTOisHERE/onlyonce/main/.docs/architecture-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MALTOisHERE/onlyonce/main/.docs/architecture-light.png">
-    <img alt="Blink architecture: browser encrypts and splits the key into K1/K2, sending only a SHA-256 hash of K1 (never K1 itself) alongside K2 to the server, which masks K2 with K3 and wraps the ciphertext with K4 for storage. On reveal, the server checks the K1 hash and releases K2 and the ciphertext without ever decrypting, then deletes the secret; the recipient's browser reconstructs K and decrypts locally" src="https://raw.githubusercontent.com/MALTOisHERE/onlyonce/main/.docs/architecture-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-light.png">
+    <img alt="Blink architecture: browser encrypts and splits the key into K1/K2, sending only a SHA-256 hash of K1 (never K1 itself) alongside K2 to the server, which masks K2 with K3 and wraps the ciphertext with K4 for storage. On reveal, the server checks the K1 hash and releases K2 and the ciphertext without ever decrypting, then deletes the secret; the recipient's browser reconstructs K and decrypts locally" src="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-light.png">
   </picture>
 </a>
 
@@ -93,7 +93,7 @@ Pulls the prebuilt image - no clone, no build, no Node.js needed on the host:
 
 ```bash
 mkdir blink && cd blink
-curl -o docker-compose.yml https://raw.githubusercontent.com/MALTOisHERE/onlyonce/main/docker-compose.yml
+curl -o docker-compose.yml https://raw.githubusercontent.com/MALTOisHERE/blink/main/docker-compose.yml
 
 # Generate a permanent server secret (do this once)
 echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
@@ -146,7 +146,7 @@ Then set `HOST` and `NODE_ENV=production` in `.env` and restart (`docker compose
 Only needed to work on Blink's own source, not to self-host it - see Quick start above for that.
 
 ```bash
-git clone https://github.com/MALTOisHERE/onlyonce.git
+git clone https://github.com/MALTOisHERE/blink.git
 cd onlyonce
 npm install
 node server.js

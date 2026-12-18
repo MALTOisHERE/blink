@@ -4,7 +4,7 @@ Blink handles end-to-end encrypted secrets; vulnerability reports are taken seri
 
 ## Reporting a vulnerability
 
-Email **security@malto.icu**, or use [GitHub's private vulnerability reporting](https://github.com/MALTOisHERE/onlyonce/security/advisories/new) for this repository.
+Email **security@malto.icu**, or use [GitHub's private vulnerability reporting](https://github.com/MALTOisHERE/blink/security/advisories/new) for this repository.
 
 Please include:
 
@@ -21,10 +21,10 @@ Please do not open a public GitHub issue for security reports.
 
 ## Scope
 
-In scope: the Blink web app (`blink.malto.icu`), its API, and the browser extension ([blink-extension](https://github.com/MALTOisHERE/blink-extension)).
+In scope: the Blink web app (`blink.malto.icu`), its API, the browser extension ([blink-extension](https://github.com/MALTOisHERE/blink-extension)), and the CLI ([blink-cli](https://github.com/MALTOisHERE/blink-cli)).
 
 Out of scope: third-party services Blink depends on (Cloudflare, Resend), social engineering, and denial-of-service testing against the live instance - use a local/self-hosted copy for load testing.
 
 ## Supported versions
 
-Only the latest release of `main` is supported. See [Releases](https://github.com/MALTOisHERE/onlyonce/releases) for the current version.
+Only the latest release of `main` is supported. See [Releases](https://github.com/MALTOisHERE/blink/releases) for the current version.
