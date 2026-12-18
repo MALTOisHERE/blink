@@ -2,6 +2,18 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v2.3.1 - 2026-12-18
+
+### Documentation
+
+- Regenerate changelog for v2.3.0
+
+
+### Other
+
+- Real terminal blocks with copy buttons on the CLI page
+
+
 ## v2.3.0 - 2026-12-18
 
 ### Bug Fixes
