@@ -52,7 +52,7 @@ Same encryption model as the website - the secret is encrypted locally before an
 - **Floating selection button** - a small button appears next to any text you select on a page; click it for the same one-click link
 - **Options page** - toggle the right-click menu and the floating button independently, pick a theme
 
-The extension talks directly to `blink.malto.icu`'s API (`host_permissions` in `manifest.json`); it needs no server-side changes and lives in its own repo, [blink-extension](https://github.com/MALTOisHERE/blink-extension), versioned separately from the web app.
+The extension talks directly to a Blink server's API, `blink.malto.icu` by default - its options page lets you point it at a self-hosted instance instead. It needs no server-side changes and lives in its own repo, [blink-extension](https://github.com/MALTOisHERE/blink-extension), versioned separately from the web app.
 
 ## CLI
 
@@ -79,28 +79,22 @@ All four factors always required to decrypt, and the decryption itself (combinin
 
 ## Self-hosting
 
+Run your own instance in a few minutes, then point the [browser extension](#browser-extension) or the [CLI](#cli) at it instead of blink.malto.icu.
+
 ### Requirements
 
 - Docker and Docker Compose
-- A domain with Cloudflare (or any reverse proxy)
+- A domain with Cloudflare (or any reverse proxy) - optional for local testing, required to put it on the internet with HTTPS
 - A [Resend](https://resend.com) account for email OTP (optional)
 
-### Run locally
+### Quick start
+
+Pulls the prebuilt image - no clone, no build, no Node.js needed on the host:
 
 ```bash
-git clone https://github.com/MALTOisHERE/onlyonce.git
-cd onlyonce
-npm install
-node server.js
-```
+mkdir blink && cd blink
+curl -o docker-compose.yml https://raw.githubusercontent.com/MALTOisHERE/onlyonce/main/docker-compose.yml
 
-Open `http://localhost:3000`.
-
-### Deploy with Docker
-
-The app runs from a prebuilt image (`ghcr.io/maltoishere/blink`), not a local build - `build.yml` publishes it (Actions tab → "Build and Publish Image" → "Run workflow"), tagged both `latest` and with that commit's short SHA.
-
-```bash
 # Generate a permanent server secret (do this once)
 echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
 
@@ -108,11 +102,13 @@ docker compose pull
 docker compose up -d
 ```
 
-The container binds to `127.0.0.1:3001` - put nginx in front.
+Open `http://localhost:3001` - that's a real, working instance. `data/` (next to `docker-compose.yml`) holds everything the container persists across restarts: stats, graceful-restart snapshots, and logs.
 
-To pin a specific build (for example to roll back) instead of always running `latest`, set `BLINK_IMAGE_TAG=<short-sha>` in `.env` before pulling.
+To put it on a real domain, give it HTTPS, or enable email OTP, see Advanced below.
 
-### Environment variables
+### Advanced
+
+The container binds to `127.0.0.1:3001` only - put a reverse proxy in front for a real domain (see **nginx config** below), and set these in `.env` (copy from `.env.example` for the full list with explanations):
 
 | Variable | Default | Description |
 |---|---|---|
@@ -127,7 +123,36 @@ To pin a specific build (for example to roll back) instead of always running `la
 | `LOGO_URL` | - | Absolute URL to a logo image shown in transactional emails. Leave unset for no logo image (text-only) |
 | `BLINK_IMAGE_TAG` | `latest` | Which published image tag `docker-compose.yml` pulls/runs. Set to a short commit SHA to pin a build or roll back |
 
-Copy `.env.example` to `.env` for local overrides.
+To pin a specific build (for example to roll back) instead of always running `latest`, set `BLINK_IMAGE_TAG=<short-sha>` in `.env` before pulling.
+
+```nginx
+server {
+    listen 80;
+    server_name blink.yourdomain.com;
+    location / {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    }
+}
+```
+
+Then set `HOST` and `NODE_ENV=production` in `.env` and restart (`docker compose up -d`) to turn on the HTTPS redirect and HSTS.
+
+### Development
+
+Only needed to work on Blink's own source, not to self-host it - see Quick start above for that.
+
+```bash
+git clone https://github.com/MALTOisHERE/onlyonce.git
+cd onlyonce
+npm install
+node server.js
+```
+
+Open `http://localhost:3000`.
 
 ### Commit messages
 
@@ -153,22 +178,6 @@ The test that usually settles `feat` vs `fix`: if this commit didn't exist, woul
 - **`build.yml`**: manual only. Actions tab → "Build and Publish Image" → "Run workflow". Runs its own lint+test first (same pattern as `release.yml`), then builds the Docker image and publishes it to GHCR as both `ghcr.io/maltoishere/blink:latest` and `ghcr.io/maltoishere/blink:<short-sha>` of whichever commit it was run against.
 - **`release.yml`**: manual only. Actions tab → "Release" → "Run workflow" → pick `patch`/`minor`/`major`. Runs lint+test first, then bumps `package.json`'s version via `npm version`, commits, tags (`vX.Y.Z`), regenerates `CHANGELOG.md` and the `/changelog` page's data (via [git-cliff](https://git-cliff.org), parsing conventional-commit prefixes per `cliff.toml`/`cliff-site.toml`), pushes both commits and the tag, and publishes a GitHub Release with auto-generated notes. This only versions the source; it doesn't build or deploy.
 - **`deploy.yml`**: manual only, intentionally decoupled from both releases and builds (cutting a version, building an image, and deploying are three separate decisions). Takes an optional `tag` input (default `latest`). Set it to any earlier build's short SHA (shown in that build's "Image publish summary") to roll back to that exact image instead - either way, the image must already exist on GHCR (published by `build.yml`) or the pull fails. SSHes into the VPS, syncs `docker-compose.yml` (via `git fetch` + `reset --hard`, never a plain `git pull`, so a dirty VPS checkout can never block a deploy), logs into GHCR with that run's own short-lived `GITHUB_TOKEN`, then pulls and restarts the requested image tag. Needs `VPS_HOST`, `VPS_USER`, and `VPS_SSH_KEY` set as repo secrets (Settings → Secrets and variables → Actions).
-
-### nginx config
-
-```nginx
-server {
-    listen 80;
-    server_name blink.yourdomain.com;
-    location / {
-        proxy_pass http://127.0.0.1:3001;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
-    }
-}
-```
 
 ## Security model
 

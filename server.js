@@ -1073,6 +1073,12 @@ app.get('/changelog', readLimiter.middleware(), (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'changelog.html'));
 });
 
+// ── CLI page ───────────────────────────────────────────────────────────────
+app.get('/cli', readLimiter.middleware(), (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'public', 'cli.html'));
+});
+
 // ── View page ────────────────────────────────────────────────────────────────
 app.get('/view/:id', readLimiter.middleware(), (req, res) => {
   if (!UUID_RE.test(req.params.id)) return res.redirect('/');

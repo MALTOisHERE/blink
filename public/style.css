@@ -1161,6 +1161,29 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   .process-steps { grid-template-columns: 1fr; }
 }
 
+/* ── CLI page ── */
+.cli-code {
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: .78rem;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  white-space: pre;
+}
+.cli-inline {
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: .85em;
+  color: var(--green);
+  background: var(--green-dim);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
 /* ── About: Pro section ── */
 .about-pro-intro {
   font-size: .92rem;

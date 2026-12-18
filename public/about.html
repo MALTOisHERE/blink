@@ -367,15 +367,23 @@
               Is there a browser extension?
               <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="faq-a"><div>Yes. The Blink extension is <a href="https://chromewebstore.google.com/detail/kllkcgnchmiaopmnaokioeajmdmfccgi" target="_blank" rel="noopener noreferrer" class="footer-link">available now for Chrome</a>, with Firefox and Edge coming soon. It uses the exact same encryption as the website: the secret is encrypted in your browser before anything is sent. Create a link from the toolbar popup, right-click any selected text and choose "Send via Blink," or click the floating button that appears next to a selection, either way the link lands straight on your clipboard. An options page lets you turn the right-click menu or floating button off if you only want one.</div></div>
+            <div class="faq-a"><div>Yes. The Blink extension is <a href="https://chromewebstore.google.com/detail/kllkcgnchmiaopmnaokioeajmdmfccgi" target="_blank" rel="noopener noreferrer" class="footer-link">available now for Chrome</a>, with Firefox and Edge coming soon. It uses the exact same encryption as the website: the secret is encrypted in your browser before anything is sent. Create a link from the toolbar popup, right-click any selected text and choose "Send via Blink," or click the floating button that appears next to a selection, either way the link lands straight on your clipboard. An options page lets you turn the right-click menu or floating button off if you only want one, and point it at a self-hosted server instead of blink.malto.icu.</div></div>
           </div>
 
           <div class="faq-item">
             <button class="faq-q" aria-expanded="false">
+              Is there a command-line tool?
+              <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-a"><div>Yes. <a href="/cli" class="footer-link">blink-cli</a> creates and reveals secrets from the terminal using the exact same encryption and key split as the website - a link made with one works with the other. Install it via Homebrew, Scoop, a package from <a href="https://github.com/MALTOisHERE/blink-cli" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>, or <code class="cli-inline">go install</code>, and point it at a self-hosted server with <code class="cli-inline">--server</code>.</div></div>
+          </div>
+
+          <div class="faq-item" id="self-hosting">
+            <button class="faq-q" aria-expanded="false">
               Is Blink open source?
               <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="faq-a"><div>Yes. The full source code is on <a href="https://github.com/MALTOisHERE/onlyonce" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a> under the AGPL-3.0 license, so anyone can audit the encryption instead of taking our word for it. You can also self-host Blink on your own server for free.</div></div>
+            <div class="faq-a"><div>Yes. The full source code is on <a href="https://github.com/MALTOisHERE/onlyonce" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a> under the AGPL-3.0 license, so anyone can audit the encryption instead of taking our word for it. You can also self-host Blink on your own server for free - pull the published Docker image and point the browser extension or the <a href="/cli" class="footer-link">CLI</a> at it instead of blink.malto.icu. See the <a href="https://github.com/MALTOisHERE/onlyonce#self-hosting" target="_blank" rel="noopener noreferrer" class="footer-link">README</a> for the setup guide.</div></div>
           </div>
 
         </div>
@@ -385,7 +393,7 @@
 
     <footer class="footer">
       <div class="footer-inner">
-        Blink <span id="app-version"></span> &nbsp; &middot; &nbsp; Secrets never stored in plaintext &nbsp; &middot; &nbsp; <a href="/about" class="footer-link">About</a> &nbsp; &middot; &nbsp; <a href="/privacy" class="footer-link">Privacy</a> &nbsp; &middot; &nbsp; <a href="/changelog" class="footer-link">Changelog</a> &nbsp; &middot; &nbsp; <a href="https://buymeacoffee.com/malto" target="_blank" rel="noopener noreferrer" class="footer-link">Donate</a> &nbsp; &middot; &nbsp; Made with &hearts; by <span class="footer-logo" aria-hidden="true"></span><a href="https://github.com/MALTOisHERE" target="_blank" rel="noopener noreferrer" class="footer-link">MALTO</a>
+        Blink <span id="app-version"></span> &nbsp; &middot; &nbsp; Secrets never stored in plaintext &nbsp; &middot; &nbsp; <a href="/about" class="footer-link">About</a> &nbsp; &middot; &nbsp; <a href="/privacy" class="footer-link">Privacy</a> &nbsp; &middot; &nbsp; <a href="/changelog" class="footer-link">Changelog</a> &nbsp; &middot; &nbsp; <a href="/cli" class="footer-link">CLI</a> &nbsp; &middot; &nbsp; <a href="https://buymeacoffee.com/malto" target="_blank" rel="noopener noreferrer" class="footer-link">Donate</a> &nbsp; &middot; &nbsp; Made with &hearts; by <span class="footer-logo" aria-hidden="true"></span><a href="https://github.com/MALTOisHERE" target="_blank" rel="noopener noreferrer" class="footer-link">MALTO</a>
       </div>
     </footer>
   </div>
