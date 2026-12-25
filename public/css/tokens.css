@@ -75,9 +75,7 @@
     --scrollbar-thumb-hover: #2a3757;
   }
 }
-/* A dark tile reuses the dark palette, whatever the page theme is. */
-:root[data-theme="dark"],
-.tile-dark {
+:root[data-theme="dark"] {
   --bg:          #0a0a0a;
   --surface:     #121212;
   --surface-3:   #1f1f1f;

@@ -131,7 +131,7 @@
 .browser-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-hi); }
 .browser-bar span { flex: 1; margin: 0 10px; padding: 5px 14px; border-radius: var(--radius-pill); background: var(--surface-3); font-size: var(--text-fine); text-align: center; color: var(--text-muted); }
-.browser-bar svg { width: 20px; height: 20px; color: var(--accent); }
+.browser-bar svg { width: 20px; height: 20px; color: var(--green); }
 .browser-page { padding: 32px 32px 28px; color: var(--text-muted); }
 .browser-title { display: block; margin-bottom: 8px; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
 .browser-line { margin: 44px 0 52px; }
@@ -200,7 +200,7 @@
 .browser-reply span { grid-area: 1 / 1; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .browser-reply span:nth-child(2) { opacity: 0; color: var(--text); }
 .browser-reply svg { width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: var(--surface-3); transition: background-color .25s, color .25s; }
-.browser:is([data-step="7"], [data-step="8"], [data-step="9"]) .browser-reply { border-color: var(--accent); }
+.browser:is([data-step="7"], [data-step="8"], [data-step="9"]) .browser-reply { border-color: var(--green); }
 .browser:is([data-step="8"], [data-step="9"]) .browser-reply span:first-child { opacity: 0; }
 .browser:is([data-step="8"], [data-step="9"]) .browser-reply span:nth-child(2) { opacity: 1; }
 .browser:is([data-step="8"], [data-step="9"]) .browser-reply svg { background: var(--accent); color: var(--on-accent); }
