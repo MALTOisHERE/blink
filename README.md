@@ -37,7 +37,7 @@ The server gates every reveal (it decides whether to release `K2` at all), but i
 - **Browser extension** - create a link from the popup, the right-click menu, or a floating button on any text selection, without opening the site ([separate repo](https://github.com/MALTOisHERE/blink-extension))
 - **CLI** - create and reveal secrets from the terminal, same encryption and key split as the website ([separate repo](https://github.com/MALTOisHERE/blink-cli))
 - **Light/dark theme** - defaults to light, remembers your choice
-- **Rate limited** - 10 creates / 30 reads per minute per IP; 3 email OTPs per hour per IP
+- **Rate limited** - 10 creates / 30 reads per minute, 3 email OTPs per hour, 20 secrets / 5 files / 20 view notifications per day, all per IP (per /64 network for IPv6)
 - **No database** - in-memory store, ephemeral by design. Both pending secrets and rate-limiter state (daily usage counts, burst windows) survive a graceful restart (a deploy) via a snapshot to disk, deleted the moment it's reloaded - but a hard crash or `SIGKILL` still loses everything in memory, by design, same as always
 - **Security headers** - CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy
 
@@ -190,11 +190,11 @@ The test that usually settles `feat` vs `fix`: if this commit didn't exist, woul
 | Offline decryption | Ciphertext alone is not enough - `K2` is only released after the server verifies a `SHA-256(K1)` match, and the server itself never decrypts, so a compromised server can't leak plaintext from a reveal in transit |
 | Passive server compromise (DB dump, backend RCE, insider access to logs/memory) | Yields only masked/encrypted-at-rest `K2` and ciphertext - never `K1` or plaintext, since decryption happens exclusively in the recipient's browser, not on the server |
 | Brute-force OTP | 5-attempt limit per secret, then self-destructs; 30 reads/min/IP |
-| Email rate abuse | 3 OTP emails per hour per IP |
+| Email rate abuse | 3 OTP emails per hour and 20 view notifications per day per IP |
 | Brute-force IDs | UUID v4 (122 bits entropy) + rate limiting |
 | XSS | Strict CSP (`script-src 'self'`); user content set via `textContent` |
 | Host header injection | HTTPS redirect uses `process.env.HOST`, not `req.headers.host` |
-| Memory exhaustion | 10 000 secret cap; 1–48h TTL (user-chosen); purge interval every 60s |
+| Memory exhaustion | 10 000 secret cap; 1h-7 day TTL (user-chosen); purge interval every 60s |
 
 **What this doesn't protect against:** like any browser-based encryption tool (Signal's web client and ProtonMail's webmail included), you're trusting this server to serve honest, unmodified JavaScript at the moment you load the page. An operator who actively tampers with the served frontend to target a specific visitor could still exfiltrate `K1` or the decrypted plaintext from that visitor's browser. What the key-splitting architecture above *does* rule out is every form of passive compromise - a database dump, a backend RCE, a subpoena for data at rest, an insider with server/log access - none of which can recover a secret without also controlling what JavaScript gets served at the exact moment someone opens that one link.
 
@@ -212,10 +212,26 @@ Every log line goes to **both**:
 
 ```
 blink/
-├── server.js            # Express server, rate limiter, secret store, email OTP
+├── server.js                # Wires it together: middleware, routes, errors, start, shutdown
 ├── lib/
-│   ├── logger.js        # Structured logging (pino): console + rotating file
-│   └── ratelimiter.js   # Fixed-window rate limiter
+│   ├── create-secret.js     # POST /api/secret
+│   ├── create-request.js    # What a create request may contain
+│   ├── reveal-secret.js     # GET /api/secret/:id
+│   ├── secret-store.js      # Pending secrets in memory, capacity, expiry, restart snapshot
+│   ├── sealing.js           # K3/K4: protects what the store holds
+│   ├── passphrase.js        # Passphrase hashing
+│   ├── emails.js            # Verification codes and view notifications (Resend)
+│   ├── limits.js            # Every rate limit, and its restart snapshot
+│   ├── ratelimiter.js       # Fixed-window rate limiter
+│   ├── stats.js             # Counters, saved once a minute
+│   ├── data-files.js        # Safe reads and writes in data/
+│   ├── security-headers.js  # CSP and the other headers
+│   ├── request-log.js       # One line per API request, without IPs or full ids
+│   ├── logger.js            # Structured logging (pino): console + rotating file
+│   ├── check-config.js      # Refuses to start on a bad configuration
+│   ├── http-error.js        # An error that is answered to the client
+│   └── formats.js           # Shapes of ids and keys
+├── test/                    # node --test; helpers.js plays the browser's part
 ├── public/
 │   ├── index.html       # Create page
 │   ├── view.html        # View-once page
