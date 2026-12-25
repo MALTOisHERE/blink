@@ -236,6 +236,7 @@ blink/
 │   ├── theme-init.js      # Applies saved theme before first paint
 │   ├── theme-toggle.js    # Light/dark toggle button
 │   ├── version.js         # Shows the running app version in the footer
+│   ├── logo.svg           # Header and footer logo, used as a CSS mask
 │   ├── manifest.json      # PWA manifest
 │   └── sw.js / register-sw.js  # Offline-capable service worker
 ├── .github/workflows/
@@ -252,7 +253,7 @@ blink/
 └── .env.example
 ```
 
-Logos and icons (`blink-logo.png`, `logo.png`, `logo-192.png`, `logo-512.png`) are not in this repo: the hosted instance at blink.malto.icu serves them from `https://assets.malto.icu/blink/`. If you self-host, either swap those URLs in `public/*.html`, `public/style.css`, and `public/manifest.json` for your own, or point them at a copy of the same files on any host that sends `Access-Control-Allow-Origin` (needed for the CSS-masked logos and the manifest icons specifically).
+The header and footer logo is `public/logo.svg`. The favicon, the PWA icon and the link preview image are not in this repo: they load from `https://assets.malto.icu/malto.svg`. If you self-host, replace `public/logo.svg` and swap that URL in `public/*.html` and `public/manifest.json` for your own.
 
 ## License
 

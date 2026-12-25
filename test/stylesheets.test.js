@@ -21,3 +21,9 @@ test('service worker precaches every stylesheet, and only files that exist', () 
   for (const file of imported) assert.ok(cached.includes(file), `${file} is not precached`);
   for (const file of cached) assert.ok(fs.existsSync(path.join(PUBLIC, file)), `${file} does not exist`);
 });
+
+// The CSP blocks other hosts unless LOGO_URL is set, and a host that is down
+// takes the header's logo with it.
+test('stylesheets load nothing from another host', () => {
+  for (const file of imported) assert.doesNotMatch(read(file), /url\(['"]?(https?:)?\/\//, file);
+});

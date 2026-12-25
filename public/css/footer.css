@@ -31,8 +31,8 @@
   vertical-align: -2px;
   margin: 0 4px 0 2px;
   background-color: currentColor;
-  -webkit-mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
-  mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
+  -webkit-mask: url('/logo.svg') center / contain no-repeat;
+  mask: url('/logo.svg') center / contain no-repeat;
 }
 
 /* Not enough room for one line: the links lead, the rest sits under them. */

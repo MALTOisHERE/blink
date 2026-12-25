@@ -31,6 +31,7 @@ const STATIC = [
   '/eye.js',
   '/pills.js',
   '/matrix.js',
+  '/logo.svg',
   '/about.html',
 ];
 
