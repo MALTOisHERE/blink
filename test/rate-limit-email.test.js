@@ -12,7 +12,7 @@ const mockResend = http.createServer((req, res) => {
     res.end(JSON.stringify({ id: 'mock-email-id' }));
   });
 });
-const MOCK_RESEND_PORT = 58733;
+const MOCK_RESEND_PORT = 39733; // clear of the port ranges Windows reserves for Hyper-V/WSL
 mockResend.listen(MOCK_RESEND_PORT, '127.0.0.1');
 
 process.env.NODE_ENV              = 'test';
