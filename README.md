@@ -206,7 +206,7 @@ Every log line goes to **both**:
 - the console (pretty-printed by default, set `LOG_PRETTY=false` for raw JSON), for `docker logs` / a terminal
 - a rotating file under `LOGS_DIR` (defaults to `data/logs`, the same Docker volume as `stats.json`), one file per day, gzipped after rotation, auto-deleted after 14 days, so nothing is lost across a container restart
 
-**What never reaches a log line, regardless of `LOG_LEVEL`:** secret plaintext/ciphertext, OTP codes, passphrases, encryption keys, IP addresses, full secret ids (only the last 8 characters). Route handlers only ever log specific chosen fields (an id fragment, a boolean, a count), never a whole `req.body` or `req.headers` object, and pino's `redact` config is a backstop for those exact field names on top of that.
+**What never reaches a log line, regardless of `LOG_LEVEL`:** secret plaintext/ciphertext, OTP codes, passphrases, encryption keys, full secret ids (only the last 8 characters). An IP address is logged only when it goes over a rate limit, so abuse can be traced. Route handlers only ever log specific chosen fields (an id fragment, a boolean, a count), never a whole `req.body` or `req.headers` object, and pino's `redact` config is a backstop for those exact field names on top of that.
 
 ## Project structure
 
