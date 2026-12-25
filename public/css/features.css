@@ -37,11 +37,14 @@
 /* Free */
 .feat-free { background: var(--accent); border-color: transparent; color: var(--on-accent); }
 .feat-free p { color: inherit; opacity: .75; }
-.feat-zero { margin: auto 0; font-size: 6.5rem; font-weight: 600; line-height: 1; letter-spacing: -.06em; }
+.feat-zero { margin: auto 0 auto -5px; /* the glyph's own side space */ font-size: 6.5rem; font-weight: 600; line-height: 1; letter-spacing: -.06em; }
 
 /* Views */
 .mini-eyes { gap: 8px; }
-.mini-eyes svg { width: 34px; height: 34px; --on: clamp(0, var(--step, 2) - var(--i), 1); transform: scaleY(calc(1 - .88 * var(--on))); opacity: calc(1 - .6 * var(--on)); transition: transform .45s var(--ease-out), opacity .45s; }
+.mini-eyes svg { width: 34px; height: 34px; --on: clamp(0, var(--step, 2) - var(--i), 1); }
+.mini-eyes :is(.lid-open, .lid-shut) { transform-origin: 12px 14px; transition: transform .35s var(--ease-out), opacity .2s; }
+.lid-open { transform: scaleY(calc(1 - .85 * var(--on))); opacity: calc(1 - var(--on)); }
+.lid-shut { transform: scaleY(calc(.2 + .8 * var(--on))); opacity: calc(.55 * var(--on)); }
 .mini-eyes svg:nth-child(1) { --i: 0; }
 .mini-eyes svg:nth-child(2) { --i: 1; }
 .mini-eyes svg:nth-child(3) { --i: 2; }
@@ -53,7 +56,8 @@
 .ring svg { height: 104px; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke: var(--surface-3); stroke-width: 9; }
 .ring circle + circle { stroke: var(--green); stroke-dasharray: 9 1; stroke-dasharray: calc(10 * max(0, 7 - var(--step, 2))) 80; stroke-dashoffset: 0; transition: stroke-dasharray .6s var(--ease-out); }
-.ring b { position: absolute; font-size: 2rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.ring span { position: absolute; display: grid; justify-items: center; font-size: .6875rem; line-height: 1.2; letter-spacing: -.01em; color: var(--text-muted); }
+.ring b { font-size: 2rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* Passphrase and email code */
 .codes { flex-direction: column; gap: 14px; color: var(--text-muted); transition: color .3s; }
@@ -77,7 +81,7 @@
 .feat-limits dl > div { display: flex; flex-direction: column-reverse; gap: 12px; }
 .feat-limits dl > div + div { padding-left: 24px; border-left: 1px solid var(--border); }
 .feat-limits dd { font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.feat-limits dd span { font-size: 5rem; letter-spacing: -.06em; }
+.feat-limits dd span { margin: 0 6px 0 -3px; font-size: 5rem; letter-spacing: -.06em; }
 .feat-limits dt { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); }
 
 /* Notification */
@@ -100,6 +104,7 @@
 .notify-card::after { content: ''; position: absolute; inset: calc(100% + 1px) 14px auto; height: 9px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px; }
 .notify-card svg { flex-shrink: 0; width: 34px; height: 34px; padding: 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
 .notify-card span { font-size: .8125rem; line-height: 1.35; letter-spacing: -.01em; color: var(--text-muted); }
+.notify-card time { position: absolute; top: 12px; right: 14px; font-size: var(--text-fine); color: var(--text-muted); }
 .notify-card b { display: block; font-weight: 600; color: var(--text); }
 
 /* QR */
@@ -125,68 +130,80 @@
 .browser { border: 1px solid var(--border-hi); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
 .browser-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-hi); }
-.browser-bar span { flex: 1; margin: 0 47px 0 10px; padding: 5px 14px; border-radius: var(--radius-pill); background: var(--surface-3); font-size: var(--text-fine); text-align: center; color: var(--text-muted); }
+.browser-bar span { flex: 1; margin: 0 10px; padding: 5px 14px; border-radius: var(--radius-pill); background: var(--surface-3); font-size: var(--text-fine); text-align: center; color: var(--text-muted); }
+.browser-bar svg { width: 20px; height: 20px; color: var(--accent); }
 .browser-page { padding: 32px 32px 28px; color: var(--text-muted); }
 .browser-title { display: block; margin-bottom: 8px; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
-.browser-line { margin: 44px 0 72px; }
+.browser-line { margin: 44px 0 52px; }
 .browser-pick {
   position: relative;
   padding: 4px 2px;
   font: 500 1.125rem/1.4 var(--font-mono);
   letter-spacing: 0;
   color: var(--text);
-  background: linear-gradient(rgba(97,207,90,.32), rgba(97,207,90,.32)) no-repeat 0 0 / calc(100% * clamp(0, var(--step, 6), 1)) 100%;
-  transition: background-size .8s var(--ease-out);
+  background: linear-gradient(rgba(97,207,90,.32), rgba(97,207,90,.32)) no-repeat 0 0 / 100% 100%;
 }
-/* Same place, size and states as the extension's own button. */
+/* Nothing is selected before the drag, or after the click into the reply. */
+.browser:is([data-step="0"], [data-step="7"], [data-step="8"], [data-step="9"]) .browser-pick { background-size: 0 100%; }
+.browser[data-step="1"] .browser-pick { transition: background-size .8s var(--ease-out); }
+
+/* Same place, size, logo, states and messages as the extension's own button
+   (src/content.js in the blink-extension repo). */
 .bubble {
   position: absolute;
   left: calc(100% - 30px);
   bottom: calc(100% + 8px);
   display: flex;
   align-items: center;
+  gap: 7px;
   width: 30px;
   height: 30px;
-  padding-left: 6px;
+  padding-left: 5.5px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.15);
   border-radius: var(--radius-pill);
   background: #161616;
-  box-shadow: 0 4px 16px rgba(0,0,0,.5);
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
   font: 600 12px/1 var(--font);
   color: #fff;
   white-space: nowrap;
-  opacity: 0;
-  transform: scale(.4);
-  transition: width .4s var(--ease-out), background-color .3s, opacity .2s, transform var(--spring);
+  transition: width .35s var(--ease-out), background-color .25s, opacity .15s, transform var(--spring);
 }
-.bubble-icon { flex-shrink: 0; width: 17px; height: 17px; color: var(--accent); }
-.bubble-icon svg { display: block; }
+.bubble-icon, .bubble-icon svg { display: block; flex-shrink: 0; width: 17px; height: 17px; }
+.bubble-icon { color: var(--accent); }
 .bubble-spin { display: none; flex-shrink: 0; width: 13px; height: 13px; margin: 0 2px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: bubbleSpin .6s linear infinite; }
 @keyframes bubbleSpin { to { transform: rotate(360deg); } }
-.bubble-label { margin-left: 8px; }
-.bubble-label span { display: none; }
-.browser:not([data-step="0"], [data-step="1"], [data-step="8"]) .bubble { opacity: 1; transform: none; }
+.bubble-busy, .bubble-done { display: none; }
+.browser:is([data-step="0"], [data-step="1"], [data-step="7"], [data-step="8"], [data-step="9"]) .bubble { opacity: 0; transform: scale(.4); }
+.browser[data-step="3"] .bubble { transform: scale(1.08); }
 .browser[data-step="4"] .bubble { width: 112px; }
 .browser[data-step="4"] .bubble-icon { display: none; }
-.browser[data-step="4"] .bubble-spin { display: block; }
-.browser[data-step="4"] .bubble-label span:first-child { display: inline; }
-.browser:is([data-step="5"], [data-step="6"], [data-step="7"]) .bubble { width: 112px; background: #2f9e2a; }
-.browser:is([data-step="5"], [data-step="6"], [data-step="7"]) .bubble-icon { color: #fff; }
-.browser:is([data-step="5"], [data-step="6"], [data-step="7"]) .bubble-label span:last-child { display: inline; }
-.browser-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; transform: translate(-14px, 30px); transition: transform .8s var(--ease-out); }
-/* It drags over the text, goes to the button, clicks, then heads for the reply. */
-.browser:is([data-step="1"], [data-step="2"]) .browser-cursor { left: 0; transform: translate(12.4em, 12px); }
-.browser[data-step="3"] .browser-cursor { transform: translate(12em, -20px); }
-.browser[data-step="4"] .browser-cursor { transform: translate(12em, -20px) scale(.86); }
-.browser[data-step="5"] .browser-cursor { transform: translate(12em, -20px); }
-.browser:is([data-step="6"], [data-step="7"], [data-step="8"]) .browser-cursor { transform: translate(16em, 100px); }
-.browser-reply { display: grid; padding: 13px 18px; border: 1px solid var(--border-hi); border-radius: var(--radius-pill); background: var(--bg); font-size: var(--text-small); transition: border-color .3s; }
-.browser-reply span { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .25s, transform .4s var(--ease-out); }
-.browser-reply span:last-child { opacity: 0; transform: translateY(6px); color: var(--accent); }
-.browser:is([data-step="6"], [data-step="7"], [data-step="8"]) .browser-reply { border-color: var(--accent); }
-.browser:is([data-step="6"], [data-step="7"], [data-step="8"]) .browser-reply span:first-child { opacity: 0; }
-.browser:is([data-step="6"], [data-step="7"], [data-step="8"]) .browser-reply span:last-child { opacity: 1; transform: none; }
+.browser[data-step="4"] :is(.bubble-spin, .bubble-busy) { display: block; }
+.browser:is([data-step="5"], [data-step="6"]) .bubble { width: 178px; background: #2f9e2a; }
+.browser:is([data-step="5"], [data-step="6"]) .bubble-icon { color: #fff; }
+.browser:is([data-step="5"], [data-step="6"]) .bubble-done { display: block; }
+
+/* The pointer drags over the text, presses the button, then clicks into the
+   reply. Its shape follows what is under it. */
+.browser-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; transform: translate(-10px, 6px); transition: transform .7s var(--ease-out); }
+.cursor-arrow, .cursor-text, .cursor-hand { opacity: 0; }
+.browser:is([data-step="0"], [data-step="1"], [data-step="7"], [data-step="8"], [data-step="9"]) .cursor-text,
+.browser:is([data-step="2"], [data-step="6"]) .cursor-arrow,
+.browser:is([data-step="3"], [data-step="4"], [data-step="5"]) .cursor-hand { opacity: 1; }
+.browser[data-step="1"] .browser-cursor { transform: translate(12.1em, 6px); transition-duration: .8s; }
+.browser[data-step="2"] .browser-cursor { transform: translate(12.6em, 10px); }
+.browser:is([data-step="3"], [data-step="5"]) .browser-cursor { transform: translate(11.75em, -15px); }
+.browser[data-step="4"] .browser-cursor { transform: translate(11.75em, -15px) scale(.84); transition-duration: .2s; }
+.browser:is([data-step="6"], [data-step="7"], [data-step="8"], [data-step="9"]) .browser-cursor { transform: translate(13.5em, 92px); }
+
+.browser-reply { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 7px 7px 7px 18px; border: 1px solid var(--border-hi); border-radius: var(--radius-pill); background: var(--bg); font-size: var(--text-small); transition: border-color .2s; }
+.browser-reply span { grid-area: 1 / 1; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser-reply span:nth-child(2) { opacity: 0; color: var(--text); }
+.browser-reply svg { width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: var(--surface-3); transition: background-color .25s, color .25s; }
+.browser:is([data-step="7"], [data-step="8"], [data-step="9"]) .browser-reply { border-color: var(--accent); }
+.browser:is([data-step="8"], [data-step="9"]) .browser-reply span:first-child { opacity: 0; }
+.browser:is([data-step="8"], [data-step="9"]) .browser-reply span:nth-child(2) { opacity: 1; }
+.browser:is([data-step="8"], [data-step="9"]) .browser-reply svg { background: var(--accent); color: var(--on-accent); }
 
 @media (max-width: 1068px) {
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -213,7 +230,7 @@
   .feat-limits dt { font-size: var(--text-fine); }
   .feat-zero { font-size: 5rem; }
   .mini-eyes { gap: 4px; }
-  .mini-eyes svg { width: 24px; }
+  .mini-eyes svg { width: 24px; height: 24px; }
   .codes div { gap: 3px; }
   .codes i { width: 20px; height: 28px; border-radius: 6px; font-size: .8125rem; }
   .notify-card { gap: 8px; padding: 10px; }
@@ -221,4 +238,8 @@
   .notify-card span { font-size: .75rem; }
   .browser-page { padding: 24px 20px 20px; }
   .browser-pick { font-size: .9375rem; }
+  /* Not enough width for the countdown. */
+  .bubble-done span { display: none; }
+  .browser:is([data-step="5"], [data-step="6"]) .bubble { width: 108px; }
+  .notify-card time { display: none; }
 }
