@@ -74,18 +74,11 @@
         if (!leave) return;
       }
 
-      const dir = index > prevIndex ? 'slide-in-right' : 'slide-in-left';
-
       tabs.forEach(t => { t.classList.remove('active'); });
-      document.querySelectorAll('.tab-content').forEach(c => {
-        c.classList.remove('active', 'slide-in-right', 'slide-in-left');
-      });
+      document.querySelectorAll('.tab-content').forEach(c => { c.classList.remove('active'); });
 
       tab.classList.add('active');
-      const content = document.getElementById(`tab-${tab.dataset.tab}`);
-      content.classList.add('active');
-      void content.offsetWidth; // force reflow so animation starts clean
-      content.classList.add(dir);
+      document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
       hideResult();
       setLinkPending(false);
     });
@@ -132,55 +125,61 @@
     if (/[a-z]/.test(pwd)) score++;
     if (/[0-9]/.test(pwd)) score++;
     if (/[^A-Za-z0-9]/.test(pwd)) score++;
-    if (score <= 2) return { label: 'Weak',       pct: '20%',  color: '#ef4444' };
-    if (score <= 3) return { label: 'Fair',       pct: '45%',  color: '#F5A623' };
-    if (score <= 4) return { label: 'Good',       pct: '68%',  color: '#61cf5a' };
-    if (score <= 5) return { label: 'Strong',     pct: '85%',  color: '#61cf5a' };
-    return               { label: 'Very Strong', pct: '100%', color: '#00D4AA' };
+    if (score <= 2) return { level: 1, label: 'Weak' };
+    if (score <= 3) return { level: 2, label: 'Fair' };
+    if (score <= 4) return { level: 3, label: 'Good' };
+    if (score <= 5) return { level: 4, label: 'Strong' };
+    if (score <= 6) return { level: 5, label: 'Very Strong' };
+    // 24 or more characters using all four kinds.
+    return { level: 6, label: 'Extreme' };
   }
 
-  function regenerate() {
+  // quick: the change comes from dragging or ticking, so the effect stays short.
+  function regenerate(quick = false) {
     const length  = parseInt(document.getElementById('length-slider').value, 10);
     const charset = buildCharset();
     const pwd     = generatePassword(length, charset);
     document.getElementById('gen-preview').value = pwd;
-    const s    = calcStrength(pwd);
-    const fill = document.getElementById('strength-fill');
-    fill.style.width      = s.pct;
-    fill.style.background = s.color;
-    document.getElementById('strength-text').textContent = s.label;
-    document.getElementById('strength-text').style.color = s.color;
+    document.getElementById('gen-full').textContent = pwd;
+    const { level, label } = calcStrength(pwd);
+    document.getElementById('strength').dataset.level = level;
+    document.getElementById('strength-text').textContent = label;
+    document.dispatchEvent(new CustomEvent('password-generated', { detail: { quick } }));
   }
 
   const slider = document.getElementById('length-slider');
   slider.addEventListener('input', () => {
     document.getElementById('length-val').textContent = slider.value;
-    regenerate();
+    slider.style.setProperty('--fill', `${(slider.value - slider.min) / (slider.max - slider.min) * 100}%`);
+    regenerate(true);
   });
   ['opt-upper', 'opt-lower', 'opt-numbers', 'opt-symbols'].forEach(id => {
-    document.getElementById(id).addEventListener('change', regenerate);
+    document.getElementById(id).addEventListener('change', () => regenerate(true));
   });
-  document.getElementById('gen-refresh').addEventListener('click', regenerate);
-  document.getElementById('gen-copy').addEventListener('click', () => {
-    const val = document.getElementById('gen-preview').value;
-    if (val) copyText(val, document.getElementById('gen-copy'));
-  });
+  document.getElementById('gen-refresh').addEventListener('click', () => regenerate());
+  for (const id of ['gen-copy', 'gen-full-copy']) {
+    const btn = document.getElementById(id);
+    btn.addEventListener('click', () => {
+      const val = document.getElementById('gen-preview').value;
+      if (val) copyText(val, btn, btn.querySelector('span'));
+    });
+  }
 
   // ── Password options modal ──────────────────────────────────────────────
   // Length/charset/strength controls live in a popup rather than inline, so
   // switching to this tab never changes the card's height (which otherwise
   // shifted the hero column next to it, since the two sit in a centered row).
   const genOptionsOverlay = document.getElementById('gen-options-overlay');
-  function openGenOptions() { openModal(genOptionsOverlay); }
+  function openGenOptions() {
+    if (!document.getElementById('gen-preview').value) regenerate();
+    openModal(genOptionsOverlay);
+  }
   function closeGenOptions() { genOptionsOverlay.classList.add('hidden'); }
   document.getElementById('gen-options').addEventListener('click', openGenOptions);
   document.getElementById('gen-options-link').addEventListener('click', openGenOptions);
   document.getElementById('gen-options-close').addEventListener('click', closeGenOptions);
   genOptionsOverlay.addEventListener('click', e => { if (e.target === genOptionsOverlay) closeGenOptions(); });
-  document.getElementById('btn-generate').addEventListener('click', () => {
-    regenerate();
-    closeGenOptions();
-  });
+  document.getElementById('btn-generate').addEventListener('click', () => regenerate());
 
   // ── Passphrase visibility toggle ────────────────────────────────────────────
   // Swaps the icon itself (not just aria attrs) so there's a visible cue that
@@ -574,7 +573,10 @@
   });
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-  const WARN_ICON_HTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  const TOAST_HTML = `
+    <div class="toast-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="13"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+    <span></span>
+    <button class="toast-close" type="button" aria-label="Dismiss"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>`;
 
   let _toast = null;
   let _toastTimer = null;
@@ -583,13 +585,14 @@
     if (_toast) { _toast.remove(); clearTimeout(_toastTimer); }
     _toast = document.createElement('div');
     _toast.className = 'toast toast-error';
-    _toast.innerHTML = WARN_ICON_HTML + '<span></span><button class="toast-close" aria-label="Dismiss">&times;</button>';
+    _toast.setAttribute('role', 'alert');
+    _toast.innerHTML = TOAST_HTML;
     _toast.querySelector('span').textContent = msg;
     _toast.querySelector('.toast-close').addEventListener('click', hideError);
     document.body.appendChild(_toast);
     void _toast.offsetWidth;
     _toast.classList.add('toast-show');
-    _toastTimer = setTimeout(hideError, 5000);
+    _toastTimer = setTimeout(hideError, 6000);
   }
 
   function hideError() {
@@ -598,7 +601,7 @@
     _toast.classList.remove('toast-show');
     const el = _toast;
     _toast = null;
-    setTimeout(() => el.remove(), 300);
+    setTimeout(() => el.remove(), 350);
   }
 
   function hideResult() {
@@ -607,12 +610,14 @@
 
   function copyText(text, btn, labelEl) {
     navigator.clipboard.writeText(text).then(() => {
+      // A second click while it says "Copied!" must not save that as the label.
+      if (labelEl && !btn.classList.contains('copied')) labelEl.dataset.label = labelEl.textContent;
       btn.classList.add('copied');
-      const orig = labelEl ? labelEl.textContent : '';
       if (labelEl) labelEl.textContent = 'Copied!';
-      setTimeout(() => {
+      clearTimeout(btn._resetTimer);
+      btn._resetTimer = setTimeout(() => {
         btn.classList.remove('copied');
-        if (labelEl) labelEl.textContent = orig;
+        if (labelEl) labelEl.textContent = labelEl.dataset.label;
       }, 2000);
     }).catch(() => {
       // Clipboard API unavailable (requires HTTPS or localhost)

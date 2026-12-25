@@ -1,0 +1,11 @@
+.privacy-toc, .privacy-section { --content: 760px; }
+.privacy-section .about-section-title { font-size: 1.75rem; line-height: 1.14; margin-bottom: 16px; }
+.privacy-section p, .privacy-section li { color: var(--text-muted); margin-bottom: 12px; }
+.privacy-section ul { padding-left: 22px; }
+.privacy-section li strong { font-weight: 600; color: var(--text); }
+.privacy-section code { font-size: .88em; color: var(--text); }
+.privacy-updated { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); margin-bottom: 12px; }
+.privacy-toc ol { padding: 20px 24px 20px 46px; }
+.privacy-toc li { padding: 6px 0; }
+.privacy-toc a { color: var(--green); text-decoration: none; }
+.privacy-toc a:hover { text-decoration: underline; }

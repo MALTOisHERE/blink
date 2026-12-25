@@ -1,0 +1,85 @@
+/* The create-secret card on the home page. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px 24px;
+}
+
+/* ── Tabs ── */
+/* One pill glides between the tabs instead of each tab lighting up. */
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
+.tabs::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 16px) / 3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  transition: transform var(--glide);
+}
+.tabs:has(.tab:nth-child(2).active)::before { transform: translateX(calc(100% + 4px)); }
+.tabs:has(.tab:nth-child(3).active)::before { transform: translateX(calc(200% + 8px)); }
+.tab {
+  position: relative;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  letter-spacing: var(--track-small);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); font-weight: 600; }
+
+/* All panes share one grid cell, so the card is always as tall as the tallest
+   one and switching tabs moves nothing below it. The strip reaches the card's
+   edges, where panes slide out of sight. */
+.tab-panes { --edge: 24px; display: grid; margin: -5px calc(-1 * var(--edge)) 11px; padding: 5px var(--edge); overflow: hidden; overflow: clip; }
+/* Panes move with the tab highlight: same direction, same timing. A pane waits
+   on the left until its tab is reached, and leaves to the right when a later
+   tab is picked. */
+.tab-content {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  transform: translateX(calc(-100% - 2 * var(--edge)));
+  transition: transform var(--glide), visibility var(--glide);
+}
+.tab-content:has(~ .tab-content.active) { transform: translateX(calc(100% + 2 * var(--edge))); }
+.tab-content.active { visibility: visible; transform: none; }
+.tab-content > .field { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+.tab-content > .file-drop-zone { flex: 1; }
+
+/* The generated password gets the same box as a typed secret. */
+.gen-preview-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+.gen-preview-wrap .gen-text { margin: auto 0; }
+.gen-preview-wrap input { display: block; border: none; background: none; text-align: center; text-overflow: ellipsis; font-size: 1.1875rem; }
+/* Its actions are part of the box: one row along the bottom edge. */
+.gen-actions { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
+.gen-actions .gen-action { min-height: 40px; }
+.gen-actions .gen-action + .gen-action { border-left: 1px solid var(--border); }
+.gen-preview-wrap input:focus { box-shadow: none; }
+.gen-preview-wrap:has(input:focus) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+
+@media (max-width: 640px) {
+  .card { padding: 20px 16px; }
+  .tab-panes { --edge: 16px; }
+  .gen-actions .gen-action { min-height: 44px; }
+  .tab { min-height: 44px; padding: 0 6px; }
+}

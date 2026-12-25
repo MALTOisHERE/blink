@@ -1,0 +1,48 @@
+.main { flex: 1; width: 100%; }
+
+/* ── Hero ── */
+/* Two columns on desktop: title, eye and stats on the left, the create card
+   spanning every row on the right. In one column the card comes right after
+   the eye, so a phone reaches the form before the rest. */
+.hero-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 520px);
+  grid-template-rows: auto auto 1fr;
+  position: relative;
+  isolation: isolate; /* keeps the eye canvas above this tile's background */
+  gap: 16px 64px;
+  padding-top: 64px;
+}
+.hero-top, .card, .hero-bottom { min-width: 0; }
+.hero-top    { grid-column: 1; grid-row: 1; }
+.card        { grid-column: 2; grid-row: 1 / 4; align-self: start; }
+.eye         { grid-column: 1; grid-row: 2; }
+.hero-bottom { grid-column: 1; grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; align-self: start; gap: 32px; }
+
+.hero-title { font-size: calc(var(--text-hero) * 1.4); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 20px; text-wrap: balance; }
+.hero-flash { display: block; color: var(--green); }
+.hero-sub { font-size: var(--text-lead); line-height: 1.38; letter-spacing: .011em; color: var(--text-muted); text-wrap: pretty; }
+.hero-facts { display: flex; list-style: none; margin-top: 24px; font-size: var(--text-small); letter-spacing: var(--track-small); line-height: 1.29; color: var(--text-muted); }
+.hero-facts li + li { margin-left: 24px; padding-left: 24px; border-left: 1px solid var(--border-hi); }
+.hero-facts strong { display: block; margin-bottom: 2px; font-size: var(--text-lead); font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+
+.stat-card { display: grid; gap: 4px; }
+.stat-number { font-size: var(--text-title); font-weight: 600; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.stat-label { font-weight: 600; }
+.stat-sub { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); }
+
+.about-link { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; color: var(--green); text-decoration: none; }
+.about-link:hover { text-decoration: underline; }
+
+@media (max-width: 1068px) {
+  .hero-row { grid-template-columns: 1fr minmax(0, 460px); gap: 32px 40px; }
+}
+@media (max-width: 833px) {
+  .hero-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; padding-top: 32px; }
+  .hero-top, .eye, .card, .hero-bottom { grid-column: 1; }
+  .hero-top    { grid-row: 1; text-align: center; }
+  .eye         { grid-row: 2; }
+  .card        { grid-row: 3; }
+  .hero-bottom { grid-row: 4; flex-direction: column; align-items: center; text-align: center; }
+  .hero-facts  { justify-content: center; }
+}

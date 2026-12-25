@@ -1,0 +1,26 @@
+.cli-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.cli-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.cli-block { min-width: 0; padding: 24px; }
+.cli-block-label { font-weight: 600; line-height: 1.24; margin-bottom: 14px; }
+.cli-line { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border-radius: var(--radius-sm); background: var(--surface-3); }
+.cli-line + .cli-line { margin-top: 8px; }
+.cli-line code { flex: 1; min-width: 0; padding: 7px 0; font-size: var(--text-small); line-height: 1.5; white-space: pre; overflow-x: auto; }
+/* A thin bar for commands wider than their box. */
+.cli-line code::-webkit-scrollbar { height: 4px; }
+.cli-line code::-webkit-scrollbar-track { background: transparent; }
+.cli-line code::-webkit-scrollbar-thumb { border: none; border-radius: 2px; background: var(--border-hi); }
+.cli-line code::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+@supports not selector(::-webkit-scrollbar) {
+  .cli-line code { scrollbar-width: thin; scrollbar-color: var(--border-hi) transparent; }
+}
+.cli-line code::before { content: '$ '; color: var(--text-muted); }
+.cli-copy-btn { width: 36px; height: 36px; background: none; }
+.cli-block-desc { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); margin-top: 14px; }
+.cli-block-label + .cli-block-desc { margin-top: 0; }
+.cli-inline { font-size: .9em; color: var(--green); }
+
+@media (max-width: 833px) { .cli-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .cli-block { padding: 20px; }
+  .cli-copy-btn { width: 44px; height: 44px; }
+}
