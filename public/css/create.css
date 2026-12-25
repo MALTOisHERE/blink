@@ -32,8 +32,30 @@
   from { opacity: 0; transform: translateX(-32px); }
   to   { opacity: 1; transform: translateX(0); }
 }
-.tab-content { display: none; overflow: hidden; }
-.tab-content.active { display: block; }
+/* All panes share one grid cell, so the card is always as tall as the tallest
+   one and switching tabs moves nothing below it. */
+.tab-panes { display: grid; margin-bottom: 24px; }
+.tab-content { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; visibility: hidden; }
+.tab-content.active { visibility: visible; }
+.tab-content > .field { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+.tab-content > .file-drop-zone { flex: 1; }
+
+/* The generated password gets the same box as a typed secret. */
+.gen-preview-wrap {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+.gen-preview-wrap input { flex: 1 0 100%; border: none; background: none; text-align: center; text-overflow: ellipsis; font-size: 1.1875rem; }
+.gen-preview-wrap input:focus { box-shadow: none; }
+.gen-preview-wrap:has(input:focus) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .tab-content.slide-in-right { animation: slideInRight .22s ease both; }
 .tab-content.slide-in-left  { animation: slideInLeft  .22s ease both; }
 

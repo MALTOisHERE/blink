@@ -6,7 +6,9 @@
 (() => {
   const box = document.getElementById('eye');
   if (!box) return;
-  const canvas = box.querySelector('canvas');
+  // The canvas spans the whole hero so letters can fly past the eye's own box;
+  // the box decides where the eye sits and how big it is.
+  const canvas = document.getElementById('eye-canvas');
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) { box.classList.add('eye-static'); return; }
 
@@ -23,8 +25,8 @@
     attribute vec3 aShape;   // kind, then two coordinates on that part
     attribute vec4 aSeed;
     attribute float aBirth;
-    uniform float uTime, uOpen, uBurst, uPupil, uAspect, uScale, uPoint;
-    uniform vec2 uLook, uFrom;
+    uniform float uTime, uOpen, uBurst, uPupil, uPoint;
+    uniform vec2 uLook, uFrom, uCenter, uUnit;
     uniform vec3 uGreen, uInk, uSoft, uGlint, uPupilInk;
     varying vec4 vColor;
     varying vec2 vGlyph;
@@ -121,7 +123,7 @@
       float gone = clamp(uBurst * 1.5 - aSeed.x * .5, 0., 1.);
       float ease = 1. - pow(1. - gone, 2.);
       vec3 away = normalize(p + (aSeed.yzw - .5) * 1.6 + vec3(0., .12, .1));
-      p += away * ease * (.8 + aSeed.y * 1.9);
+      p += away * ease * (1. + aSeed.y * 2.6);
       p.xz = mat2(cos(ease), sin(ease), -sin(ease), cos(ease)) * p.xz;
       alpha *= 1. - gone;
 
@@ -129,7 +131,10 @@
 
       float depth = 5.2 - p.z;
       float near = 4.2 / depth;
-      gl_Position = vec4(p.x * uScale * near / uAspect, p.y * uScale * near, 0., 1.);
+      vec2 at = uCenter + p.xy * uUnit * near;
+      gl_Position = vec4(at, 0., 1.);
+      // Dissolve before the canvas ends, so no edge ever shows.
+      alpha *= smoothstep(1., .86, abs(at.x)) * smoothstep(1., .86, abs(at.y));
       gl_PointSize = uPoint * size * near * (.8 + .4 * aSeed.z);
       vColor = vec4(color, alpha * clamp(.45 + near * .55, .3, 1.));
       float glyph = floor(mod(aSeed.y * 64. + floor(uTime * (.15 + aSeed.z * .6) + aSeed.w * 9.) * 7., 64.));
@@ -205,7 +210,7 @@
   buildAtlas();
 
   const uniforms = {};
-  for (const name of ['uTime', 'uOpen', 'uBurst', 'uPupil', 'uAspect', 'uScale', 'uPoint', 'uLook', 'uFrom', 'uGreen', 'uInk', 'uSoft', 'uGlint', 'uPupilInk']) {
+  for (const name of ['uTime', 'uOpen', 'uBurst', 'uPupil', 'uPoint', 'uLook', 'uFrom', 'uCenter', 'uUnit', 'uGreen', 'uInk', 'uSoft', 'uGlint', 'uPupilInk']) {
     uniforms[name] = gl.getUniformLocation(program, name);
   }
 
@@ -248,14 +253,15 @@
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const aspect = w / h;
-    const scale = Math.min(0.66, aspect * 0.46); // fits the eye's width or height
-    gl.uniform1f(uniforms.uAspect, aspect);
-    gl.uniform1f(uniforms.uScale, scale);
-    gl.uniform1f(uniforms.uPoint, Math.max(7, h * scale * 0.062) * ratio);
-    // Characters enter from the side the form is on.
-    if (narrow.matches) gl.uniform2f(uniforms.uFrom, 0, -1.2 / scale);
-    else gl.uniform2f(uniforms.uFrom, aspect / scale, -0.3);
+    const area = canvas.getBoundingClientRect(), eye = box.getBoundingClientRect();
+    const unit = Math.min(eye.height * 0.41, eye.width * 0.253); // px per 3D unit
+    const x = eye.left - area.left + eye.width / 2, y = eye.top - area.top + eye.height / 2;
+    gl.uniform2f(uniforms.uCenter, x / w * 2 - 1, 1 - y / h * 2);
+    gl.uniform2f(uniforms.uUnit, unit * 2 / w, unit * 2 / h);
+    gl.uniform1f(uniforms.uPoint, Math.max(7, unit * 0.124) * ratio);
+    // Characters come out from behind the form: below on phones, else right.
+    if (narrow.matches) gl.uniform2f(uniforms.uFrom, 0, -(eye.height / 2 + 50) / unit);
+    else gl.uniform2f(uniforms.uFrom, (eye.width / 2 + 90) / unit, -0.3);
   }
 
   function draw() {
@@ -325,7 +331,7 @@
 
   // ── Events ─────────────────────────────────────────────────────────────────
   window.addEventListener('pointermove', e => {
-    const r = canvas.getBoundingClientRect();
+    const r = box.getBoundingClientRect();
     const clamp = n => Math.max(-1, Math.min(1, n));
     look.toX = clamp((e.clientX - r.left - r.width / 2) / (window.innerWidth * 0.5));
     look.toY = clamp((e.clientY - r.top - r.height / 2) / (window.innerHeight * 0.5));
@@ -342,7 +348,9 @@
   const recolor = () => { if (!lost) { readColors(); draw(); } };
   new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-  new ResizeObserver(() => { if (!lost) { resize(); draw(); } }).observe(canvas);
+  const resized = new ResizeObserver(() => { if (!lost) { resize(); draw(); } });
+  resized.observe(canvas);
+  resized.observe(box);
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; update(); }).observe(canvas);
   document.addEventListener('visibilitychange', update);
   still.addEventListener('change', update);

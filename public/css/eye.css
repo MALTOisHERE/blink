@@ -1,12 +1,14 @@
-/* The canvas is larger than its box so bursting characters fade out instead of
-   being cut off at the edge. */
-.eye { position: relative; min-height: 0; pointer-events: none; }
-.eye canvas { position: absolute; inset: -12% -5%; width: 110%; height: 124%; }
-.eye svg { display: none; position: absolute; inset: 0; margin: auto; height: 100%; max-width: 100%; color: var(--green); }
-.eye-static canvas { display: none; }
+/* A fixed height: the form beside it changes height with every tab, and the eye
+   must not follow. This one makes the column as tall as the tallest tab. */
+.eye { height: 375px; pointer-events: none; }
+.eye svg { display: none; width: 100%; height: 100%; color: var(--green); }
 .eye-static svg { display: block; }
+
+/* Behind the text and the form, reaching up under the see-through header. */
+.eye-canvas { position: absolute; z-index: -1; top: calc(-1 * var(--header-h)); left: 0; width: 100%; height: calc(100% + var(--header-h)); pointer-events: none; }
+.eye-static + .eye-canvas { display: none; }
 
 @media (max-width: 833px) {
   .eye { height: 170px; }
-  .eye canvas { inset: -12% 0; width: 100%; }
+  .eye-canvas { height: 780px; }
 }

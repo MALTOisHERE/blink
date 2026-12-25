@@ -7,7 +7,9 @@
 .hero-row {
   display: grid;
   grid-template-columns: 1fr minmax(0, 520px);
-  grid-template-rows: auto minmax(300px, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  position: relative;
+  isolation: isolate; /* keeps the eye canvas above this tile's background */
   gap: 16px 64px;
   padding-top: 64px;
 }
@@ -15,7 +17,7 @@
 .hero-top    { grid-column: 1; grid-row: 1; }
 .card        { grid-column: 2; grid-row: 1 / 4; align-self: start; }
 .eye         { grid-column: 1; grid-row: 2; }
-.hero-bottom { grid-column: 1; grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.hero-bottom { grid-column: 1; grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; align-self: start; gap: 32px; }
 .hero-top, .hero-bottom { animation: fadeUp .5s ease both; }
 
 .hero-title { font-size: calc(var(--text-hero) * 1.4); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 20px; text-wrap: balance; }
