@@ -716,8 +716,20 @@ async function sendViewNotification(to, viewsLeft, id) {
   if (error) throw new Error(error.message);
 }
 
+// Express 4 ignores the promise a handler returns: a rejection would reach
+// lib/logger.js's unhandledRejection hook, which ends the process and with it
+// every secret in memory. This sends it to the error handler instead.
+function asyncHandler(handler) {
+  return (req, res, next) => { handler(req, res).catch(next); };
+}
+
+// JSON can hold objects that Number() throws on.
+function toNumber(v) {
+  return typeof v === 'number' || typeof v === 'string' ? Number(v) : Number.NaN;
+}
+
 // ── POST /api/secret ────────────────────────────────────────────────────────
-app.post('/api/secret', createLimiter.middleware(), jsonBody, async (req, res) => {
+app.post('/api/secret', createLimiter.middleware(), jsonBody, asyncHandler(async (req, res) => {
   const body = req.body;
   if (!body || typeof body !== 'object') {
     return res.status(400).json({ error: 'Invalid payload.' });
@@ -780,7 +792,7 @@ app.post('/api/secret', createLimiter.middleware(), jsonBody, async (req, res) =
 
   let viewsAllowed = 1;
   if (viewsRaw !== undefined) {
-    const v = Number(viewsRaw);
+    const v = toNumber(viewsRaw);
     if (!Number.isInteger(v) || v < 1 || v > MAX_VIEWS) {
       return res.status(400).json({ error: 'Invalid views value.' });
     }
@@ -812,7 +824,8 @@ app.post('/api/secret', createLimiter.middleware(), jsonBody, async (req, res) =
 
   // Computed before the OTP email below so the email can tell the recipient
   // how long the link lasts and how many times the sender allowed it to be viewed.
-  const expiresInHours = ALLOWED_TTL_HOURS.has(Number(expiresInRaw)) ? Number(expiresInRaw) : DEFAULT_TTL_HOURS;
+  const requestedHours = toNumber(expiresInRaw);
+  const expiresInHours = ALLOWED_TTL_HOURS.has(requestedHours) ? requestedHours : DEFAULT_TTL_HOURS;
   const expiresAt = Date.now() + expiresInHours * 3_600_000;
 
   let otpHash = null;
@@ -897,7 +910,7 @@ app.post('/api/secret', createLimiter.middleware(), jsonBody, async (req, res) =
   }, 'secret created');
 
   res.status(201).json({ id });
-});
+}));
 
 // ── GET /api/secret/:id ─────────────────────────────────────────────────────
 app.get('/api/secret/:id', readLimiter.middleware(), (req, res) => {
