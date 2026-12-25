@@ -1,16 +1,12 @@
-/* A centered bar, as wide as the floating header. */
 .footer {
-  width: min(100% - 24px, 960px);
-  margin: 24px auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
   background: var(--tile-alt);
+  border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: var(--text-fine);
   letter-spacing: -.01em;
   line-height: 2.2;
 }
-.footer-inner { text-align: center; padding: 10px 24px; }
+.footer-inner { text-align: center; padding: 10px max(var(--gutter), calc((100% - var(--content)) / 2)); }
 .footer-link { color: var(--green); text-decoration: none; }
 .footer-link:hover { text-decoration: underline; }
 .footer-logo {
@@ -23,4 +19,4 @@
   -webkit-mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
   mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
 }
-@media (max-width: 640px) { .footer { border-radius: var(--radius-lg); line-height: 2.8; } }
+@media (max-width: 640px) { .footer { line-height: 2.4; } }
