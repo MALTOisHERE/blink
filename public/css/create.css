@@ -6,39 +6,21 @@
   padding: 20px 24px 24px;
 }
 
-/* ── Switches: the tabs, and the expiry and views options ── */
-/* One highlight glides between equal columns, instead of each option lighting
-   up. --count is how many options there are, --at which one is selected. */
-.tabs, .expiry-pills {
-  --count: 3;
-  --at: 0;
-  --gap: 4px;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  gap: var(--gap);
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-}
-.expiry-pills:has(> :nth-child(5)) { --count: 5; }
-:is(.tabs, .expiry-pills):has(> .active:nth-child(2), > :nth-child(2) > :checked) { --at: 1; }
-:is(.tabs, .expiry-pills):has(> .active:nth-child(3), > :nth-child(3) > :checked) { --at: 2; }
-.expiry-pills:has(> :nth-child(4) > :checked) { --at: 3; }
-.expiry-pills:has(> :nth-child(5) > :checked) { --at: 4; }
-.tabs::before, .expiry-pills::before {
+/* ── Tabs ── */
+/* One pill glides between the tabs instead of each tab lighting up. */
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
+.tabs::before {
   content: '';
   position: absolute;
   inset: 4px auto 4px 4px;
-  width: calc((100% - 8px - (var(--count) - 1) * var(--gap)) / var(--count));
+  width: calc((100% - 16px) / 3);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--bg);
-  transform: translateX(calc(var(--at) * (100% + var(--gap))));
   transition: transform .42s var(--ease-out);
 }
-.expiry-pills::before { border: 2px solid var(--green); }
-.tabs { margin-bottom: 18px; }
+.tabs:has(.tab:nth-child(2).active)::before { transform: translateX(calc(100% + 4px)); }
+.tabs:has(.tab:nth-child(3).active)::before { transform: translateX(calc(200% + 8px)); }
 .tab {
   position: relative;
   min-height: 36px;
@@ -92,7 +74,6 @@
 .tab-content.slide-in-left  { animation: slideInLeft  .42s var(--ease-out) both; }
 
 @media (max-width: 640px) {
-  .expiry-pills { --gap: 0px; }
   .card { padding: 20px 16px; }
   .tab { min-height: 44px; padding: 0 6px; }
 }

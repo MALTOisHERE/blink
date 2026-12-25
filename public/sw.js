@@ -26,6 +26,7 @@ const STATIC = [
   '/css/motion.css',
   '/app.js',
   '/eye.js',
+  '/pills.js',
   '/about.html',
 ];
 

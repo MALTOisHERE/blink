@@ -159,24 +159,42 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); box-s
 /* ── Option pills ── */
 .expiry-field { margin-top: 14px; }
 .expiry-label { display: block; margin-bottom: 6px; }
+.expiry-pills { position: relative; isolation: isolate; display: flex; gap: 8px; }
 .expiry-pill { display: flex; cursor: pointer; }
 .expiry-pill span {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-hi);
   border-radius: var(--radius-pill);
   font-size: var(--text-small);
   letter-spacing: var(--track-small);
   white-space: nowrap;
-  color: var(--text-muted);
+  color: var(--text);
   user-select: none;
-  transition: color var(--transition), transform var(--spring);
+  transition: transform var(--spring);
 }
-.expiry-pill:hover span, .expiry-pill input:checked + span { color: var(--text); }
-.expiry-pill input:checked + span { font-weight: 600; }
-.expiry-pill:active span { transform: scale(.92); }
+.expiry-pill:active span { transform: scale(.94); }
+
+/* The outline of the selected pill and the fill of the hovered one are single
+   shapes that travel between pills. pills.js measures where they go. */
+.expiry-pills::before, .expiry-pills::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  transition: transform .42s var(--ease-out), width .42s var(--ease-out), opacity .2s ease;
+}
+.expiry-pills::before { width: var(--hover-w, 0); transform: translateX(var(--hover-x, 0)); background: var(--surface-3); opacity: 0; }
+.expiry-pills.pills-hover::before { opacity: 1; }
+.expiry-pills::after { z-index: 1; width: var(--selected-w, 0); transform: translateX(var(--selected-x, 0)); border: 2px solid var(--green); background: var(--green-dim); }
 
 /* ── File drop zone ── */
 .file-drop-zone {
@@ -226,6 +244,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); box-s
 
 @media (max-width: 640px) {
   .check-label { padding: 8px 10px; }
-  .expiry-pill span { min-height: 40px; font-size: var(--text-fine); letter-spacing: -.01em; }
+  /* Share the row, so all five fit without scrolling. */
+  .expiry-pills { gap: 4px; }
+  .expiry-pill { flex: 1 1 auto; }
+  .expiry-pill span { min-height: 44px; padding: 0 5px; font-size: var(--text-fine); letter-spacing: -.01em; }
   .email-input-wrap input::placeholder { font-size: .9375rem; }
 }
