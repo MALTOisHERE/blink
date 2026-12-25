@@ -1,23 +1,14 @@
-/* ── Footer ── */
 .footer {
-  padding: 18px 0;
-  color: var(--text-dim);
-  font-size: .75rem;
+  background: var(--tile-alt);
   border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-fine);
+  letter-spacing: -.01em;
+  line-height: 2.2;
 }
-.footer-inner {
-  text-align: center;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-.footer-link {
-  color: var(--green);
-  text-decoration: none;
-  transition: opacity var(--transition);
-}
-.footer-link:hover { opacity: .75; }
+.footer-inner { text-align: center; padding: 32px max(var(--gutter), calc((100% - var(--content)) / 2)); }
+.footer-link { color: var(--green); text-decoration: none; }
+.footer-link:hover { text-decoration: underline; }
 .footer-logo {
   display: inline-block;
   width: 14px;
@@ -28,3 +19,4 @@
   -webkit-mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
   mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
 }
+@media (max-width: 640px) { .footer { line-height: 2.8; } }

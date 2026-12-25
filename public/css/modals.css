@@ -1,213 +1,60 @@
-/* ── Result ── */
-.link-box {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.link-box input {
-  flex: 1;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
-  font-size: .78rem;
-  padding: 11px 13px;
-  outline: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.qr-code-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 16px;
-  background: #fff;
-  border-radius: var(--radius-sm);
-  margin-top: 4px;
-}
-.qr-code-wrap svg { display: block; width: 100%; max-width: 220px; height: auto; }
-
-/* ── Modals ── */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: var(--overlay);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
+  background: var(--overlay);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
-.modal-overlay.hidden { display: none; }
 .modal {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  max-width: 420px;
   width: 100%;
-  overflow: hidden;
-  box-shadow: var(--shadow-modal);
-}
-/* First-visit intro video: no modal card/header, just the video itself
-   (reusing .about-video-wrap's own border/radius/shadow as its only frame)
-   with a close button floating just outside its corner, since it sits
-   outside the video's own bounds it stays legible over any frame of the
-   video rather than needing a semi-transparent treatment. */
-.intro-video-lightbox {
-  position: relative;
-  width: 100%;
-  max-width: 900px;
-}
-.intro-video-close {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  z-index: 1;
+  max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-dim);
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition: var(--transition);
+  border-radius: var(--radius-lg);
 }
-.intro-video-close:hover { border-color: var(--danger-border); color: var(--danger); }
-.modal-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid var(--border);
-}
-.modal-header-green { border-left: 3px solid var(--green); }
-.modal-header-warn  { border-left: 3px solid var(--danger); }
-.modal-header-icon {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.modal-header-green .modal-header-icon {
-  background: rgba(97,207,90,.12);
-  color: var(--green);
-}
-.modal-header-warn .modal-header-icon {
-  background: rgba(239,68,68,.12);
-  color: var(--danger);
-}
-.modal-title {
-  font-size: .95rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0;
-}
-.modal-content {
-  padding: 18px 24px;
-}
-.modal-body {
-  font-size: .84rem;
-  color: var(--text-dim);
-  margin: 0 0 8px;
-  line-height: 1.55;
-}
+.modal-header { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 24px 0; text-align: center; }
+.modal-header-icon { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; }
+.modal-header-green .modal-header-icon { background: var(--green-dim); color: var(--green); }
+.modal-header-warn .modal-header-icon { background: var(--danger-bg); color: var(--danger); }
+.modal-title { font-size: 1.3125rem; font-weight: 600; line-height: 1.19; letter-spacing: .011em; }
+.modal-content { padding: 16px 24px 24px; }
+.modal-body { font-size: var(--text-body); color: var(--text-muted); text-align: center; margin-bottom: 16px; }
 .modal-body:last-child { margin-bottom: 0; }
-.modal-body-hint {
-  font-size: .78rem;
-  margin-top: 10px;
-  margin-bottom: 0;
-}
-.modal-email-wrap {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  margin: 12px 0 0;
-}
-.modal-email-label {
-  display: block;
-  font-size: .7rem;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: var(--text-dim);
-  margin-bottom: 4px;
-}
-.modal-email {
-  font-size: .92rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0;
-  word-break: break-all;
-}
-.modal-actions {
-  display: flex;
-  gap: 8px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--border);
-  justify-content: flex-end;
-  background: var(--surface);
-}
-.btn-modal-cancel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  font-size: .82rem;
-  cursor: pointer;
-  transition: opacity var(--transition);
-}
-.btn-modal-cancel:hover { opacity: .75; }
-.btn-modal-confirm {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: #61cf5a;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: #0B0E14;
-  font-size: .82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity var(--transition);
-}
-.btn-modal-confirm:hover { opacity: .85; }
-.btn-modal-danger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: none;
-  border: 1px solid var(--danger-border);
-  border-radius: var(--radius-sm);
-  color: var(--danger);
-  font-size: .82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: opacity var(--transition);
-}
-.btn-modal-danger:hover { opacity: .75; }
+.modal-body-hint { font-size: var(--text-small); letter-spacing: var(--track-small); margin: 14px 0 0; }
+.modal-email-wrap { padding: 12px 16px; border-radius: var(--radius-sm); background: var(--tile-alt); text-align: center; }
+.modal-email-label { font-size: var(--text-fine); color: var(--text-muted); }
+.modal-email { font-weight: 600; word-break: break-all; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 24px 28px; }
 
+/* ── Link result ── */
+.link-box { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+.link-box input { flex: 1; font-size: var(--text-small); text-overflow: ellipsis; }
 @keyframes checkPop {
   0%   { transform: scale(0); }
   70%  { transform: scale(1.3); }
   100% { transform: scale(1); }
 }
 #result .modal-header-icon svg { animation: checkPop .4s ease both; }
+
+/* The white background is what makes the code scannable in dark mode. */
+.qr-code-wrap { display: flex; justify-content: center; padding: 16px; background: #fff; border-radius: var(--radius-sm); }
+.qr-code-wrap svg { display: block; width: 100%; max-width: 220px; height: auto; }
+
+/* ── First-visit video ── */
+/* No modal card or header, just the video, with a close button above its
+   corner so it stays legible over any frame. */
+.intro-video-lightbox { position: relative; width: 100%; max-width: 900px; }
+.intro-video-close { position: absolute; bottom: calc(100% + 12px); right: 0; z-index: 1; }
+
+@media (max-width: 419px) {
+  .link-box { flex-wrap: wrap; }
+  .link-box input { flex-basis: 100%; }
+  .link-box .copy-link-btn { flex: 1; }
+}

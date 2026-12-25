@@ -22,10 +22,8 @@ const STATIC = [
   '/css/privacy.css',
   '/css/cli.css',
   '/css/view.css',
-  '/css/responsive.css',
   '/app.js',
   '/about.html',
-  '/fonts/space-grotesk.woff2',
 ];
 
 self.addEventListener('install', e => {

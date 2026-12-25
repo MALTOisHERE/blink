@@ -232,8 +232,7 @@ blink/
 │   ├── theme-toggle.js    # Light/dark toggle button
 │   ├── version.js         # Shows the running app version in the footer
 │   ├── manifest.json      # PWA manifest
-│   ├── sw.js / register-sw.js  # Offline-capable service worker
-│   └── fonts/              # Self-hosted woff2 files
+│   └── sw.js / register-sw.js  # Offline-capable service worker
 ├── .github/workflows/
 │   ├── ci.yml            # Lint, test, audit on every push/PR to main
 │   ├── codeql.yml        # Static security analysis

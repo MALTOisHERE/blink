@@ -1,58 +1,43 @@
-/* ── Card ── */
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(20px) scale(.985); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
+/* The create-secret card on the home page. */
 .card {
-  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 26px;
-  box-shadow: var(--shadow-card);
-  animation: cardIn .5s .18s ease both;
-}
-.card::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 8%;
-  right: 8%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(97,207,90,.55), transparent);
+  border-radius: var(--radius-lg);
+  padding: 24px;
 }
 
 /* ── Tabs ── */
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
 .tab {
   flex: 1;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
   color: var(--text-muted);
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: .8125rem;
-  font-weight: 500;
+  font-size: var(--text-small);
+  letter-spacing: var(--track-small);
+  line-height: 1.2;
   cursor: pointer;
-  transition: var(--transition);
 }
-.tab:hover { color: var(--text); border-color: var(--border-hi); }
-.tab.active {
-  border-color: var(--text);
-  color: var(--text);
-  font-weight: 600;
-}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg); border-color: var(--border); color: var(--text); font-weight: 600; }
 
-/* ── Tab Content ── */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
 .tab-content { display: none; overflow: hidden; }
 .tab-content.active { display: block; }
 .tab-content.slide-in-right { animation: slideInRight .22s ease both; }
 .tab-content.slide-in-left  { animation: slideInLeft  .22s ease both; }
 
-.card { transition: box-shadow .3s ease; }
+@media (max-width: 640px) {
+  .card { padding: 20px 16px; }
+  .tab { min-height: 44px; padding: 0 6px; }
+}

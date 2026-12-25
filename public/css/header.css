@@ -1,183 +1,68 @@
-/* ── Header (slim top bar) ── */
 .header {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
   position: sticky;
   top: 0;
   z-index: 100;
-  animation: fadeDown .4s ease both;
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
 }
-/* Keeps the header's own background and border-bottom full-width, while
-   the actual content inside lines up exactly with every page's <main>
-   (.main, .about-main, .view-main - all 1400px/32px now) instead of the
-   header using its own unrelated padding. */
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 32px;
+  height: 100%;
+  padding: 0 max(var(--gutter), calc((100% - var(--content)) / 2));
 }
-@keyframes fadeDown {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.logo-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-}
+.header-right { display: flex; align-items: center; gap: 20px; }
+
+/* ── Logo ── */
+.logo-wrap, .logo-wrap-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo-title { display: flex; align-items: center; gap: 8px; }
-.logo-text {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -.4px;
-  line-height: 1;
-  display: block;
-  color: var(--green);
-}
-.logo-by {
-  font-size: .64rem;
-  font-weight: 500;
-  color: var(--text-dim);
-  letter-spacing: .3px;
-  line-height: 1;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  padding: 3px 9px;
-}
+.logo-text { font-size: 1.3125rem; font-weight: 600; line-height: 1; letter-spacing: -.01em; color: var(--green); }
+.logo-by { font-size: var(--text-fine); letter-spacing: -.01em; line-height: 1; color: var(--text-muted); white-space: nowrap; }
 .logo-blink-icon {
   display: inline-block;
-  height: 32px;
-  width: 49px;
+  width: 37px;
+  height: 24px;
   flex-shrink: 0;
   background-color: var(--green);
   -webkit-mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
   mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
-  filter: drop-shadow(0 0 10px rgba(97,207,90,.3));
 }
-.tagline { color: var(--text-dim); font-size: .8rem; letter-spacing: .2px; font-weight: 400; }
-@media (max-width: 560px) { .tagline { display: none; } }
-.header-right { display: flex; align-items: center; gap: 14px; }
+.logo-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
 
-.btn-theme-toggle {
-  display: flex;
+/* ── Links ── */
+.tagline, .btn-github-stars, .btn-donate, .btn-install {
+  font-size: var(--text-fine);
+  letter-spacing: -.01em;
+  line-height: 1;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.btn-github-stars, .btn-donate, .btn-install {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface-2);
-  color: var(--text-muted);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: var(--transition);
-}
-.btn-theme-toggle:hover { border-color: var(--border-hi); color: var(--text); background: var(--surface-3); }
-
-.logo-wrap-link       { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-
-.logo-sep {
-  width: 1px;
-  height: 16px;
-  background: var(--border);
-  flex-shrink: 0;
-}
-.logo-sep.hidden { display: none; }
-.btn-install {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  background: none;
-  border: 1px solid var(--green);
-  border-radius: var(--radius-sm);
-  color: var(--green);
-  font-size: .72rem;
-  cursor: pointer;
-  transition: opacity var(--transition);
-}
-.btn-install:hover { opacity: .75; }
-.btn-install.hidden + .logo-sep,
-.btn-install.hidden { display: none; }
-
-.btn-github-stars {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
   gap: 6px;
-  padding: 4px 6px 4px 10px;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-size: .78rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: border-color var(--transition), color var(--transition);
-}
-.btn-github-stars:hover { border-color: var(--green); color: var(--text); }
-.btn-github-stars svg { flex-shrink: 0; }
-.btn-donate {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
   height: 32px;
-  gap: 6px;
-  padding: 4px 10px;
   background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-size: .78rem;
-  font-weight: 500;
+  border: none;
   text-decoration: none;
-  transition: border-color var(--transition), color var(--transition), box-shadow var(--transition);
+  cursor: pointer;
 }
-.btn-donate::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -75%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(115deg, transparent, rgba(245,166,35,.6), transparent);
-  transform: skewX(-20deg);
-  pointer-events: none;
-}
-.btn-donate:hover {
-  border-color: #F5A623;
-  color: var(--text);
-  box-shadow: 0 0 0 1px rgba(245,166,35,.15), 0 3px 12px rgba(245,166,35,.25);
-}
-.btn-donate:hover::before { animation: donateShine .9s ease; }
-.btn-donate svg { flex-shrink: 0; }
-@keyframes donateShine {
-  from { left: -75%; }
-  to   { left: 125%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-donate::before { display: none; }
-}
-@media (max-width: 760px) { .btn-donate span.label { display: none; } }
-.github-stars-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  background: var(--surface-2);
-  border-radius: 999px;
-  font-size: .72rem;
-  font-weight: 600;
-  min-width: 14px;
-  justify-content: center;
-}
+.btn-install { color: var(--green); }
+.btn-github-stars:hover, .btn-donate:hover { color: var(--text); }
+.btn-github-stars svg, .btn-donate svg { flex-shrink: 0; }
+.github-stars-count { font-weight: 600; font-variant-numeric: tabular-nums; }
 .github-stars-count:empty { display: none; }
-@media (max-width: 700px) { .btn-github-stars span.label { display: none; } }
+.header .btn-theme-toggle { width: 32px; height: 32px; background: none; }
+
+@media (max-width: 833px) {
+  .tagline, .btn-donate .label, .btn-github-stars .label { display: none; }
+  .header-right { gap: 0; }
+  .btn-github-stars, .btn-donate, .btn-install, .header .btn-theme-toggle { min-width: 44px; height: 44px; }
+}
+@media (max-width: 480px) { .logo-by { display: none; } }
