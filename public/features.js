@@ -48,7 +48,7 @@
   const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   const scramble = s => {
     const bytes = crypto.getRandomValues(new Uint8Array(s.length));
-    return s.replace(/[^\n]/g, (_char, i) => BASE64[bytes[i] % BASE64.length]);
+    return s.replace(/[^\n]/g, (_char, i) => BASE64[bytes[i] & 63]);
   };
   const TICK = 45, TURN = 22, HOLD = 50; // ms per tick, ticks per turn, ticks between turns
   let tick = 0, secret = '', timer = 0;
