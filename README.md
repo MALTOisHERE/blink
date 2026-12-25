@@ -224,6 +224,7 @@ blink/
 │   ├── app.js            # Encrypt, key split, generate password, create link
 │   ├── view.js           # Reveal flow, OTP flow
 │   ├── eye.js            # Animated 3D eye on the home page (decorative, never reads the secret)
+│   ├── features.js       # Runs the small loops in the home page's feature tiles
 │   ├── pills.js          # Slides the outline between the expiry and views options
 │   ├── matrix.js         # Decode effect while a password is generated (decorative)
 │   ├── header.js         # Turns the header into a floating bar on scroll

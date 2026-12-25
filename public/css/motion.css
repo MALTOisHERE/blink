@@ -33,7 +33,7 @@
 
   /* ── On scroll ── */
   @supports (animation-timeline: view()) {
-    .pricing > *, .extension-section > *, .about-section-title, .about-video-wrap,
+    .pricing > :not(.bento), .bento > *, .extension-section > *, .about-section-title, .about-video-wrap,
     .process-step, .security-card, .faq-item, .cli-block, .changelog-entry {
       animation: arrive linear backwards;
       animation-timeline: view();

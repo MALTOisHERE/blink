@@ -232,70 +232,83 @@
       <section class="pricing tile tile-alt" id="pricing">
         <h2 class="pricing-title">Everything, free.</h2>
         <p class="pricing-sub">No accounts, no tiers, no upsells. If Blink is useful to you, consider <a href="https://buymeacoffee.com/malto" target="_blank" rel="noopener noreferrer" class="footer-link">buying us a coffee</a> instead.</p>
-        <div class="pricing-grid">
-          <div class="price-card">
-            <div class="price-card-name">Blink</div>
-            <div class="price-card-badge">Free forever</div>
-            <div class="price-card-limits">
-              <div class="price-card-limit">
-                <div class="price-card-limit-num">20</div>
-                <div class="price-card-limit-label">Secrets / day</div>
-              </div>
-              <div class="price-card-limit">
-                <div class="price-card-limit-num">10 KB</div>
-                <div class="price-card-limit-label">Text secrets</div>
-              </div>
-              <div class="price-card-limit">
-                <div class="price-card-limit-num">5 MB</div>
-                <div class="price-card-limit-label">Files (5 / day)</div>
-              </div>
-              <div class="price-card-limit">
-                <div class="price-card-limit-num">7 days</div>
-                <div class="price-card-limit-label">Max expiry</div>
-              </div>
+        <!-- Each picture is a small loop. features.js moves it from step to step,
+             features.css draws every step. -->
+        <ul class="bento">
+          <li class="feat feat-cipher">
+            <div class="feat-pic cipher" id="cipher" aria-hidden="true">
+              <div class="cipher-where"><span>In your browser</span><span>On our server</span></div>
+              <pre id="cipher-text">Database login
+user: admin
+pass: fern-42-otter
+Rotate it on Friday!</pre>
             </div>
-            <ul class="price-card-features">
-              <li>Multi-view links (up to 5 views)</li>
-              <li>Passphrase protection</li>
-              <li>Email code verification</li>
-              <li>Email notification when viewed</li>
-              <li>QR code sharing</li>
-              <li>End-to-end encryption</li>
-            </ul>
-          </div>
-        </div>
+            <h3>End-to-end encryption</h3>
+            <p>Your secret is encrypted before it leaves your browser. Our server only ever sees the scrambled version.</p>
+          </li>
+          <li class="feat feat-free">
+            <strong class="feat-zero">$0</strong>
+            <h3>Free forever</h3>
+            <p>Every feature, for everyone.</p>
+          </li>
+          <li class="feat feat-views">
+            <div class="feat-pic mini-eyes" data-steps="8" data-ms="700" data-still="2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg></div>
+            <h3>Up to 5 views</h3>
+            <p>Multi-view links close after the last look.</p>
+          </li>
+          <li class="feat feat-expiry">
+            <div class="feat-pic ring" data-steps="9" data-ms="800" data-still="2" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" pathLength="70"/><circle cx="50" cy="50" r="42" pathLength="70"/></svg><b data-from="7">5</b></div>
+            <h3>7 days max expiry</h3>
+            <p>Unopened secrets delete themselves.</p>
+          </li>
+          <li class="feat feat-codes">
+            <div class="feat-pic codes" data-steps="10" data-ms="520" data-still="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="3.5" y="11" width="17" height="10.5" rx="2.5"/></svg><div><i><b>4</b></i><i><b>8</b></i><i><b>1</b></i><i><b>5</b></i><i><b>9</b></i><i><b>2</b></i></div></div>
+            <h3>Extra locks</h3>
+            <p>Passphrase protection and email code verification.</p>
+          </li>
+          <li class="feat feat-limits">
+            <dl>
+              <div><dt>Secrets / day</dt><dd><span data-count="20">20</span></dd></div>
+              <div><dt>Text secrets</dt><dd><span data-count="10">10</span> KB</dd></div>
+              <div><dt>Files (5 / day)</dt><dd><span data-count="5">5</span> MB</dd></div>
+            </dl>
+          </li>
+          <li class="feat feat-notify">
+            <div class="feat-pic notify" data-steps="5" data-ms="1100" data-still="2" aria-hidden="true"><div class="notify-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span><b>Blink</b>Your Blink secret was viewed</span></div></div>
+            <h3>Know when it’s seen</h3>
+            <p>Email notification when viewed.</p>
+          </li>
+          <li class="feat feat-qr">
+            <div class="feat-pic qr-draw" data-steps="5" data-ms="1100" data-still="2" id="qr-draw" aria-hidden="true"></div>
+            <h3>QR code sharing</h3>
+            <p>Scan it from another device.</p>
+          </li>
+        </ul>
       </section>
 
       <section class="extension-section tile tile-dark" id="extension">
-        <h2 class="pricing-title">Built into your browser!</h2>
-        <p class="pricing-sub">Create and copy secret links using the Blink extension, without leaving the page.</p>
-        <div class="extension-badges">
-          <a class="btn-secondary ext-badge ext-badge-chrome" href="https://chromewebstore.google.com/detail/kllkcgnchmiaopmnaokioeajmdmfccgi" target="_blank" rel="noopener noreferrer" title="Get Blink for Chrome">
-            <svg class="ext-badge-bg-logo" width="90" height="90" viewBox="0 0 256 256" aria-hidden="true">
-              <path fill="#fff" d="M128.003 199.216c39.335 0 71.221-31.888 71.221-71.223S167.338 56.77 128.003 56.77S56.78 88.658 56.78 127.993s31.887 71.223 71.222 71.223"/>
-              <path fill="#229342" d="M35.89 92.997Q27.92 79.192 17.154 64.02a127.98 127.98 0 0 0 110.857 191.981q17.671-24.785 23.996-35.74q12.148-21.042 31.423-60.251v-.015a63.993 63.993 0 0 1-110.857.017Q46.395 111.19 35.89 92.998"/>
-              <path fill="#fbc116" d="M128.008 255.996A127.97 127.97 0 0 0 256 127.997A128 128 0 0 0 238.837 64q-36.372-3.585-53.686-3.585q-19.632 0-57.152 3.585l-.014.01a63.99 63.99 0 0 1 55.444 31.987a63.99 63.99 0 0 1-.001 64.01z"/>
-              <path fill="#1a73e8" d="M128.003 178.677c27.984 0 50.669-22.685 50.669-50.67s-22.685-50.67-50.67-50.67c-27.983 0-50.669 22.686-50.669 50.67s22.686 50.67 50.67 50.67"/>
-              <path fill="#e33b2e" d="M128.003 64.004H238.84a127.973 127.973 0 0 0-221.685.015l55.419 95.99l.015.008a63.993 63.993 0 0 1 55.415-96.014z"/>
-            </svg>
-            <svg width="16" height="16" viewBox="0 0 256 256" class="ext-badge-icon">
-              <path fill="#fff" d="M128.003 199.216c39.335 0 71.221-31.888 71.221-71.223S167.338 56.77 128.003 56.77S56.78 88.658 56.78 127.993s31.887 71.223 71.222 71.223"/>
-              <path fill="#229342" d="M35.89 92.997Q27.92 79.192 17.154 64.02a127.98 127.98 0 0 0 110.857 191.981q17.671-24.785 23.996-35.74q12.148-21.042 31.423-60.251v-.015a63.993 63.993 0 0 1-110.857.017Q46.395 111.19 35.89 92.998"/>
-              <path fill="#fbc116" d="M128.008 255.996A127.97 127.97 0 0 0 256 127.997A128 128 0 0 0 238.837 64q-36.372-3.585-53.686-3.585q-19.632 0-57.152 3.585l-.014.01a63.99 63.99 0 0 1 55.444 31.987a63.99 63.99 0 0 1-.001 64.01z"/>
-              <path fill="#1a73e8" d="M128.003 178.677c27.984 0 50.669-22.685 50.669-50.67s-22.685-50.67-50.67-50.67c-27.983 0-50.669 22.686-50.669 50.67s22.686 50.67 50.67 50.67"/>
-              <path fill="#e33b2e" d="M128.003 64.004H238.84a127.973 127.973 0 0 0-221.685.015l55.419 95.99l.015.008a63.993 63.993 0 0 1 55.415-96.014z"/>
-            </svg>
-            Chrome
+        <div class="extension-text">
+          <h2 class="pricing-title">Built into your browser!</h2>
+          <p class="pricing-sub">Create and copy secret links using the Blink extension, without leaving the page.</p>
+          <a class="btn-primary ext-main" href="https://chromewebstore.google.com/detail/kllkcgnchmiaopmnaokioeajmdmfccgi" target="_blank" rel="noopener noreferrer">
+            <span class="ext-main-logo"><svg width="16" height="16" viewBox="0 0 256 256"><path fill="#fff" d="M128.003 199.216c39.335 0 71.221-31.888 71.221-71.223S167.338 56.77 128.003 56.77S56.78 88.658 56.78 127.993s31.887 71.223 71.222 71.223"/><path fill="#229342" d="M35.89 92.997Q27.92 79.192 17.154 64.02a127.98 127.98 0 0 0 110.857 191.981q17.671-24.785 23.996-35.74q12.148-21.042 31.423-60.251v-.015a63.993 63.993 0 0 1-110.857.017Q46.395 111.19 35.89 92.998"/><path fill="#fbc116" d="M128.008 255.996A127.97 127.97 0 0 0 256 127.997A128 128 0 0 0 238.837 64q-36.372-3.585-53.686-3.585q-19.632 0-57.152 3.585l-.014.01a63.99 63.99 0 0 1 55.444 31.987a63.99 63.99 0 0 1-.001 64.01z"/><path fill="#1a73e8" d="M128.003 178.677c27.984 0 50.669-22.685 50.669-50.67s-22.685-50.67-50.67-50.67c-27.983 0-50.669 22.686-50.669 50.67s22.686 50.67 50.67 50.67"/><path fill="#e33b2e" d="M128.003 64.004H238.84a127.973 127.973 0 0 0-221.685.015l55.419 95.99l.015.008a63.993 63.993 0 0 1 55.415-96.014z"/></svg></span>
+            Get it for Chrome
             <span class="new-badge">NEW</span>
           </a>
-          <button class="btn-secondary ext-badge" type="button" disabled title="Coming soon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.86 17.86q.14 0 .25.12.1.13.1.25t-.11.33l-.32.46-.43.53-.44.5q-.21.25-.38.42l-.22.23q-.58.53-1.34 1.04-.76.51-1.6.91-.86.4-1.74.64t-1.67.24q-.9 0-1.69-.28-.8-.28-1.48-.78-.68-.5-1.22-1.17-.53-.66-.92-1.44-.38-.77-.58-1.6-.2-.83-.2-1.67 0-1 .32-1.96.33-.97.87-1.8.14.95.55 1.77.41.82 1.02 1.5.6.68 1.38 1.21.78.54 1.64.9.86.36 1.77.56.92.2 1.8.2 1.12 0 2.18-.24 1.06-.23 2.06-.72l.2-.1.2-.05zm-15.5-1.27q0 1.1.27 2.15.27 1.06.78 2.03.51.96 1.24 1.77.74.82 1.66 1.4-1.47-.2-2.8-.74-1.33-.55-2.48-1.37-1.15-.83-2.08-1.9-.92-1.07-1.58-2.33T.36 14.94Q0 13.54 0 12.06q0-.81.32-1.49.31-.68.83-1.23.53-.55 1.2-.96.66-.4 1.35-.66.74-.27 1.5-.39.78-.12 1.55-.12.7 0 1.42.1.72.12 1.4.35.68.23 1.32.57.63.35 1.16.83-.35 0-.7.07-.33.07-.65.23v-.02q-.63.28-1.2.74-.57.46-1.05 1.04-.48.58-.87 1.26-.38.67-.65 1.39-.27.71-.42 1.44-.15.72-.15 1.38zM11.96.06q1.7 0 3.33.39 1.63.38 3.07 1.15 1.43.77 2.62 1.93 1.18 1.16 1.98 2.7.49.94.76 1.96.28 1 .28 2.08 0 .89-.23 1.7-.24.8-.69 1.48-.45.68-1.1 1.22-.64.53-1.45.88-.54.24-1.11.36-.58.13-1.16.13-.42 0-.97-.03-.54-.03-1.1-.12-.55-.1-1.05-.28-.5-.19-.84-.5-.12-.09-.23-.24-.1-.16-.1-.33 0-.15.16-.35.16-.2.35-.5.2-.28.36-.68.16-.4.16-.95 0-1.06-.4-1.96-.4-.91-1.06-1.64-.66-.74-1.52-1.28-.86-.55-1.79-.89-.84-.3-1.72-.44-.87-.14-1.76-.14-1.55 0-3.06.45T.94 7.55q.71-1.74 1.81-3.13 1.1-1.38 2.52-2.35Q6.68 1.1 8.37.58q1.7-.52 3.58-.52Z"/></svg>
-            Edge <span class="soon-badge">SOON</span>
-          </button>
-          <button class="btn-secondary ext-badge" type="button" disabled title="Coming soon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.452 3.445a11.002 11.002 0 00-2.482-1.908C16.944.997 15.098.093 12.477.032c-.734-.017-1.457.03-2.174.144-.72.114-1.398.292-2.118.56-1.017.377-1.996.975-2.574 1.554.583-.349 1.476-.733 2.55-.992a10.083 10.083 0 013.729-.167c2.341.34 4.178 1.381 5.48 2.625a8.066 8.066 0 011.298 1.587c1.468 2.382 1.33 5.376.184 7.142-.85 1.312-2.67 2.544-4.37 2.53-.583-.023-1.438-.152-2.25-.566-2.629-1.343-3.021-4.688-1.118-6.306-.632-.136-1.82.13-2.646 1.363-.742 1.107-.7 2.816-.242 4.028a6.473 6.473 0 01-.59-1.895 7.695 7.695 0 01.416-3.845A8.212 8.212 0 019.45 5.399c.896-1.069 1.908-1.72 2.75-2.005-.54-.471-1.411-.738-2.421-.767C8.31 2.583 6.327 3.061 4.7 4.41a8.148 8.148 0 00-1.976 2.414c-.455.836-.691 1.659-.697 1.678.122-1.445.704-2.994 1.248-4.055-.79.413-1.827 1.668-2.41 3.042C.095 9.37-.2 11.608.14 13.989c.966 5.668 5.9 9.982 11.843 9.982C18.62 23.971 24 18.591 24 11.956a11.93 11.93 0 00-3.548-8.511z"/></svg>
-            Firefox <span class="soon-badge">SOON</span>
-          </button>
+          <ul class="ext-soon">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.86 17.86q.14 0 .25.12.1.13.1.25t-.11.33l-.32.46-.43.53-.44.5q-.21.25-.38.42l-.22.23q-.58.53-1.34 1.04-.76.51-1.6.91-.86.4-1.74.64t-1.67.24q-.9 0-1.69-.28-.8-.28-1.48-.78-.68-.5-1.22-1.17-.53-.66-.92-1.44-.38-.77-.58-1.6-.2-.83-.2-1.67 0-1 .32-1.96.33-.97.87-1.8.14.95.55 1.77.41.82 1.02 1.5.6.68 1.38 1.21.78.54 1.64.9.86.36 1.77.56.92.2 1.8.2 1.12 0 2.18-.24 1.06-.23 2.06-.72l.2-.1.2-.05zm-15.5-1.27q0 1.1.27 2.15.27 1.06.78 2.03.51.96 1.24 1.77.74.82 1.66 1.4-1.47-.2-2.8-.74-1.33-.55-2.48-1.37-1.15-.83-2.08-1.9-.92-1.07-1.58-2.33T.36 14.94Q0 13.54 0 12.06q0-.81.32-1.49.31-.68.83-1.23.53-.55 1.2-.96.66-.4 1.35-.66.74-.27 1.5-.39.78-.12 1.55-.12.7 0 1.42.1.72.12 1.4.35.68.23 1.32.57.63.35 1.16.83-.35 0-.7.07-.33.07-.65.23v-.02q-.63.28-1.2.74-.57.46-1.05 1.04-.48.58-.87 1.26-.38.67-.65 1.39-.27.71-.42 1.44-.15.72-.15 1.38zM11.96.06q1.7 0 3.33.39 1.63.38 3.07 1.15 1.43.77 2.62 1.93 1.18 1.16 1.98 2.7.49.94.76 1.96.28 1 .28 2.08 0 .89-.23 1.7-.24.8-.69 1.48-.45.68-1.1 1.22-.64.53-1.45.88-.54.24-1.11.36-.58.13-1.16.13-.42 0-.97-.03-.54-.03-1.1-.12-.55-.1-1.05-.28-.5-.19-.84-.5-.12-.09-.23-.24-.1-.16-.1-.33 0-.15.16-.35.16-.2.35-.5.2-.28.36-.68.16-.4.16-.95 0-1.06-.4-1.96-.4-.91-1.06-1.64-.66-.74-1.52-1.28-.86-.55-1.79-.89-.84-.3-1.72-.44-.87-.14-1.76-.14-1.55 0-3.06.45T.94 7.55q.71-1.74 1.81-3.13 1.1-1.38 2.52-2.35Q6.68 1.1 8.37.58q1.7-.52 3.58-.52Z"/></svg> Edge <span class="soon-badge">SOON</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.452 3.445a11.002 11.002 0 00-2.482-1.908C16.944.997 15.098.093 12.477.032c-.734-.017-1.457.03-2.174.144-.72.114-1.398.292-2.118.56-1.017.377-1.996.975-2.574 1.554.583-.349 1.476-.733 2.55-.992a10.083 10.083 0 013.729-.167c2.341.34 4.178 1.381 5.48 2.625a8.066 8.066 0 011.298 1.587c1.468 2.382 1.33 5.376.184 7.142-.85 1.312-2.67 2.544-4.37 2.53-.583-.023-1.438-.152-2.25-.566-2.629-1.343-3.021-4.688-1.118-6.306-.632-.136-1.82.13-2.646 1.363-.742 1.107-.7 2.816-.242 4.028a6.473 6.473 0 01-.59-1.895 7.695 7.695 0 01.416-3.845A8.212 8.212 0 019.45 5.399c.896-1.069 1.908-1.72 2.75-2.005-.54-.471-1.411-.738-2.421-.767C8.31 2.583 6.327 3.061 4.7 4.41a8.148 8.148 0 00-1.976 2.414c-.455.836-.691 1.659-.697 1.678.122-1.445.704-2.994 1.248-4.055-.79.413-1.827 1.668-2.41 3.042C.095 9.37-.2 11.608.14 13.989c.966 5.668 5.9 9.982 11.843 9.982C18.62 23.971 24 18.591 24 11.956a11.93 11.93 0 00-3.548-8.511z"/></svg> Firefox <span class="soon-badge">SOON</span></li>
+          </ul>
+        </div>
+        <!-- What the extension's selection button does, step by step. -->
+        <div class="browser" data-steps="9" data-ms="1150" data-still="6" aria-hidden="true">
+          <div class="browser-bar"><i></i><i></i><i></i><span>notes.example.com</span></div>
+          <div class="browser-page">
+            <b class="browser-title">Staging access</b>
+            <p>Sam starts on Monday and needs this login:</p>
+            <p class="browser-line"><span class="browser-pick">admin / fern-42-otter<span class="bubble"><span class="bubble-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg></span><span class="bubble-spin"></span><span class="bubble-label"><span>Encrypting…</span><span>Link copied</span></span></span><svg class="browser-cursor" viewBox="0 0 24 24"><path d="M5 2.5l14 11-6.4.9 3.6 6.6-2.9 1.5-3.5-6.7L5 20.2z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg></span></p>
+            <div class="browser-reply"><span>Message Sam…</span><span>https://blink.malto.icu/view/7c1e…</span></div>
+          </div>
         </div>
       </section>
 
@@ -515,6 +528,7 @@
   <script src="/app.js"></script>
   <script src="/pills.js"></script>
   <script src="/matrix.js"></script>
+  <script src="/features.js"></script>
   <script src="/eye.js"></script>
   <script src="/register-sw.js"></script>
 </body>

@@ -34,47 +34,6 @@
 .about-link { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; color: var(--green); text-decoration: none; }
 .about-link:hover { text-decoration: underline; }
 
-/* ── Pricing and extension tiles ── */
-.pricing, .extension-section { text-align: center; }
-.pricing-title { font-size: var(--text-title); font-weight: 600; line-height: 1.1; letter-spacing: -.01em; margin-bottom: 12px; }
-.pricing-sub { max-width: 620px; margin: 0 auto 40px; font-size: var(--text-lead); line-height: 1.38; letter-spacing: .011em; color: var(--text-muted); text-wrap: balance; }
-
-.price-card {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 32px;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-.price-card-name { color: var(--text-muted); }
-.price-card-badge { font-size: 1.75rem; font-weight: 600; line-height: 1.14; letter-spacing: .007em; margin-bottom: 28px; }
-.price-card-limits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px 0; border: solid var(--border); border-width: 1px 0; }
-.price-card-limit-num { font-size: var(--text-lead); font-weight: 600; line-height: 1.19; font-variant-numeric: tabular-nums; }
-.price-card-limit-label { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); margin-top: 4px; }
-.price-card-features { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin-top: 24px; }
-.price-card-features li { position: relative; padding-left: 26px; }
-.price-card-features li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: .45em;
-  width: 12px;
-  height: 6px;
-  border: solid var(--green);
-  border-width: 0 0 2px 2px;
-  transform: rotate(-45deg);
-}
-
-.extension-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
-.ext-badge svg { flex-shrink: 0; }
-.ext-badge:disabled { cursor: not-allowed; color: var(--text-muted); }
-.ext-badge:disabled:hover { background: transparent; }
-.ext-badge-bg-logo { display: none; }
-.soon-badge, .new-badge { font-size: var(--text-fine); font-weight: 600; letter-spacing: 0; }
-.new-badge { color: var(--green); }
-
 @media (max-width: 1068px) {
   .hero-row { grid-template-columns: 1fr minmax(0, 460px); gap: 32px 40px; }
 }
@@ -86,9 +45,4 @@
   .card        { grid-row: 3; }
   .hero-bottom { grid-row: 4; flex-direction: column; align-items: center; text-align: center; }
   .hero-facts  { justify-content: center; }
-}
-@media (max-width: 640px) {
-  .price-card { padding: 24px 20px; }
-  .price-card-limits { grid-template-columns: 1fr 1fr; }
-  .price-card-features { grid-template-columns: 1fr; }
 }
