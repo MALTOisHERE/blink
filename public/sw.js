@@ -18,7 +18,6 @@ const STATIC = [
   '/css/create.css',
   '/css/home.css',
   '/css/eye.css',
-  '/css/letters.css',
   '/css/about.css',
   '/css/changelog.css',
   '/css/privacy.css',
@@ -26,7 +25,6 @@ const STATIC = [
   '/css/view.css',
   '/app.js',
   '/eye.js',
-  '/letters.js',
   '/about.html',
 ];
 
