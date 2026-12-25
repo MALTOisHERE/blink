@@ -67,3 +67,7 @@ code { font-family: var(--font-mono); letter-spacing: 0; }
 
 /* ── Utilities ── */
 .hidden { display: none !important; }
+
+/* Green links inside running text, on every page. */
+.footer-link { color: var(--green); text-decoration: none; }
+.footer-link:hover { text-decoration: underline; }
