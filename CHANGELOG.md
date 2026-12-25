@@ -2,6 +2,41 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v2.4.0 - 2026-12-25
+
+### Bug Fixes
+
+- Keep addresses and full ids out of the logs, correct the privacy page
+
+- Limit view notifications, and count an IPv6 network as one visitor
+
+- Keep the server up when creating a secret fails unexpectedly
+
+
+### Documentation
+
+- Regenerate changelog for v2.3.2
+
+
+### Features
+
+- Log the address of a visitor who goes over a limit
+
+
+### Maintenance
+
+- Pin the secret handlers' edge cases before restructuring them
+
+
+### Refactor
+
+- Split the create and reveal pages' long functions, enforce limits
+
+- Give each job of the server its own file
+
+- Don't pass the create handler an argument it never takes
+
+
 ## v2.3.2 - 2026-12-18
 
 ### Documentation
