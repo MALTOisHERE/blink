@@ -12,7 +12,7 @@
   const source = document.getElementById('gen-preview');
 
   function makeEffect(text) {
-    const box = text.parentElement;
+    const box = text.closest('.gen-preview-wrap, .gen-full');
     const canvas = document.createElement('canvas');
     canvas.className = 'matrix-rain';
     const layer = document.createElement('div');
@@ -22,7 +22,8 @@
     noise.className = 'matrix-noise';
     layer.append(locked, noise);
     for (const el of [canvas, layer]) el.setAttribute('aria-hidden', 'true');
-    box.append(canvas, layer);
+    box.append(canvas);
+    text.after(layer);
 
     const ctx = canvas.getContext('2d');
     let frame = 0, drops = [];
@@ -43,11 +44,6 @@
       drops = Array.from({ length: Math.ceil(canvas.clientWidth / COLUMN) }, () => ({
         start: -Math.random() * 1.1, speed: 1.5 + Math.random() * 1.3, tail: 4 + Math.floor(Math.random() * 5),
       }));
-      // Sit exactly over the real text, which is transparent meanwhile.
-      layer.style.left = `${text.offsetLeft}px`;
-      layer.style.top = `${text.offsetTop}px`;
-      layer.style.width = `${text.offsetWidth}px`;
-      layer.style.height = `${text.offsetHeight}px`;
     }
 
     function drawRain(progress, seconds) {
