@@ -34,7 +34,8 @@
 .logo-wrap { display: flex; align-items: center; gap: 12px; }
 .logo-wrap-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 /* "by MALTO" sits tight under the right end of "Blink", a touch past the k. */
-.logo-title { display: flex; flex-direction: column; align-items: flex-end; }
+/* The letters sit low in their line boxes: the padding centres what you see. */
+.logo-title { display: flex; flex-direction: column; align-items: flex-end; padding-bottom: 6px; }
 .logo-text { font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -.01em; color: var(--green); }
 .logo-by { margin: -1px -2px 0 0; font-size: .625rem; letter-spacing: 0; line-height: 1; color: var(--text-muted); white-space: nowrap; }
 .logo-blink-icon {
