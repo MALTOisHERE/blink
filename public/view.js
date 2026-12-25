@@ -120,68 +120,55 @@
     };
   }
 
+  // What the server can ask for before it releases a secret, by the error it
+  // answers with: the first time, and after a wrong entry.
+  const PASSPHRASE_GATE = { state: 'state-passphrase', input: 'passphrase-view-input', errorBox: 'passphrase-error', name: 'passphrase', setup: setupPassphrase };
+  const OTP_GATE        = { state: 'state-otp', input: 'otp-input', errorBox: 'otp-error', name: 'code', setup: setupOTP };
+  const GATES = {
+    passphrase_required: PASSPHRASE_GATE, invalid_passphrase: PASSPHRASE_GATE,
+    otp_required:        OTP_GATE,        invalid_otp:        OTP_GATE,
+  };
+
+  function showWrongEntry({ input, errorBox, name }, attemptsLeft) {
+    const el = document.getElementById(errorBox);
+    el.textContent = `Invalid ${name}. ${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} remaining.`;
+    el.classList.remove('hidden');
+    document.getElementById(input).value = '';
+  }
+
+  // Title and text for the refusals that end the visit, by error or by status.
+  const REFUSALS = {
+    404: ['Secret Not Found', 'This secret has already been viewed, has expired, or the link is invalid. Ask the sender to create a new one.'],
+    410: ['Link Expired', 'This link has expired. Ask the sender to create a fresh link.'],
+    429: ['Too Many Requests', 'You have made too many requests. Please wait a moment and try again.'],
+    too_many_attempts: ['Secret Destroyed', 'Too many incorrect attempts. The secret has been permanently deleted for security.'],
+  };
+
+  async function requestSecret(id, k1B64, { otp, passphrase }) {
+    const headers = { 'X-Key-Hash': await hashK1(k1B64), 'X-Blink-Client': 'web' };
+    if (otp)        headers['X-OTP']        = otp;
+    if (passphrase) headers['X-Passphrase'] = encodeURIComponent(passphrase);
+    return fetch(`/api/secret/${id}`, { headers });
+  }
+
   async function revealSecret(id, k1B64, auth = {}, onDone = null) {
     try {
-      const headers = { 'X-Key-Hash': await hashK1(k1B64), 'X-Blink-Client': 'web' };
-      if (auth.otp)        headers['X-OTP']        = auth.otp;
-      if (auth.passphrase) headers['X-Passphrase'] = encodeURIComponent(auth.passphrase);
-      const res = await fetch(`/api/secret/${id}`, { headers });
+      const res = await requestSecret(id, k1B64, auth);
 
       if (res.status === 403) {
-        const data = await res.json();
-        if (data.error === 'passphrase_required') {
-          setState('state-passphrase');
-          setupPassphrase(id, k1B64, auth, onDone);
-          return;
-        }
-        if (data.error === 'invalid_passphrase') {
-          setState('state-passphrase');
-          const errEl = document.getElementById('passphrase-error');
-          errEl.textContent = data.attemptsLeft === 1
-            ? 'Invalid passphrase. 1 attempt remaining.'
-            : `Invalid passphrase. ${data.attemptsLeft} attempts remaining.`;
-          errEl.classList.remove('hidden');
-          const passInput = document.getElementById('passphrase-view-input');
-          passInput.value = '';
-          passInput.focus();
-          setupPassphrase(id, k1B64, auth, onDone);
-          return;
-        }
-        if (data.error === 'otp_required') {
-          setState('state-otp');
-          setupOTP(id, k1B64, auth, onDone);
-          return;
-        }
-        if (data.error === 'invalid_otp') {
-          setState('state-otp');
-          const errEl = document.getElementById('otp-error');
-          errEl.textContent = data.attemptsLeft === 1
-            ? 'Invalid code. 1 attempt remaining.'
-            : `Invalid code. ${data.attemptsLeft} attempts remaining.`;
-          errEl.classList.remove('hidden');
-          document.getElementById('otp-input').value = '';
-          document.getElementById('otp-input').focus();
-          setupOTP(id, k1B64, auth, onDone);
-          return;
-        }
-      }
-      if (res.status === 404) {
-        onDone?.();
-        showExpired('Secret Not Found', 'This secret has already been viewed, has expired, or the link is invalid. Ask the sender to create a new one.');
+        const { error, attemptsLeft } = await res.json();
+        const gate = GATES[error];
+        if (!gate) throw new Error(`HTTP 403 ${error}`);
+        setState(gate.state);
+        if (attemptsLeft !== undefined) showWrongEntry(gate, attemptsLeft);
+        gate.setup(id, k1B64, auth, onDone);
         return;
       }
-      if (res.status === 410) {
-        onDone?.();
-        const data = await res.json().catch(() => ({}));
-        if (data.error === 'too_many_attempts') {
-          showExpired('Secret Destroyed', 'Too many incorrect attempts. The secret has been permanently deleted for security.');
-        } else {
-          showExpired('Link Expired', 'This link has expired. Ask the sender to create a fresh link.');
-        }
-        return;
-      }
-      if (res.status === 429) {
-        showExpired('Too Many Requests', 'You have made too many requests. Please wait a moment and try again.');
+      if (res.status === 404 || res.status === 410 || res.status === 429) {
+        const { error } = await res.json().catch(() => ({}));
+        // After a 429 the secret is still there, so its key is kept.
+        if (res.status !== 429) onDone?.();
+        showExpired(...(REFUSALS[error] || REFUSALS[res.status]));
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -223,9 +210,8 @@
       setState('state-loading');
       revealSecret(id, k1B64, { ...auth, passphrase }, onDone);
     });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') clone.click();
-    }, { once: true });
+    // A property, so a new attempt replaces the handler of the one before.
+    input.onkeydown = (e) => { if (e.key === 'Enter') clone.click(); };
 
     // Same clone-to-avoid-duplicate-listeners trick as the submit button
     // above, since this function re-runs on every wrong attempt too.
@@ -253,9 +239,8 @@
       setState('state-loading');
       revealSecret(id, k1B64, { ...auth, otp }, onDone);
     });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') clone.click();
-    }, { once: true });
+    // A property, so a new attempt replaces the handler of the one before.
+    input.onkeydown = (e) => { if (e.key === 'Enter') clone.click(); };
   }
 
   function init() {

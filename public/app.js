@@ -438,6 +438,102 @@
   document.getElementById('result-close').addEventListener('click', closeResult);
   resultOverlay.addEventListener('click', e => { if (e.target === resultOverlay) closeResult(); });
 
+  // ── Create ─────────────────────────────────────────────────────────────────
+  // What to encrypt, from the active tab: { file } or { text }. Null after
+  // telling the visitor what is missing.
+  function readSecretInput() {
+    const activeTab = document.querySelector('.tab.active').dataset.tab;
+    if (activeTab === 'file') return readFileInput();
+    const text = activeTab === 'enter'
+      ? document.getElementById('secret-input').value
+      : document.getElementById('gen-preview').value.trim();
+    if (text) return { text };
+    showError(activeTab === 'enter'
+      ? 'Please enter a secret before creating a link.'
+      : 'Click Generate first to create a password.');
+    return null;
+  }
+
+  function readFileInput() {
+    const file = _selectedFile;
+    if (!file) {
+      showError('Please select or drop a file first.');
+      return null;
+    }
+    const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+    if (BLOCKED_EXTENSIONS.has(ext)) {
+      showError(`.${ext} files are not allowed for security reasons.`);
+      return null;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      showError('File is too large. Maximum size is 5 MB.');
+      return null;
+    }
+    return { file };
+  }
+
+  // The options as the API takes them; the ones left empty are left out. Null
+  // after telling the visitor what is wrong.
+  function readOptions() {
+    const value = id => document.getElementById(id).value;
+    const options = {
+      expiresIn: parseInt(document.querySelector('input[name="expiry"]:checked').value, 10),
+      views:     parseInt(document.querySelector('input[name="views"]:checked').value, 10),
+    };
+    const passphrase     = value('passphrase-input');
+    const recipientEmail = value('recipient-email').trim();
+    const notifyEmail    = value('notify-email').trim();
+    if (passphrase && (passphrase.length < 4 || passphrase.length > 128)) {
+      showError('Passphrase must be between 4 and 128 characters.');
+      return null;
+    }
+    if (passphrase)     options.passphrase     = passphrase;
+    if (recipientEmail) options.recipientEmail = recipientEmail;
+    if (notifyEmail)    options.notifyEmail    = notifyEmail;
+    return options;
+  }
+
+  // Encrypts, stores, and returns the link. Null after showing the server's reason.
+  async function createLink({ file, text }, options) {
+    const { k1, ...encrypted } = file ? await encryptFile(file) : await encryptSecret(text);
+    const payload = { ...encrypted, ...options };
+    if (file) {
+      payload.isFile   = true;
+      payload.filename = file.name;
+      payload.mimetype = file.type || 'application/octet-stream';
+    }
+
+    const res = await fetch('/api/secret', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Blink-Client': 'web' },
+      body:    JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const { error } = await res.json().catch(() => ({}));
+      if (res.status === 429) showLimitModal(error || 'Too many requests. Please wait a moment and try again.');
+      else showError(error || 'Something went wrong. Please try again.');
+      return null;
+    }
+    const { id } = await res.json();
+    return `${window.location.origin}/view/${id}#${encodeURIComponent(k1)}`;
+  }
+
+  function showLink(link, { expiresIn, views }) {
+    document.getElementById('link-output').value = link;
+    openModal(resultOverlay);
+    setLinkPending(true);
+
+    const expiryLabel = expiresIn === 168 ? '7 days' : expiresIn === 1 ? '1 hour' : `${expiresIn} hours`;
+    const viewsLabel  = views === 1 ? 'View once only' : `Can be viewed ${views} times`;
+    document.querySelector('.warn-box span').textContent = `${viewsLabel} · Expires after ${expiryLabel} if unopened · Never stored in plaintext`;
+  }
+
+  function clearInputs({ file }) {
+    const ids = ['recipient-email', 'passphrase-input', 'notify-email'];
+    if (!file) ids.push('secret-input', 'gen-preview');
+    for (const id of ids) document.getElementById(id).value = '';
+  }
+
   btnCreate.addEventListener('click', async () => {
     if (linkPending) {
       const discard = await confirmDiscard(
@@ -449,121 +545,21 @@
       hideResult();
     }
 
-    const activeTab = document.querySelector('.tab.active').dataset.tab;
-    let secret = '';
-    let fileToEncrypt = null;
-
-    if (activeTab === 'file') {
-      if (!_selectedFile) {
-        showError('Please select or drop a file first.');
-        return;
-      }
-      const ext = _selectedFile.name.includes('.') ? _selectedFile.name.split('.').pop().toLowerCase() : '';
-      if (BLOCKED_EXTENSIONS.has(ext)) {
-        showError(`.${ext} files are not allowed for security reasons.`);
-        return;
-      }
-      if (_selectedFile.size > MAX_FILE_BYTES) {
-        showError('File is too large. Maximum size is 5 MB.');
-        return;
-      }
-      fileToEncrypt = _selectedFile;
-    } else {
-      secret = activeTab === 'enter'
-        ? document.getElementById('secret-input').value
-        : document.getElementById('gen-preview').value.trim();
-      if (!secret) {
-        showError(activeTab === 'enter'
-          ? 'Please enter a secret before creating a link.'
-          : 'Click Generate first to create a password.');
-        return;
-      }
-    }
-
-    const recipientEmail = document.getElementById('recipient-email').value.trim();
-    if (recipientEmail) {
-      const confirmed = await confirmEmail(recipientEmail);
-      if (!confirmed) return;
-    }
+    const input = readSecretInput();
+    const options = input && readOptions();
+    if (!options) return;
+    if (options.recipientEmail && !await confirmEmail(options.recipientEmail)) return;
 
     hideError();
     btnCreate.disabled = true;
     btnCreate.textContent = 'Encrypting…';
-
     try {
-      const { ciphertext, iv, k1, k2, k1Hash } = fileToEncrypt
-        ? await encryptFile(fileToEncrypt)
-        : await encryptSecret(secret);
-
-      const expiresIn = parseInt(document.querySelector('input[name="expiry"]:checked').value, 10);
-
-      const payload = { ciphertext, iv, k2, k1Hash, expiresIn };
-      if (recipientEmail) payload.recipientEmail = recipientEmail;
-      if (fileToEncrypt) {
-        payload.isFile   = true;
-        payload.filename = fileToEncrypt.name;
-        payload.mimetype = fileToEncrypt.type || 'application/octet-stream';
-      }
-
-      const viewsCount = parseInt(document.querySelector('input[name="views"]:checked')?.value || '1', 10);
-      if (viewsCount > 1) payload.views = viewsCount;
-      const passphrase = document.getElementById('passphrase-input')?.value || '';
-      if (passphrase) {
-        if (passphrase.length < 4 || passphrase.length > 128) {
-          showError('Passphrase must be between 4 and 128 characters.');
-          return;
-        }
-        payload.passphrase = passphrase;
-      }
-      const notifyEmail = document.getElementById('notify-email')?.value.trim() || '';
-      if (notifyEmail) payload.notifyEmail = notifyEmail;
-
-      const res = await fetch('/api/secret', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Blink-Client': 'web' },
-        body:    JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        const message = data.error || (res.status === 429
-          ? 'Too many requests. Please wait a moment and try again.'
-          : 'Something went wrong. Please try again.');
-        if (res.status === 429) {
-          showLimitModal(message);
-        } else {
-          showError(message);
-        }
-        return;
-      }
-
-      const { id } = await res.json();
-
-      const viewUrl = `${window.location.origin}/view/${id}#${encodeURIComponent(k1)}`;
-      document.getElementById('link-output').value = viewUrl;
-      openModal(resultOverlay);
-      setLinkPending(true);
-
-      const expiryLabel = expiresIn === 168 ? '7 days' : expiresIn === 1 ? '1 hour' : `${expiresIn} hours`;
-      const viewsLabel = viewsCount === 1 ? 'View once only' : `Can be viewed ${viewsCount} times`;
-      document.querySelector('.warn-box span').textContent = `${viewsLabel} · Expires after ${expiryLabel} if unopened · Never stored in plaintext`;
-
-      if (!fileToEncrypt) {
-        document.getElementById('secret-input').value = '';
-        document.getElementById('gen-preview').value  = '';
-      }
-      document.getElementById('recipient-email').value = '';
-      const passEl = document.getElementById('passphrase-input');
-      if (passEl) passEl.value = '';
-      const notifyEl = document.getElementById('notify-email');
-      if (notifyEl) notifyEl.value = '';
-
+      const link = await createLink(input, options);
+      if (!link) return;
+      showLink(link, options);
+      clearInputs(input);
     } catch (err) {
-      if (err instanceof RangeError) {
-        showError(err.message);
-      } else {
-        showError('Failed to create link. Please try again.');
-      }
+      showError(err instanceof RangeError ? err.message : 'Failed to create link. Please try again.');
     } finally {
       btnCreate.disabled = false;
       btnCreate.innerHTML = BTN_HTML;

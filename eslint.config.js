@@ -25,7 +25,15 @@ module.exports = [
       'no-empty': ['error', { allowEmptyCatch: true }],
       'security/detect-object-injection': 'off',
       'security/detect-non-literal-fs-filename': 'off',
+      complexity: ['error', 20],
+      'max-lines-per-function': ['error', { max: 90, skipBlankLines: true, skipComments: true }],
+      'max-lines': ['error', { max: 750, skipBlankLines: true, skipComments: true }],
     },
+  },
+  {
+    // A describe() callback counts as one function however many tests it groups.
+    files: ['test/**/*.js'],
+    rules: { 'max-lines-per-function': 'off' },
   },
   {
     files: ['public/**/*.js'],
