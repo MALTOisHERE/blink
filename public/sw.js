@@ -23,10 +23,12 @@ const STATIC = [
   '/css/privacy.css',
   '/css/cli.css',
   '/css/view.css',
+  '/css/matrix.css',
   '/css/motion.css',
   '/app.js',
   '/eye.js',
   '/pills.js',
+  '/matrix.js',
   '/about.html',
 ];
 

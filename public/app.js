@@ -139,7 +139,8 @@
     return               { label: 'Very Strong', pct: '100%', color: '#00D4AA' };
   }
 
-  function regenerate() {
+  // quick: the change comes from dragging or ticking, so the effect stays short.
+  function regenerate(quick = false) {
     const length  = parseInt(document.getElementById('length-slider').value, 10);
     const charset = buildCharset();
     const pwd     = generatePassword(length, charset);
@@ -151,18 +152,19 @@
     fill.style.background = s.color;
     document.getElementById('strength-text').textContent = s.label;
     document.getElementById('strength-text').style.color = s.color;
+    document.dispatchEvent(new CustomEvent('password-generated', { detail: { quick } }));
   }
 
   const slider = document.getElementById('length-slider');
   slider.addEventListener('input', () => {
     document.getElementById('length-val').textContent = slider.value;
     slider.style.setProperty('--fill', `${(slider.value - slider.min) / (slider.max - slider.min) * 100}%`);
-    regenerate();
+    regenerate(true);
   });
   ['opt-upper', 'opt-lower', 'opt-numbers', 'opt-symbols'].forEach(id => {
-    document.getElementById(id).addEventListener('change', regenerate);
+    document.getElementById(id).addEventListener('change', () => regenerate(true));
   });
-  document.getElementById('gen-refresh').addEventListener('click', regenerate);
+  document.getElementById('gen-refresh').addEventListener('click', () => regenerate());
   for (const id of ['gen-copy', 'gen-full-copy']) {
     const btn = document.getElementById(id);
     btn.addEventListener('click', () => {
@@ -185,7 +187,7 @@
   document.getElementById('gen-options-link').addEventListener('click', openGenOptions);
   document.getElementById('gen-options-close').addEventListener('click', closeGenOptions);
   genOptionsOverlay.addEventListener('click', e => { if (e.target === genOptionsOverlay) closeGenOptions(); });
-  document.getElementById('btn-generate').addEventListener('click', regenerate);
+  document.getElementById('btn-generate').addEventListener('click', () => regenerate());
 
   // ── Passphrase visibility toggle ────────────────────────────────────────────
   // Swaps the icon itself (not just aria attrs) so there's a visible cue that
