@@ -187,3 +187,30 @@ describe('GET /api/stats', () => {
     assert.equal(typeof res.body.secretsCreated, 'number');
   });
 });
+
+// The process holds every pending secret in memory, so a request that ends it
+// destroys them all: anything unexpected must end as an error response.
+describe('POST /api/secret with input it cannot handle', () => {
+  const notANumber = { valueOf: 1, toString: 1 }; // Number() throws on this
+
+  test('an object as views is rejected', async () => {
+    const { payload } = makePayload();
+    const res = await request(app).post('/api/secret').timeout(2000).send({ ...payload, views: notANumber });
+    assert.equal(res.status, 400);
+  });
+
+  test('an object as expiresIn falls back to the default expiry', async () => {
+    const { payload } = makePayload();
+    const res = await request(app).post('/api/secret').timeout(2000).send({ ...payload, expiresIn: notANumber });
+    assert.equal(res.status, 201);
+  });
+
+  test('an unexpected error while creating is a 500, and the server lives on', async (t) => {
+    const failing = t.mock.method(crypto, 'randomUUID', () => { throw new Error('unexpected'); });
+    const { payload } = makePayload();
+    const res = await request(app).post('/api/secret').timeout(2000).send(payload);
+    assert.equal(res.status, 500);
+    failing.mock.restore();
+    assert.equal((await request(app).post('/api/secret').send(payload)).status, 201);
+  });
+});
