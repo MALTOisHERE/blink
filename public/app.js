@@ -74,18 +74,11 @@
         if (!leave) return;
       }
 
-      const dir = index > prevIndex ? 'slide-in-right' : 'slide-in-left';
-
       tabs.forEach(t => { t.classList.remove('active'); });
-      document.querySelectorAll('.tab-content').forEach(c => {
-        c.classList.remove('active', 'slide-in-right', 'slide-in-left');
-      });
+      document.querySelectorAll('.tab-content').forEach(c => { c.classList.remove('active'); });
 
       tab.classList.add('active');
-      const content = document.getElementById(`tab-${tab.dataset.tab}`);
-      content.classList.add('active');
-      void content.offsetWidth; // force reflow so animation starts clean
-      content.classList.add(dir);
+      document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
       hideResult();
       setLinkPending(false);
     });
