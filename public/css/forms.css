@@ -151,10 +151,36 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); box-s
 .check-label input:checked ~ span { color: var(--text); }
 
 /* ── Password strength ── */
-.strength-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
-.strength-fill { height: 100%; width: 0%; border-radius: 2px; transition: width .4s ease, background .4s ease; }
-.strength-label { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); }
-.strength-label span { font-weight: 600; }
+/* app.js sets data-level (1 to 5). Each level lights one more segment, and
+   all lit segments take that level's color. */
+.strength { --level: var(--border-hi); }
+.strength[data-level="1"] { --level: #ef4444; }
+.strength[data-level="2"] { --level: #f97316; }
+.strength[data-level="3"] { --level: #eab308; }
+.strength[data-level="4"] { --level: #61cf5a; }
+.strength[data-level="5"] { --level: #00d4aa; }
+.strength-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: var(--text-small); font-weight: 600; letter-spacing: var(--track-small); color: var(--text); }
+/* The bright colors are too pale to read on white, so the word is a darker
+   mix there. --level-ink is how much of the pure color it keeps. */
+.strength-label span {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--level) 14%, transparent);
+  color: color-mix(in srgb, var(--level) var(--level-ink), var(--text));
+  transition: color .3s ease, background .3s ease;
+}
+.strength-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.strength-bar i { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.strength-bar i::before { content: ''; display: block; height: 100%; border-radius: 3px; background: var(--level); transform: translateX(-101%); transition: transform .35s var(--ease-out), background .3s ease; }
+.strength-bar i:nth-child(2)::before { transition-delay: .05s, 0s; }
+.strength-bar i:nth-child(3)::before { transition-delay: .1s, 0s; }
+.strength-bar i:nth-child(4)::before { transition-delay: .15s, 0s; }
+.strength-bar i:nth-child(5)::before { transition-delay: .2s, 0s; }
+.strength[data-level="1"] i:nth-child(-n+1)::before,
+.strength[data-level="2"] i:nth-child(-n+2)::before,
+.strength[data-level="3"] i:nth-child(-n+3)::before,
+.strength[data-level="4"] i:nth-child(-n+4)::before,
+.strength[data-level="5"] i::before { transform: none; }
 
 /* ── Option pills ── */
 .expiry-field { margin-top: 14px; }

@@ -132,11 +132,11 @@
     if (/[a-z]/.test(pwd)) score++;
     if (/[0-9]/.test(pwd)) score++;
     if (/[^A-Za-z0-9]/.test(pwd)) score++;
-    if (score <= 2) return { label: 'Weak',       pct: '20%',  color: '#ef4444' };
-    if (score <= 3) return { label: 'Fair',       pct: '45%',  color: '#F5A623' };
-    if (score <= 4) return { label: 'Good',       pct: '68%',  color: '#61cf5a' };
-    if (score <= 5) return { label: 'Strong',     pct: '85%',  color: '#61cf5a' };
-    return               { label: 'Very Strong', pct: '100%', color: '#00D4AA' };
+    if (score <= 2) return { level: 1, label: 'Weak' };
+    if (score <= 3) return { level: 2, label: 'Fair' };
+    if (score <= 4) return { level: 3, label: 'Good' };
+    if (score <= 5) return { level: 4, label: 'Strong' };
+    return { level: 5, label: 'Very Strong' };
   }
 
   // quick: the change comes from dragging or ticking, so the effect stays short.
@@ -146,12 +146,9 @@
     const pwd     = generatePassword(length, charset);
     document.getElementById('gen-preview').value = pwd;
     document.getElementById('gen-full').textContent = pwd;
-    const s    = calcStrength(pwd);
-    const fill = document.getElementById('strength-fill');
-    fill.style.width      = s.pct;
-    fill.style.background = s.color;
-    document.getElementById('strength-text').textContent = s.label;
-    document.getElementById('strength-text').style.color = s.color;
+    const { level, label } = calcStrength(pwd);
+    document.getElementById('strength').dataset.level = level;
+    document.getElementById('strength-text').textContent = label;
     document.dispatchEvent(new CustomEvent('password-generated', { detail: { quick } }));
   }
 
