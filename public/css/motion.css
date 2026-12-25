@@ -32,12 +32,22 @@
   ::view-transition-new(root) { animation: arrive .4s var(--ease-out) both; }
 
   /* ── On scroll ── */
+  /* Small pieces, not whole blocks: they arrive one after another, where a
+     tall block would be done before most of it is on screen. */
   @supports (animation-timeline: view()) {
-    .pricing > :not(.bento), .bento > *, .extension-section > *, .about-section-title, .about-video-wrap,
-    .process-step, .security-card, .faq-item, .cli-block, .changelog-entry {
+    .pricing > :not(.bento), .bento > *, .extension-text > *, .browser,
+    .about-section-title, .about-video-wrap, .about-phase-label, .about-phase-divider, .about-pro-intro,
+    .process-step, .security-card, .faq-item, .cli-block, .cli-line,
+    .changelog-entry, .changelog-group-label, .changelog-group li,
+    .privacy-section > :not(ul, .about-section-title), .privacy-section li {
       animation: arrive linear backwards;
       animation-timeline: view();
-      animation-range: entry 0% entry 90px;
+      animation-range: entry var(--late, 0px) entry calc(90px + var(--late, 0px));
+    }
+    /* Neighbours on one row take turns, left to right. */
+    @media (min-width: 1069px) {
+      .process-step:nth-child(even), .security-card:nth-child(3n+2), .bento > :is(:nth-child(2), :nth-child(4), :nth-child(7)) { --late: 45px; }
+      .security-card:nth-child(3n), .bento > :is(:nth-child(3), :nth-child(5), :nth-child(8)) { --late: 90px; }
     }
   }
 }
