@@ -60,7 +60,7 @@
       </section>
 
       <nav class="privacy-toc" aria-label="Sections">
-        <p class="privacy-updated">Last updated: November 2026</p>
+        <p class="privacy-updated">Last updated: December 2026</p>
         <ol>
           <li><a href="#never-see">What we never see</a></li>
           <li><a href="#processed">What is processed, and why</a></li>
@@ -73,15 +73,19 @@
 
       <section class="about-section privacy-section" id="never-see">
         <h2 class="about-section-title">1. What we never see</h2>
-        <p>Your secret's plaintext never reaches our server, in any form, from either the website or the extension. Encryption happens entirely in your browser (or the extension's own sandboxed context) using the Web Crypto API before any network request is made. The server only ever stores ciphertext and a masked half of the encryption key, both of which it deletes the moment the secret is viewed or expires.</p>
+        <p>Your secret's plaintext never reaches our server, in any form, from either the website or the extension. Encryption happens entirely in your browser (or the extension's own sandboxed context) using the Web Crypto API before any network request is made. The server only ever holds ciphertext and a masked half of the encryption key, both of which it deletes once the last allowed view is used or the secret expires.</p>
       </section>
 
       <section class="about-section privacy-section" id="processed">
         <h2 class="about-section-title">2. What is processed, and why</h2>
         <ul>
-          <li><strong>Ciphertext, IV, and masked key half:</strong> held in server memory only (never written to disk), for as long as the secret is unviewed and unexpired. Deleted immediately on first view, or automatically purged at your chosen expiry.</li>
+          <li><strong>Ciphertext, IV, and masked key half:</strong> held in server memory until the last allowed view, then deleted, or purged at your chosen expiry. The one time they touch the disk is a planned restart, such as an update: pending secrets are saved, still encrypted, and that file is deleted as soon as the server is back.</li>
+          <li><strong>File name and type:</strong> if you share a file, its contents are encrypted like any secret, but its name and type are not, and the server can read them. Rename the file first if its name is sensitive. Both are deleted with the secret.</li>
           <li><strong>Recipient email (optional):</strong> if you use the "lock to a recipient" feature, that address is used once to send a one-time verification code via our email provider, Resend. It is not kept beyond the secret's lifetime and is never added to a mailing list.</li>
-          <li><strong>IP address:</strong> used transiently for rate limiting (to stop abuse), not logged or stored.</li>
+          <li><strong>Notification email (optional):</strong> if you ask to be told when your secret is viewed, that address is used for those emails only, and deleted with the secret.</li>
+          <li><strong>Passphrase (optional):</strong> sent to the server over HTTPS, which keeps only a salted hash of it to check later attempts.</li>
+          <li><strong>IP address:</strong> kept in memory for up to a day to limit abuse, and saved for the length of a planned restart. Blink does not write it to its logs.</li>
+          <li><strong>Logs:</strong> what happened and when (a secret was created, viewed, or expired) with the last 8 characters of its id, deleted after about 14 days. Never the secret, its keys, or a passphrase.</li>
         </ul>
       </section>
 
@@ -100,10 +104,13 @@
       <section class="about-section privacy-section" id="third-parties">
         <h2 class="about-section-title">4. Third parties we rely on</h2>
         <ul>
-          <li><strong>Resend</strong>, for sending one-time email codes (only when you use that optional feature).</li>
+          <li><strong>Resend</strong>, for sending one-time codes and view notifications (only when you use those optional features).</li>
+          <li><strong>YouTube</strong> (its no-cookie player), for the demo video on the About page and in the introduction shown on a first visit.</li>
+          <li><strong>GitHub</strong>, which your browser asks for the project's star count.</li>
+          <li><strong>Hosting and network providers</strong>, which carry the connection between you and Blink, and <code>assets.malto.icu</code>, our own address for icons.</li>
           <li><strong>Buy Me a Coffee</strong>, only if you choose to follow the donate link - we don't see or process anything from that page ourselves.</li>
         </ul>
-        <p>None of these receive your secret's plaintext, and none are used for advertising or tracking.</p>
+        <p>Like any site your browser contacts, these can see your IP address. None of them receive your secret's plaintext, and none are used for advertising or tracking.</p>
       </section>
 
       <section class="about-section privacy-section" id="open-source">

@@ -63,8 +63,7 @@ const app = express();
 // Leaving TRUSTED_PROXIES unset trusts only the Docker-bridge hop, correct
 // for a deployment with nothing but the bundled reverse proxy in front -
 // but wrong (silently misattributing every visitor to one rotating edge IP,
-// breaking every IP-keyed rate limiter and the `ip` field on every log
-// line) for a deployment that adds a CDN/proxy in front of that without
+// breaking every IP-keyed rate limiter) for a deployment that adds a CDN/proxy in front of that without
 // also setting this.
 const TRUSTED_PROXIES = (process.env.TRUSTED_PROXIES || '')
   .split(',')
@@ -154,7 +153,8 @@ app.use((err, req, res, _next) => {
     return res.status(413).json({ error: 'Payload too large.' });
   }
   if (err.status && err.status >= 400 && err.status < 500) {
-    req.log.warn({ err, status: err.status }, 'request rejected: malformed');
+    // Not the error itself: for bad JSON it carries the body, and quotes it.
+    req.log.warn({ type: err.type, status: err.status }, 'request rejected: malformed');
     return res.status(err.status).json({ error: 'Invalid request.' });
   }
   req.log.error({ err }, 'unhandled request error');
