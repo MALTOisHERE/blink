@@ -254,7 +254,7 @@
     canvas.height = Math.round(h * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const area = canvas.getBoundingClientRect(), eye = box.getBoundingClientRect();
-    const unit = Math.min(eye.height * 0.41, eye.width * 0.253); // px per 3D unit
+    const unit = Math.min(eye.height * 0.48, eye.width * 0.253); // px per 3D unit
     const x = eye.left - area.left + eye.width / 2, y = eye.top - area.top + eye.height / 2;
     gl.uniform2f(uniforms.uCenter, x / w * 2 - 1, 1 - y / h * 2);
     gl.uniform2f(uniforms.uUnit, unit * 2 / w, unit * 2 / h);

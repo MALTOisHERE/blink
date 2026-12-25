@@ -36,7 +36,7 @@
 .field textarea::placeholder, .field input::placeholder { color: var(--text-muted); font-family: var(--font); letter-spacing: var(--track-body); }
 
 /* ── Fields with an icon ── */
-.email-field { margin-top: 16px; }
+.email-field { margin-top: 12px; }
 .email-input-wrap { display: flex; align-items: center; gap: 10px; padding: 0 16px; }
 .email-input-wrap svg { color: var(--text-muted); flex-shrink: 0; }
 .email-input-wrap input {
@@ -54,7 +54,7 @@
   letter-spacing: -.01em;
   line-height: 1.4;
   color: var(--text-muted);
-  margin: 6px 16px 0;
+  margin: 4px 16px 0;
 }
 
 /* Eye icon that toggles a passphrase field between masked and plain text */
@@ -81,7 +81,7 @@
   letter-spacing: 0;
   color: var(--text-muted);
   text-align: right;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 .byte-counter.byte-counter-warn   { color: var(--warn); }
 .byte-counter.byte-counter-danger { color: var(--danger); }
@@ -150,8 +150,8 @@ input[type="range"]::-webkit-slider-thumb {
 .strength-label span { font-weight: 600; }
 
 /* ── Option pills ── */
-.expiry-field { margin-top: 20px; }
-.expiry-label { display: block; margin-bottom: 8px; }
+.expiry-field { margin-top: 14px; }
+.expiry-label { display: block; margin-bottom: 6px; }
 /* Pills that don't fit scroll horizontally instead of wrapping to a second
    line. */
 .expiry-pills {
@@ -183,7 +183,7 @@ input[type="range"]::-webkit-slider-thumb {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 160px;
+  min-height: 140px;
   border: 1.5px dashed var(--border-hi);
   border-radius: var(--radius-lg);
   transition: border-color var(--transition), background var(--transition);
@@ -220,9 +220,9 @@ input[type="range"]::-webkit-slider-thumb {
 .file-selected-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .file-selected-size { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); }
 
-.divider { height: 1px; background: var(--border); margin: 24px 0; }
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
 
 @media (max-width: 640px) {
-  .checkboxes { grid-template-columns: 1fr; }
+  .check-label { padding: 8px 10px; }
   .expiry-pill span { min-height: 44px; }
 }

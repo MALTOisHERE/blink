@@ -144,6 +144,7 @@
     const charset = buildCharset();
     const pwd     = generatePassword(length, charset);
     document.getElementById('gen-preview').value = pwd;
+    document.getElementById('gen-full').textContent = pwd;
     const s    = calcStrength(pwd);
     const fill = document.getElementById('strength-fill');
     fill.style.width      = s.pct;
@@ -161,26 +162,29 @@
     document.getElementById(id).addEventListener('change', regenerate);
   });
   document.getElementById('gen-refresh').addEventListener('click', regenerate);
-  document.getElementById('gen-copy').addEventListener('click', () => {
-    const val = document.getElementById('gen-preview').value;
-    if (val) copyText(val, document.getElementById('gen-copy'));
-  });
+  for (const id of ['gen-copy', 'gen-full-copy']) {
+    const btn = document.getElementById(id);
+    btn.addEventListener('click', () => {
+      const val = document.getElementById('gen-preview').value;
+      if (val) copyText(val, btn);
+    });
+  }
 
   // ── Password options modal ──────────────────────────────────────────────
   // Length/charset/strength controls live in a popup rather than inline, so
   // switching to this tab never changes the card's height (which otherwise
   // shifted the hero column next to it, since the two sit in a centered row).
   const genOptionsOverlay = document.getElementById('gen-options-overlay');
-  function openGenOptions() { openModal(genOptionsOverlay); }
+  function openGenOptions() {
+    if (!document.getElementById('gen-preview').value) regenerate();
+    openModal(genOptionsOverlay);
+  }
   function closeGenOptions() { genOptionsOverlay.classList.add('hidden'); }
   document.getElementById('gen-options').addEventListener('click', openGenOptions);
   document.getElementById('gen-options-link').addEventListener('click', openGenOptions);
   document.getElementById('gen-options-close').addEventListener('click', closeGenOptions);
   genOptionsOverlay.addEventListener('click', e => { if (e.target === genOptionsOverlay) closeGenOptions(); });
-  document.getElementById('btn-generate').addEventListener('click', () => {
-    regenerate();
-    closeGenOptions();
-  });
+  document.getElementById('btn-generate').addEventListener('click', regenerate);
 
   // ── Passphrase visibility toggle ────────────────────────────────────────────
   // Swaps the icon itself (not just aria attrs) so there's a visible cue that

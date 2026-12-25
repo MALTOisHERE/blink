@@ -1,6 +1,6 @@
 /* A fixed height: the form beside it changes height with every tab, and the eye
    must not follow. This one makes the column as tall as the tallest tab. */
-.eye { height: 375px; pointer-events: none; }
+.eye { height: 296px; pointer-events: none; }
 .eye svg { display: none; width: 100%; height: 100%; color: var(--green); }
 .eye-static svg { display: block; }
 

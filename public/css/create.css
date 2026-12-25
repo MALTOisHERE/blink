@@ -3,11 +3,11 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 20px 24px 24px;
 }
 
 /* ── Tabs ── */
-.tabs { display: flex; gap: 4px; margin-bottom: 24px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
+.tabs { display: flex; gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-3); }
 .tab {
   flex: 1;
   min-height: 36px;
@@ -34,7 +34,7 @@
 }
 /* All panes share one grid cell, so the card is always as tall as the tallest
    one and switching tabs moves nothing below it. */
-.tab-panes { display: grid; margin-bottom: 24px; }
+.tab-panes { display: grid; margin-bottom: 16px; }
 .tab-content { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; visibility: hidden; }
 .tab-content.active { visibility: visible; }
 .tab-content > .field { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
@@ -47,8 +47,8 @@
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
-  gap: 10px 8px;
-  padding: 10px 16px;
+  gap: 6px 8px;
+  padding: 6px 16px;
   border: 1px solid var(--border-hi);
   border-radius: var(--radius-lg);
   background: var(--bg);

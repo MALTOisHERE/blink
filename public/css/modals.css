@@ -33,6 +33,22 @@
 .modal-email { font-weight: 600; word-break: break-all; }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 24px 28px; }
 
+/* ── Password options ── */
+/* Tall enough for the longest password (64), so moving the slider never
+   resizes the popup under the pointer. */
+.gen-full {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 100px;
+  margin-bottom: 20px;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+.gen-full output { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 1.0625rem; letter-spacing: 0; line-height: 1.4; word-break: break-all; user-select: all; }
+
 /* ── Link result ── */
 .link-box { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
 .link-box input { flex: 1; font-size: var(--text-small); text-overflow: ellipsis; }
@@ -53,6 +69,12 @@
 .intro-video-lightbox { position: relative; width: 100%; max-width: 900px; }
 .intro-video-close { position: absolute; bottom: calc(100% + 12px); right: 0; z-index: 1; }
 
+@media (max-width: 640px) {
+  /* Keeps the two actions on one row, so the main one is never below the fold. */
+  .modal-actions { gap: 8px; padding: 0 16px 24px; }
+  .modal-actions button { padding: 10px 16px; font-size: .9375rem; }
+  .gen-full output { font-size: .9375rem; }
+}
 @media (max-width: 419px) {
   .link-box { flex-wrap: wrap; }
   .link-box input { flex-basis: 100%; }
