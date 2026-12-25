@@ -1,0 +1,12 @@
+/* The canvas is larger than its box so bursting characters fade out instead of
+   being cut off at the edge. */
+.eye { position: relative; min-height: 0; pointer-events: none; }
+.eye canvas { position: absolute; inset: -12% -5%; width: 110%; height: 124%; }
+.eye svg { display: none; position: absolute; inset: 0; margin: auto; height: 100%; max-width: 100%; color: var(--green); }
+.eye-static canvas { display: none; }
+.eye-static svg { display: block; }
+
+@media (max-width: 833px) {
+  .eye { height: 170px; }
+  .eye canvas { inset: -12% 0; width: 100%; }
+}

@@ -17,12 +17,14 @@ const STATIC = [
   '/css/footer.css',
   '/css/create.css',
   '/css/home.css',
+  '/css/eye.css',
   '/css/about.css',
   '/css/changelog.css',
   '/css/privacy.css',
   '/css/cli.css',
   '/css/view.css',
   '/app.js',
+  '/eye.js',
   '/about.html',
 ];
 

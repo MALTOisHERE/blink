@@ -1,20 +1,21 @@
 .main { flex: 1; width: 100%; }
 
 /* ── Hero ── */
-/* Two columns on desktop: title over features on the left, the create card
-   spanning both rows on the right. In one column the card sits between
-   them, so a phone shows the title, then the form, then the rest. */
+/* Two columns on desktop: title, eye and stats on the left, the create card
+   spanning every row on the right. In one column the card comes right after
+   the eye, so a phone reaches the form before the rest. */
 .hero-row {
   display: grid;
   grid-template-columns: 1fr minmax(0, 520px);
-  grid-template-rows: auto 1fr;
-  gap: 40px 64px;
+  grid-template-rows: auto minmax(300px, 1fr) auto;
+  gap: 16px 64px;
   padding-top: 64px;
 }
 .hero-top, .card, .hero-bottom { min-width: 0; }
 .hero-top    { grid-column: 1; grid-row: 1; }
-.card        { grid-column: 2; grid-row: 1 / 3; align-self: start; }
-.hero-bottom { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+.card        { grid-column: 2; grid-row: 1 / 4; align-self: start; }
+.eye         { grid-column: 1; grid-row: 2; }
+.hero-bottom { grid-column: 1; grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
 .hero-top, .hero-bottom { animation: fadeUp .5s ease both; }
 
 .hero-badge {
@@ -29,20 +30,16 @@
   color: var(--green);
 }
 .hero-badge svg { flex-shrink: 0; }
-.hero-title { font-size: var(--text-hero); font-weight: 600; line-height: 1.07; letter-spacing: -.015em; margin-bottom: 20px; text-wrap: balance; }
-.hero-flash { color: var(--green); }
+.hero-title { font-size: calc(var(--text-hero) * 1.4); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 20px; text-wrap: balance; }
+.hero-flash { display: block; color: var(--green); }
 .hero-sub { font-size: var(--text-lead); line-height: 1.38; letter-spacing: .011em; color: var(--text-muted); text-wrap: pretty; }
-
-.features { display: flex; flex-wrap: wrap; gap: 24px 40px; }
-.feature { display: flex; flex-direction: column; gap: 8px; font-size: var(--text-small); font-weight: 600; letter-spacing: var(--track-small); }
-.feature-icon { display: flex; color: var(--green); }
 
 .stat-card { display: grid; gap: 4px; }
 .stat-number { font-size: var(--text-title); font-weight: 600; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .stat-label { font-weight: 600; }
 .stat-sub { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); }
 
-.about-link { display: inline-flex; align-items: center; gap: 6px; color: var(--green); text-decoration: none; }
+.about-link { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; color: var(--green); text-decoration: none; }
 .about-link:hover { text-decoration: underline; }
 
 /* ── Pricing and extension tiles ── */
@@ -90,13 +87,13 @@
   .hero-row { grid-template-columns: 1fr minmax(0, 460px); gap: 32px 40px; }
 }
 @media (max-width: 833px) {
-  .hero-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 32px; padding-top: 40px; }
-  .hero-top, .card, .hero-bottom { grid-column: 1; }
+  .hero-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; padding-top: 32px; }
+  .hero-top, .eye, .card, .hero-bottom { grid-column: 1; }
   .hero-top    { grid-row: 1; text-align: center; }
-  .card        { grid-row: 2; }
-  .hero-bottom { grid-row: 3; align-items: center; text-align: center; }
-  .hero-badge, .features { justify-content: center; }
-  .feature { align-items: center; }
+  .eye         { grid-row: 2; }
+  .card        { grid-row: 3; }
+  .hero-bottom { grid-row: 4; flex-direction: column; align-items: center; text-align: center; }
+  .hero-badge  { justify-content: center; }
 }
 @media (max-width: 640px) {
   .price-card { padding: 24px 20px; }

@@ -26,6 +26,8 @@
   --on-accent:   #000000;
   --copied:      #00a85f;
   --tile-alt:    #f5f5f5;
+  --eye-glint:   #61cf5a;
+  --eye-pupil:   #111111;
   --bg:          #ffffff;
   --surface:     #ffffff;
   --surface-3:   #f0f0f0;
@@ -61,6 +63,8 @@
     --warn:        #F5A623;
     --warn-bg:     rgba(245,166,35,.08);
     --tile-alt:    #171717;
+    --eye-glint:   #ffffff;
+    --eye-pupil:   #0a0a0a;
     --overlay:     rgba(0,0,0,.65);
     --scrollbar-thumb: #1d2740;
     --scrollbar-thumb-hover: #2a3757;
@@ -84,6 +88,8 @@
   --warn:        #F5A623;
   --warn-bg:     rgba(245,166,35,.08);
   --tile-alt:    #171717;
+  --eye-glint:   #ffffff;
+  --eye-pupil:   #0a0a0a;
   --overlay:     rgba(0,0,0,.65);
   --scrollbar-thumb: #1d2740;
   --scrollbar-thumb-hover: #2a3757;
