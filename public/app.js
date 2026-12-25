@@ -129,7 +129,9 @@
     if (score <= 3) return { level: 2, label: 'Fair' };
     if (score <= 4) return { level: 3, label: 'Good' };
     if (score <= 5) return { level: 4, label: 'Strong' };
-    return { level: 5, label: 'Very Strong' };
+    if (score <= 6) return { level: 5, label: 'Very Strong' };
+    // 24 or more characters using all four kinds.
+    return { level: 6, label: 'Extreme' };
   }
 
   // quick: the change comes from dragging or ticking, so the effect stays short.
@@ -159,7 +161,7 @@
     const btn = document.getElementById(id);
     btn.addEventListener('click', () => {
       const val = document.getElementById('gen-preview').value;
-      if (val) copyText(val, btn);
+      if (val) copyText(val, btn, btn.querySelector('span'));
     });
   }
 
@@ -612,12 +614,14 @@
 
   function copyText(text, btn, labelEl) {
     navigator.clipboard.writeText(text).then(() => {
+      // A second click while it says "Copied!" must not save that as the label.
+      if (labelEl && !btn.classList.contains('copied')) labelEl.dataset.label = labelEl.textContent;
       btn.classList.add('copied');
-      const orig = labelEl ? labelEl.textContent : '';
       if (labelEl) labelEl.textContent = 'Copied!';
-      setTimeout(() => {
+      clearTimeout(btn._resetTimer);
+      btn._resetTimer = setTimeout(() => {
         btn.classList.remove('copied');
-        if (labelEl) labelEl.textContent = orig;
+        if (labelEl) labelEl.textContent = labelEl.dataset.label;
       }, 2000);
     }).catch(() => {
       // Clipboard API unavailable (requires HTTPS or localhost)

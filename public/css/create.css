@@ -63,22 +63,23 @@
 .gen-preview-wrap {
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
-  gap: 6px 8px;
-  padding: 6px 16px;
+  flex-direction: column;
   border: 1px solid var(--border-hi);
   border-radius: var(--radius-lg);
   background: var(--bg);
 }
-.gen-preview-wrap .gen-text { flex: 1 0 100%; }
+.gen-preview-wrap .gen-text { margin: auto 0; }
 .gen-preview-wrap input { display: block; border: none; background: none; text-align: center; text-overflow: ellipsis; font-size: 1.1875rem; }
+/* Its actions are part of the box: one row along the bottom edge. */
+.gen-actions { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
+.gen-actions .gen-action { min-height: 40px; }
+.gen-actions .gen-action + .gen-action { border-left: 1px solid var(--border); }
 .gen-preview-wrap input:focus { box-shadow: none; }
 .gen-preview-wrap:has(input:focus) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 
 @media (max-width: 640px) {
   .card { padding: 20px 16px; }
   .tab-panes { --edge: 16px; }
+  .gen-actions .gen-action { min-height: 44px; }
   .tab { min-height: 44px; padding: 0 6px; }
 }
