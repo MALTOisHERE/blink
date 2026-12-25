@@ -1,0 +1,40 @@
+.ext-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 52px 8px 20px;
+  background: var(--accent);
+  color: #06230a;
+  font-size: var(--text-small);
+  letter-spacing: var(--track-small);
+  line-height: 1.43;
+}
+.ext-banner-inner { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; }
+.ext-banner-icon { flex-shrink: 0; }
+.ext-banner-text-short { display: none; }
+.ext-banner-cta { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: inherit; white-space: nowrap; }
+.ext-banner-cta svg { flex-shrink: 0; }
+.ext-banner-cta:hover { opacity: .75; }
+.ext-banner-close {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ext-banner-close:hover { opacity: .7; }
+@media (max-width: 640px) {
+  /* The full sentence would stack the banner across several lines. */
+  .ext-banner-text { display: none; }
+  .ext-banner-text-short { display: inline; }
+}

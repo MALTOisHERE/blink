@@ -1,0 +1,281 @@
+/* ── Fields ── */
+.field { margin-bottom: 20px; }
+.field label, .slider-field label, .expiry-label {
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: var(--track-small);
+  color: var(--text);
+}
+.field label { display: block; margin-bottom: 8px; }
+
+.field textarea, .gen-preview-wrap input, .email-input-wrap, .link-box input, .pass-input-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.field textarea, .gen-preview-wrap input, .link-box input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.gen-preview-wrap input, .link-box input, .email-input-wrap, .pass-input-wrap { min-height: 44px; }
+.field textarea { display: block; padding: 16px; border-radius: var(--radius-lg); resize: none; }
+
+.field textarea:focus, .gen-preview-wrap input:focus, .link-box input:focus,
+.email-input-wrap:focus-within, .pass-input-wrap:focus-within {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green), 0 0 0 4px var(--green-dim);
+}
+.field textarea::placeholder, .field input::placeholder { color: var(--text-muted); font-family: var(--font); letter-spacing: var(--track-body); }
+
+/* ── Fields with an icon ── */
+.email-field { margin-top: 12px; }
+.email-input-wrap { display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.email-input-wrap svg { color: var(--text-muted); flex-shrink: 0; transition: color var(--transition), transform var(--spring); }
+.email-input-wrap:focus-within > svg { color: var(--green); transform: scale(1.18); }
+.email-input-wrap input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+}
+.email-input-wrap input::placeholder { color: var(--text-muted); transition: transform .35s var(--ease-out), opacity .35s; }
+.email-input-wrap input:focus::placeholder { transform: translateX(5px); opacity: .6; }
+.email-hint {
+  font-size: var(--text-fine);
+  letter-spacing: -.01em;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin: 4px 16px 0;
+}
+
+/* Eye icon that toggles a passphrase field between masked and plain text */
+.input-toggle-visibility {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -1px -14px -1px 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.input-toggle-visibility:hover { color: var(--text); }
+
+/* ── Byte counter ── */
+.byte-counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-fine);
+  letter-spacing: 0;
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: 4px;
+}
+.byte-counter.byte-counter-warn   { color: var(--warn); }
+.byte-counter.byte-counter-danger { color: var(--danger); }
+
+/* ── Slider ── */
+.slider-field { margin-bottom: 20px; }
+.slider-field label { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.slider-field label span { color: var(--green); font-family: var(--font-mono); }
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  /* A solid fill up to the thumb; --fill is set as the slider moves. */
+  background: linear-gradient(var(--accent) 0 0) 0 / var(--fill, 14.3%) 100% no-repeat var(--border-hi);
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform var(--spring), box-shadow var(--transition);
+}
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.1); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); box-shadow: 0 0 0 8px var(--green-dim); }
+
+/* ── Checkboxes ── */
+.checkboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  letter-spacing: var(--track-small);
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.check-label:hover { border-color: var(--border-hi); color: var(--text); }
+/* Visually hidden, not display:none, so the keyboard can still reach it. */
+.check-label input, .expiry-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.check-label, .expiry-pill { position: relative; }
+.check-label:has(input:focus-visible), .expiry-pill input:focus-visible + span { outline: 2px solid var(--green); outline-offset: -2px; }
+.checkmark {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border-hi);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--transition), border-color var(--transition), transform var(--spring);
+}
+.checkmark svg { width: 11px; height: 11px; color: var(--on-accent); opacity: 0; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .3s var(--ease-out), opacity .1s; }
+.check-label:active .checkmark { transform: scale(.8); }
+.check-label input:checked ~ .checkmark { background: var(--accent); border-color: var(--accent); }
+.check-label input:checked ~ .checkmark svg { opacity: 1; stroke-dashoffset: 0; }
+.check-label input:checked ~ span { color: var(--text); }
+
+/* ── Password strength ── */
+/* app.js sets data-level (1 to 6). Each level lights one more segment, and
+   all lit segments take that level's color. */
+.strength { --level: var(--border-hi); }
+.strength[data-level="1"] { --level: #ef4444; }
+.strength[data-level="2"] { --level: #f97316; }
+.strength[data-level="3"] { --level: #eab308; }
+.strength[data-level="4"] { --level: #61cf5a; }
+.strength[data-level="5"] { --level: #00d4aa; }
+.strength[data-level="6"] { --level: #a855f7; }
+.strength-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: var(--text-small); font-weight: 600; letter-spacing: var(--track-small); color: var(--text); }
+/* The bright colors are too pale to read on white, so the word is a darker
+   mix there. --level-ink is how much of the pure color it keeps. */
+.strength-label span {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--level) 14%, transparent);
+  color: color-mix(in srgb, var(--level) var(--level-ink), var(--text));
+  transition: color .3s ease, background .3s ease;
+}
+.strength-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.strength-bar i { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.strength-bar i::before { content: ''; display: block; height: 100%; border-radius: 3px; background: var(--level); transform: translateX(-101%); transition: transform .35s var(--ease-out), background .3s ease; }
+.strength-bar i:nth-child(2)::before { transition-delay: .05s, 0s; }
+.strength-bar i:nth-child(3)::before { transition-delay: .1s, 0s; }
+.strength-bar i:nth-child(4)::before { transition-delay: .15s, 0s; }
+.strength-bar i:nth-child(5)::before { transition-delay: .2s, 0s; }
+.strength-bar i:nth-child(6)::before { transition-delay: .25s, 0s; }
+.strength[data-level="1"] i:nth-child(-n+1)::before,
+.strength[data-level="2"] i:nth-child(-n+2)::before,
+.strength[data-level="3"] i:nth-child(-n+3)::before,
+.strength[data-level="4"] i:nth-child(-n+4)::before,
+.strength[data-level="5"] i:nth-child(-n+5)::before,
+.strength[data-level="6"] i::before { transform: none; }
+
+/* ── Option pills ── */
+.expiry-field { margin-top: 14px; }
+.expiry-label { display: block; margin-bottom: 6px; }
+.expiry-pills { position: relative; isolation: isolate; display: flex; gap: 8px; }
+.expiry-pill { display: flex; cursor: pointer; }
+.expiry-pill span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  letter-spacing: var(--track-small);
+  white-space: nowrap;
+  color: var(--text);
+  user-select: none;
+  transition: transform var(--spring);
+}
+.expiry-pill:active span { transform: scale(.94); }
+
+/* The outline of the selected pill and the fill of the hovered one are single
+   shapes that travel between pills. pills.js measures where they go. */
+.expiry-pills::before, .expiry-pills::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  transition: transform .42s var(--ease-out), width .42s var(--ease-out), opacity .2s ease;
+}
+.expiry-pills::before { width: var(--hover-w, 0); transform: translateX(var(--hover-x, 0)); background: var(--surface-3); opacity: 0; }
+.expiry-pills.pills-hover::before { opacity: 1; }
+.expiry-pills::after { z-index: 1; width: var(--selected-w, 0); transform: translateX(var(--selected-x, 0)); border: 2px solid var(--green); background: var(--green-dim); }
+
+/* ── File drop zone ── */
+.file-drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  border: 1.5px dashed var(--border-hi);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition), background var(--transition);
+}
+.file-drop-zone.drag-over { border-color: var(--green); background: var(--green-dim); }
+.file-input-hidden { display: none; }
+.file-drop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 20px; /* keeps this pane shorter than the others, so picking a file never resizes the form */
+  color: var(--text-muted);
+  text-align: center;
+  pointer-events: none;
+}
+.file-drop-inner svg { margin-bottom: 6px; transition: transform var(--spring), color var(--transition); }
+.file-drop-zone:hover .file-drop-inner svg { transform: translateY(-4px); }
+.drag-over .file-drop-inner svg { transform: translateY(-8px) scale(1.15); color: var(--green); }
+.file-drop-text { font-weight: 600; color: var(--text); }
+.file-drop-sub  { font-size: var(--text-small); letter-spacing: var(--track-small); pointer-events: auto; }
+.file-drop-hint { font-size: var(--text-fine); letter-spacing: -.01em; }
+.file-selected-info { display: flex; align-items: center; gap: 14px; padding: 18px 20px; width: 100%; }
+.file-selected-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--green-dim);
+  color: var(--green);
+}
+.file-selected-meta { flex: 1; min-width: 0; }
+.file-selected-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-selected-size { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); }
+
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+@media (max-width: 640px) {
+  .check-label { padding: 8px 10px; }
+  /* Share the row, so all five fit without scrolling. */
+  .expiry-pills { gap: 4px; }
+  .expiry-pill { flex: 1 1 auto; }
+  .expiry-pill span { min-height: 44px; padding: 0 5px; font-size: var(--text-fine); letter-spacing: -.01em; }
+  .email-input-wrap input::placeholder { font-size: .9375rem; }
+}

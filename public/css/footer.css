@@ -1,0 +1,44 @@
+/* Three groups on one slim strip: what this is, where to go, who made it. */
+.footer {
+  background: var(--tile-alt);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: .8125rem;
+  letter-spacing: -.01em;
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px 28px;
+  min-height: 48px;
+  padding: 0 max(var(--gutter), calc((100% - var(--content)) / 2));
+}
+.footer-about { margin-right: auto; }
+.footer-about strong { font-weight: 600; color: var(--text); }
+.footer-note { margin-left: 10px; padding-left: 12px; border-left: 1px solid var(--border-hi); }
+.footer-nav { display: flex; gap: 20px; }
+.footer a { color: var(--text-muted); text-decoration: none; transition: color var(--transition); }
+.footer a:hover { color: var(--green); }
+.footer-nav a { padding: 8px 0; }
+.footer-credit { padding-left: 28px; border-left: 1px solid var(--border-hi); white-space: nowrap; }
+.footer .footer-credit a { font-weight: 600; color: var(--text); }
+.footer .footer-credit a:hover { color: var(--green); }
+.footer-heart { color: var(--green); }
+.footer-logo {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin: 0 4px 0 2px;
+  background-color: currentColor;
+  -webkit-mask: url('/logo.svg') center / contain no-repeat;
+  mask: url('/logo.svg') center / contain no-repeat;
+}
+
+/* Not enough room for one line: the links lead, the rest sits under them. */
+@media (max-width: 860px) {
+  .footer-inner { flex-direction: column; padding-block: 8px 16px; }
+  .footer-about { order: 1; margin: 0; }
+  .footer-credit { order: 2; padding: 0; border: none; }
+  .footer-nav a { padding: 12px 0; }
+}

@@ -3,8 +3,37 @@
 // and serves them when the network fetch fails. Deliberately stays out of
 // the way of anything dynamic - see the fetch handler below for exactly
 // what it will and won't intercept.
-const CACHE = 'blink-v5';
-const STATIC = ['/style.css', '/app.js', '/about.html', '/fonts/space-grotesk.woff2'];
+const CACHE = 'blink-v6';
+const STATIC = [
+  '/style.css',
+  '/css/tokens.css',
+  '/css/base.css',
+  '/css/buttons.css',
+  '/css/forms.css',
+  '/css/feedback.css',
+  '/css/modals.css',
+  '/css/banner.css',
+  '/css/header.css',
+  '/css/footer.css',
+  '/css/create.css',
+  '/css/home.css',
+  '/css/features.css',
+  '/css/eye.css',
+  '/css/about.css',
+  '/css/changelog.css',
+  '/css/privacy.css',
+  '/css/cli.css',
+  '/css/view.css',
+  '/css/matrix.css',
+  '/css/motion.css',
+  '/app.js',
+  '/features.js',
+  '/eye.js',
+  '/pills.js',
+  '/matrix.js',
+  '/logo.svg',
+  '/about.html',
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC)));
