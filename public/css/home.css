@@ -18,21 +18,12 @@
 .hero-bottom { grid-column: 1; grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
 .hero-top, .hero-bottom { animation: fadeUp .5s ease both; }
 
-.hero-badge {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 16px;
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: var(--track-small);
-  line-height: 1.29;
-  color: var(--green);
-}
-.hero-badge svg { flex-shrink: 0; }
 .hero-title { font-size: calc(var(--text-hero) * 1.4); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 20px; text-wrap: balance; }
 .hero-flash { display: block; color: var(--green); }
 .hero-sub { font-size: var(--text-lead); line-height: 1.38; letter-spacing: .011em; color: var(--text-muted); text-wrap: pretty; }
+.hero-facts { display: flex; list-style: none; margin-top: 24px; font-size: var(--text-small); letter-spacing: var(--track-small); line-height: 1.29; color: var(--text-muted); }
+.hero-facts li + li { margin-left: 24px; padding-left: 24px; border-left: 1px solid var(--border-hi); }
+.hero-facts strong { display: block; margin-bottom: 2px; font-size: var(--text-lead); font-weight: 600; letter-spacing: -.01em; color: var(--text); }
 
 .stat-card { display: grid; gap: 4px; }
 .stat-number { font-size: var(--text-title); font-weight: 600; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
@@ -93,7 +84,7 @@
   .eye         { grid-row: 2; }
   .card        { grid-row: 3; }
   .hero-bottom { grid-row: 4; flex-direction: column; align-items: center; text-align: center; }
-  .hero-badge  { justify-content: center; }
+  .hero-facts  { justify-content: center; }
 }
 @media (max-width: 640px) {
   .price-card { padding: 24px 20px; }
