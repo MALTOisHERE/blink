@@ -4,7 +4,8 @@
 .cli-block-label { font-weight: 600; line-height: 1.24; margin-bottom: 14px; }
 .cli-line { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border-radius: var(--radius-sm); background: var(--surface-3); }
 .cli-line + .cli-line { margin-top: 8px; }
-.cli-line code { flex: 1; min-width: 0; font-size: var(--text-small); overflow-x: auto; white-space: pre; }
+/* Long commands wrap: a scroll bar would hide half of them. */
+.cli-line code { flex: 1; min-width: 0; padding: 7px 0; font-size: var(--text-small); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cli-line code::before { content: '$ '; color: var(--text-muted); }
 .cli-copy-btn { width: 36px; height: 36px; background: none; }
 .cli-block-desc { font-size: var(--text-small); letter-spacing: var(--track-small); color: var(--text-muted); margin-top: 14px; }
