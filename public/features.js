@@ -46,7 +46,10 @@
   const text = document.getElementById('cipher-text');
   const plain = text.textContent;
   const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  const scramble = s => s.replace(/[^\n]/g, () => BASE64[Math.floor(Math.random() * BASE64.length)]);
+  const scramble = s => {
+    const bytes = crypto.getRandomValues(new Uint8Array(s.length));
+    return s.replace(/[^\n]/g, (_char, i) => BASE64[bytes[i] % BASE64.length]);
+  };
   const TICK = 45, TURN = 22, HOLD = 50; // ms per tick, ticks per turn, ticks between turns
   let tick = 0, secret = '', timer = 0;
   function drawCipher() {
