@@ -6,7 +6,7 @@
 .about-main:not(.tiled) > .about-section + .about-section { margin-top: calc(var(--section) / -3); }
 .tiled > :nth-child(even) { background: var(--tile-alt); }
 
-.about-hero { text-align: center; animation: fadeUp .5s ease both; }
+.about-hero { text-align: center; }
 .about-hero-badge { font-size: var(--text-lead); font-weight: 600; line-height: 1.19; letter-spacing: .011em; color: var(--green); margin-bottom: 12px; }
 .about-hero-title { font-size: var(--text-hero); font-weight: 600; line-height: 1.07; letter-spacing: -.015em; margin-bottom: 20px; text-wrap: balance; }
 .about-hero-desc { max-width: 680px; margin: 0 auto; font-size: var(--text-lead); line-height: 1.38; letter-spacing: .011em; color: var(--text-muted); text-wrap: pretty; }

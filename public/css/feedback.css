@@ -16,25 +16,38 @@
 /* ── Toast ── */
 .toast {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  transform: translateY(90px);
+  /* Under the header, where it never covers the form's button. */
+  top: calc(var(--header-h) + 14px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   z-index: 10001;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
+  gap: 14px;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  font-size: var(--text-small);
-  letter-spacing: var(--track-small);
-  max-width: min(360px, calc(100vw - 48px));
+  background: var(--surface);
+  box-shadow: 0 12px 36px rgba(0,0,0,.14);
+  font-size: .9375rem;
+  line-height: 1.35;
+  color: var(--text);
   opacity: 0;
-  transition: transform .28s ease, opacity .28s ease;
+  transform: translateY(-28px) scale(.94);
+  transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .25s ease;
   pointer-events: none;
 }
-.toast.toast-show { transform: translateY(0); opacity: 1; pointer-events: auto; }
-.toast-error { background: var(--surface); border: 1px solid var(--danger); color: var(--danger); }
-.toast-error svg { flex-shrink: 0; }
-.toast-error span { flex: 1; line-height: 1.43; }
-.toast-close { background: none; border: none; color: currentColor; line-height: 1; padding: 4px; cursor: pointer; opacity: .7; }
-.toast-close:hover { opacity: 1; }
+.toast.toast-show { transform: none; opacity: 1; pointer-events: auto; }
+.toast span { flex: 1; text-wrap: pretty; }
+.toast-icon, .toast-close { display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; }
+.toast-icon { width: 36px; height: 36px; }
+.toast-error { border-color: var(--danger-border); }
+.toast-error .toast-icon { background: var(--danger-bg); color: var(--danger); }
+.toast-close { width: 44px; height: 44px; border: none; background: none; color: var(--text-muted); cursor: pointer; transition: background-color var(--transition), color var(--transition), transform var(--spring); }
+.toast-close:hover { background: var(--surface-3); color: var(--text); transform: rotate(90deg); }
+.toast-close:active { transform: rotate(90deg) scale(.88); }
+
+@media (max-width: 640px) { .toast { margin: 0 16px; width: auto; max-width: none; } }

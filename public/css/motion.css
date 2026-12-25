@@ -1,0 +1,43 @@
+/* Page-level motion: moving between pages, the home page's opening, and
+   sections arriving on scroll. Component motion lives with each component.
+   Everything here is an extra: without support, content is simply there. */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(36px) scale(.98); }
+}
+@keyframes leave { to { opacity: 0; } }
+
+/* ── Opening ── */
+/* Fill is backwards only, so no transform outlives the animation. */
+.hero-title, .hero-sub, .hero-facts, .hero-row > .card, .hero-bottom,
+.about-hero > * {
+  animation: rise .7s var(--ease-out) backwards;
+  /* Otherwise a refresh measures from a moving element and lands lower. */
+  overflow-anchor: none;
+}
+.hero-sub, .about-hero > :nth-child(2)     { animation-delay: .08s; }
+.hero-facts, .about-hero > :nth-child(3)   { animation-delay: .16s; }
+.hero-row > .card { animation-name: arrive; animation-delay: .12s; }
+.hero-bottom, .about-hero > :nth-child(4)  { animation-delay: .24s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Between pages ── */
+  @view-transition { navigation: auto; }
+  /* Its own layer, so the bar stays put while the page under it changes. */
+  .header-inner { view-transition-name: header; }
+  ::view-transition-old(root) { animation: leave .16s ease both; }
+  ::view-transition-new(root) { animation: arrive .4s var(--ease-out) both; }
+
+  /* ── On scroll ── */
+  @supports (animation-timeline: view()) {
+    .pricing > *, .extension-section > *, .about-section-title, .about-video-wrap,
+    .process-step, .security-card, .faq-item, .cli-block, .changelog-entry {
+      animation: arrive linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90px;
+    }
+  }
+}

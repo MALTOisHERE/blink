@@ -23,6 +23,7 @@ const STATIC = [
   '/css/privacy.css',
   '/css/cli.css',
   '/css/view.css',
+  '/css/motion.css',
   '/app.js',
   '/eye.js',
   '/about.html',

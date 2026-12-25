@@ -156,6 +156,7 @@
   const slider = document.getElementById('length-slider');
   slider.addEventListener('input', () => {
     document.getElementById('length-val').textContent = slider.value;
+    slider.style.setProperty('--fill', `${(slider.value - slider.min) / (slider.max - slider.min) * 100}%`);
     regenerate();
   });
   ['opt-upper', 'opt-lower', 'opt-numbers', 'opt-symbols'].forEach(id => {
@@ -582,7 +583,10 @@
   });
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-  const WARN_ICON_HTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  const TOAST_HTML = `
+    <div class="toast-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="13"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+    <span></span>
+    <button class="toast-close" type="button" aria-label="Dismiss"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>`;
 
   let _toast = null;
   let _toastTimer = null;
@@ -591,13 +595,14 @@
     if (_toast) { _toast.remove(); clearTimeout(_toastTimer); }
     _toast = document.createElement('div');
     _toast.className = 'toast toast-error';
-    _toast.innerHTML = WARN_ICON_HTML + '<span></span><button class="toast-close" aria-label="Dismiss">&times;</button>';
+    _toast.setAttribute('role', 'alert');
+    _toast.innerHTML = TOAST_HTML;
     _toast.querySelector('span').textContent = msg;
     _toast.querySelector('.toast-close').addEventListener('click', hideError);
     document.body.appendChild(_toast);
     void _toast.offsetWidth;
     _toast.classList.add('toast-show');
-    _toastTimer = setTimeout(hideError, 5000);
+    _toastTimer = setTimeout(hideError, 6000);
   }
 
   function hideError() {
@@ -606,7 +611,7 @@
     _toast.classList.remove('toast-show');
     const el = _toast;
     _toast = null;
-    setTimeout(() => el.remove(), 300);
+    setTimeout(() => el.remove(), 350);
   }
 
   function hideResult() {

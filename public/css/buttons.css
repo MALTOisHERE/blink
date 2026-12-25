@@ -14,7 +14,7 @@
   line-height: 1.24;
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--transition), background-color var(--transition), border-color var(--transition), opacity var(--transition);
+  transition: transform var(--spring), background-color var(--transition), border-color var(--transition), opacity var(--transition);
 }
 .btn-primary svg, .btn-secondary svg { flex-shrink: 0; }
 
@@ -50,11 +50,25 @@
   background: var(--surface-3);
   color: var(--text-muted);
   cursor: pointer;
-  transition: transform var(--transition), color var(--transition);
+  transition: transform var(--spring), color var(--transition);
 }
 .icon-btn:hover, .qr-btn:hover, .cli-copy-btn:hover, .btn-theme-toggle:hover, .intro-video-close:hover { color: var(--text); }
 .btn-file-clear:hover { color: var(--danger); }
 .icon-btn.copied, .cli-copy-btn.copied { color: var(--green); }
+
+/* ── Hover: the button swells slightly and its icon leans in ── */
+.btn-primary svg, .btn-home svg, .btn-download-file svg, .btn-copy-secret svg, .copy-link-btn svg, .icon-btn svg, .qr-btn svg { transition: transform var(--spring); }
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled), .copy-link-btn:hover, .btn-copy-secret:hover, .btn-download-file:hover, .btn-modal-confirm:hover { transform: scale(1.015); }
+  .btn-primary:hover:not(:disabled) svg, .btn-home:hover svg, .btn-copy-secret:hover svg, .copy-link-btn:hover svg { transform: scale(1.18) rotate(-6deg); }
+  .btn-download-file:hover svg { transform: translateY(2px); }
+  .icon-btn:hover svg, .qr-btn:hover svg { transform: scale(1.15); }
+  #gen-refresh:hover svg { transform: rotate(90deg); }
+}
+#gen-refresh:active svg { transform: rotate(270deg); }
+/* The script replaces this icon on every switch, which replays the turn. */
+@keyframes turnIn { from { opacity: 0; transform: rotate(-90deg) scale(.5); } }
+.btn-theme-toggle svg { animation: turnIn .5s var(--ease-out); }
 
 /* ── Press feedback, shared by every button ── */
 .btn-primary:active:not(:disabled), .copy-link-btn:active, .btn-copy-secret:active, .btn-download-file:active,

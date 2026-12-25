@@ -13,6 +13,8 @@
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   pointer-events: auto;
+}
+.header-animated .header-inner {
   transition: width .35s cubic-bezier(.4,0,.2,1), height .35s cubic-bezier(.4,0,.2,1), transform .35s cubic-bezier(.4,0,.2,1), padding .35s cubic-bezier(.4,0,.2,1), background-color .35s, border-color .35s, box-shadow .35s;
 }
 .header-floating .header-inner {

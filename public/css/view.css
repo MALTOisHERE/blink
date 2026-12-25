@@ -1,6 +1,6 @@
 .view-main { flex: 1; width: 100%; padding: var(--section) var(--gutter); background: var(--tile-alt); }
 .view-state { display: none; }
-.view-state.active { display: block; animation: fadeUp .3s ease both; }
+.view-state.active { display: block; animation: arrive .55s var(--ease-out) backwards; }
 
 /* ── Loading ── */
 .loading-box { text-align: center; padding: 60px 0; color: var(--text-muted); }
@@ -61,6 +61,11 @@
   white-space: pre-wrap;
   resize: none;
 }
+/* The secret comes into focus, like an eye opening on it. */
+@keyframes focusIn { from { filter: blur(14px); opacity: .2; } }
+#state-secret.active .secret-output, #state-file.active .file-reveal-name { animation: focusIn .9s var(--ease-out) backwards; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.otp-error:not(.hidden) { animation: shake .4s ease; }
 .secret-actions { margin-bottom: 20px; }
 .btn-copy-secret { width: 100%; }
 .deleted-notice { text-align: left; }

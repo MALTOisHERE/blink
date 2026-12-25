@@ -9,6 +9,15 @@
   background: var(--overlay);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  /* allow-discrete keeps a closing popup on screen until it has faded. */
+  transition: opacity .28s var(--ease-out), display .28s allow-discrete;
+}
+.modal-overlay.hidden { opacity: 0; pointer-events: none; }
+.modal, .intro-video-lightbox { transition: transform .45s var(--ease-out); }
+.modal-overlay.hidden .modal, .modal-overlay.hidden .intro-video-lightbox { transform: translateY(14px) scale(.95); }
+@starting-style {
+  .modal-overlay { opacity: 0; }
+  .modal, .intro-video-lightbox { transform: translateY(24px) scale(.94); }
 }
 .modal {
   width: 100%;
