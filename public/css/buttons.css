@@ -38,7 +38,7 @@
 .btn-modal-danger:hover { background: var(--danger-bg); }
 
 /* ── Circles ── */
-.qr-btn, .btn-file-clear, .cli-copy-btn, .btn-theme-toggle, .intro-video-close {
+.btn-file-clear, .cli-copy-btn, .btn-theme-toggle, .intro-video-close {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,7 +52,7 @@
   cursor: pointer;
   transition: transform var(--spring), color var(--transition);
 }
-.qr-btn:hover, .cli-copy-btn:hover, .btn-theme-toggle:hover, .intro-video-close:hover { color: var(--text); }
+.cli-copy-btn:hover, .btn-theme-toggle:hover, .intro-video-close:hover { color: var(--text); }
 .btn-file-clear:hover { color: var(--danger); }
 .cli-copy-btn.copied, .gen-action.copied, .gen-action.copied:hover { color: var(--green); }
 
@@ -78,12 +78,12 @@
 .gen-action:active svg { transform: scale(.85); }
 
 /* ── Hover: the button swells slightly and its icon leans in ── */
-.btn-primary svg, .btn-home svg, .btn-download-file svg, .btn-copy-secret svg, .copy-link-btn svg, .gen-action svg, .qr-btn svg { transition: transform var(--spring); }
+.btn-primary svg, .btn-home svg, .btn-download-file svg, .btn-copy-secret svg, .copy-link-btn svg, .gen-action svg { transition: transform var(--spring); }
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled), .copy-link-btn:hover, .btn-copy-secret:hover, .btn-download-file:hover, .btn-modal-confirm:hover { transform: scale(1.015); }
   .btn-primary:hover:not(:disabled) svg, .btn-home:hover svg, .btn-copy-secret:hover svg, .copy-link-btn:hover svg { transform: scale(1.18) rotate(-6deg); }
   .btn-download-file:hover svg { transform: translateY(2px); }
-  .gen-action:hover svg, .qr-btn:hover svg { transform: scale(1.15); }
+  .gen-action:hover svg { transform: scale(1.15); }
   #gen-refresh:hover svg { transform: rotate(90deg); }
 }
 #gen-refresh:active svg { transform: rotate(270deg); }
@@ -94,7 +94,7 @@
 /* ── Press feedback, shared by every button ── */
 .btn-primary:active:not(:disabled), .copy-link-btn:active, .btn-copy-secret:active, .btn-download-file:active,
 .btn-modal-confirm:active, .btn-secondary:active:not(:disabled), .btn-home:active, .btn-modal-cancel:active,
-.btn-modal-danger:active, .qr-btn:active, .btn-file-clear:active, .cli-copy-btn:active,
+.btn-modal-danger:active, .btn-file-clear:active, .cli-copy-btn:active,
 .btn-theme-toggle:active, .intro-video-close:active { transform: scale(.95); }
 
 /* ── Text button ── */
