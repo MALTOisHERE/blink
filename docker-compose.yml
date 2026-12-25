@@ -25,6 +25,15 @@ services:
       - NOTIFY_RATE_LIMIT=${NOTIFY_RATE_LIMIT:-}
     volumes:
       - ./data:/data
+    # Whoever breaks into the app gets as little as possible: nothing to write to
+    # but /data and a scratch /tmp, and no way to gain privileges.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     deploy:
       resources:
         limits:

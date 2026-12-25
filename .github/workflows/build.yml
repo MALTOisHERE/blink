@@ -25,7 +25,7 @@ jobs:
 
       - name: Install dependencies
         id: install
-        run: npm install
+        run: npm ci
 
       - name: Lint
         id: lint
