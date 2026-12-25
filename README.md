@@ -174,10 +174,10 @@ The test that usually settles `feat` vs `fix`: if this commit didn't exist, woul
 
 ### CI/CD
 
-- **`ci.yml`**: runs automatically on every push/PR to `main` (install, lint, test, `npm audit --audit-level=high`). Doesn't build or publish anything.
+- **`ci.yml`**: runs automatically on every push/PR to `main` (install, lint, test, `npm audit --audit-level=high`), and starts the image with `docker-compose.yml`'s restrictions to check that a secret survives a restart. Doesn't publish anything.
 - **`build.yml`**: manual only. Actions tab → "Build and Publish Image" → "Run workflow". Runs its own lint+test first (same pattern as `release.yml`), then builds the Docker image and publishes it to GHCR as both `ghcr.io/maltoishere/blink:latest` and `ghcr.io/maltoishere/blink:<short-sha>` of whichever commit it was run against.
 - **`release.yml`**: manual only. Actions tab → "Release" → "Run workflow" → pick `patch`/`minor`/`major`. Runs lint+test first, then bumps `package.json`'s version via `npm version`, commits, tags (`vX.Y.Z`), regenerates `CHANGELOG.md` and the `/changelog` page's data (via [git-cliff](https://git-cliff.org), parsing conventional-commit prefixes per `cliff.toml`/`cliff-site.toml`), pushes both commits and the tag, and publishes a GitHub Release with auto-generated notes. This only versions the source; it doesn't build or deploy.
-- **`deploy.yml`**: manual only, intentionally decoupled from both releases and builds (cutting a version, building an image, and deploying are three separate decisions). Takes an optional `tag` input (default `latest`). Set it to any earlier build's short SHA (shown in that build's "Image publish summary") to roll back to that exact image instead - either way, the image must already exist on GHCR (published by `build.yml`) or the pull fails. SSHes into the VPS, syncs `docker-compose.yml` (via `git fetch` + `reset --hard`, never a plain `git pull`, so a dirty VPS checkout can never block a deploy), logs into GHCR with that run's own short-lived `GITHUB_TOKEN`, then pulls and restarts the requested image tag. Needs `VPS_HOST`, `VPS_USER`, and `VPS_SSH_KEY` set as repo secrets (Settings → Secrets and variables → Actions).
+- **`deploy.yml`**: manual only, intentionally decoupled from both releases and builds (cutting a version, building an image, and deploying are three separate decisions). Takes an optional `tag` input (default `latest`). Set it to any earlier build's short SHA (shown in that build's "Image publish summary") to roll back to that exact image instead - either way, the image must already exist on GHCR (published by `build.yml`) or the pull fails. SSHes into the VPS, syncs `docker-compose.yml` (via `git fetch` + `reset --hard`, never a plain `git pull`, so a dirty VPS checkout can never block a deploy), logs into GHCR with that run's own short-lived `GITHUB_TOKEN`, then pulls and restarts the requested image tag. Needs `VPS_HOST`, `VPS_USER`, and `VPS_SSH_KEY` set as repo secrets (Settings → Secrets and variables → Actions). It connects only to the server whose key is in the `VPS_HOST_KEY` secret: the content of that server's `/etc/ssh/ssh_host_ed25519_key.pub`.
 
 ## Security model
 
@@ -231,7 +231,7 @@ blink/
 │   ├── check-config.js      # Refuses to start on a bad configuration
 │   ├── http-error.js        # An error that is answered to the client
 │   └── formats.js           # Shapes of ids and keys
-├── test/                    # node --test; helpers.js plays the browser's part
+├── test/                    # node --test; helpers.js plays the browser's part, browser.test.js uses a real one (Chrome)
 ├── public/
 │   ├── index.html       # Create page
 │   ├── view.html        # View-once page
