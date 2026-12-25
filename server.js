@@ -720,7 +720,7 @@ async function sendViewNotification(to, viewsLeft, id) {
 // lib/logger.js's unhandledRejection hook, which ends the process and with it
 // every secret in memory. This sends it to the error handler instead.
 function asyncHandler(handler) {
-  return (req, res, next) => { handler(req, res, next).catch(next); };
+  return (req, res, next) => { handler(req, res).catch(next); };
 }
 
 // JSON can hold objects that Number() throws on.
