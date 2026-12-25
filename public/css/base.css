@@ -3,7 +3,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc(var(--header-h) + 24px);
 }
 
 /* Guard against any one element overflowing and dragging the whole page
@@ -21,7 +21,7 @@ body {
   color: var(--text);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip; /* not hidden: that makes body a scroll container and stops the header sticking */
   width: 100%;
 }
 button, input, textarea { font: inherit; letter-spacing: inherit; }
