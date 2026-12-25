@@ -77,7 +77,8 @@
   background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text);
 }
-.header-nav a[aria-current] { color: var(--text); font-weight: 600; }
+/* The page you are on keeps the hover's pill, a little stronger. */
+.header-nav a[aria-current] { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); font-weight: 600; }
 .header-nav a:active, .btn-github-stars:active, .btn-donate:active { transform: scale(.95); }
 .btn-github-stars svg, .btn-donate svg, .header .btn-theme-toggle svg { flex-shrink: 0; width: 17px; height: 17px; }
 .github-stars-count { font-weight: 600; font-variant-numeric: tabular-nums; }
