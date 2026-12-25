@@ -1,0 +1,295 @@
+.btn-reveal-centered  { max-width: 260px; margin: 0 auto; }
+.otp-spam-hint        { font-size: .82rem; color: var(--text-dim); }
+.otp-card .btn-primary { margin-top: 8px; }
+
+/* ── Secret: create another link ── */
+.secret-new-link { text-align: center; margin-top: 18px; }
+
+/* ── View Page ── */
+.view-main {
+  flex: 1;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 32px 60px;
+}
+.view-state { display: none; }
+.view-state.active { display: block; animation: fadeUp .3s ease both; }
+
+/* Loading state */
+.loading-box { text-align: center; padding: 60px 0; }
+.spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--border);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+  margin: 0 auto 16px;
+}
+.loading-box p { color: var(--text-muted); font-size: .9rem; }
+
+/* These cards sit inside .view-main's 1400px-wide column, same as the
+   about/changelog/index pages' own content, but each one holds a single
+   small block of centered text, so left unconstrained it stretches into
+   one huge, mostly-empty glass panel. */
+.reveal-card, .secret-card, .expired-card, .cleared-card, .file-reveal-card, .otp-card {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Reveal state */
+.reveal-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 44px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.reveal-icon {
+  width: 68px;
+  height: 68px;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  color: var(--green);
+}
+.reveal-card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; }
+.reveal-card p { color: var(--text-muted); font-size: .88rem; margin-bottom: 28px; line-height: 1.65; max-width: 380px; margin-left: auto; margin-right: auto; }
+
+/* Secret state */
+.secret-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-card);
+}
+.secret-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.secret-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+.secret-output {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: 1rem;
+  padding: 16px;
+  word-break: break-all;
+  white-space: pre-wrap;
+  min-height: 64px;
+  margin-bottom: 16px;
+  outline: none;
+  resize: none;
+  line-height: 1.6;
+}
+
+.secret-actions { display: flex; gap: 10px; margin-bottom: 16px; }
+
+.deleted-notice {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: rgba(97,207,90,.06);
+  border: 1px solid rgba(97,207,90,.15);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: .82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.deleted-notice svg { color: var(--green); flex-shrink: 0; }
+
+/* OTP state */
+.otp-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 44px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.otp-icon {
+  width: 68px;
+  height: 68px;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  color: var(--green);
+}
+.otp-card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; }
+.otp-card p  { color: var(--text-muted); font-size: .88rem; margin-bottom: 24px; line-height: 1.65; max-width: 340px; }
+.otp-input {
+  width: 100%;
+  max-width: 220px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 10px;
+  text-align: center;
+  padding: 14px 10px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  margin-bottom: 12px;
+}
+.otp-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+.otp-error { font-size: .82rem; color: var(--danger); margin-bottom: 12px; }
+.otp-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.otp-box {
+  width: 44px;
+  height: 52px;
+  background: var(--well-bg);
+  border: 1.5px solid var(--border-hi);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.otp-box:focus { border-color: var(--green); background: var(--bg); box-shadow: 0 0 0 3px var(--green-dim); }
+.otp-box.otp-box-filled { border-color: var(--text-dim); background: var(--bg); }
+@media (max-width: 420px) {
+  .otp-boxes { gap: 6px; }
+  .otp-box { width: 15vw; max-width: 44px; height: 48px; font-size: 1.2rem; }
+}
+.pass-input {
+  max-width: 300px;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: center;
+  padding: 13px 14px;
+}
+.pass-input-wrap {
+  display: flex;
+  align-items: center;
+  max-width: 300px;
+  margin: 0 auto 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding-right: 10px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.pass-input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+.pass-input-wrap .pass-input {
+  flex: 1;
+  max-width: none;
+  border: none;
+  background: transparent;
+  margin-bottom: 0;
+  text-align: left;
+  padding-right: 0;
+}
+.pass-input-wrap .pass-input:focus { border: none; box-shadow: none; }
+
+/* Expired / Error state */
+.expired-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 44px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.expired-icon {
+  width: 68px;
+  height: 68px;
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  color: var(--danger);
+}
+.expired-card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; }
+.expired-card p { color: var(--text-muted); font-size: .88rem; margin-bottom: 28px; line-height: 1.65; }
+
+/* ── File reveal state ── */
+.file-reveal-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 44px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.file-reveal-icon {
+  width: 68px;
+  height: 68px;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  color: var(--green);
+}
+.file-reveal-label {
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.file-reveal-name {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 24px;
+  word-break: break-all;
+}
+.file-reveal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: .82rem;
+  color: var(--text-muted);
+  margin-top: 16px;
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+.file-reveal-meta svg { opacity: .75; flex-shrink: 0; }

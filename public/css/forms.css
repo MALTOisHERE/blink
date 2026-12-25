@@ -1,0 +1,340 @@
+/* ── Fields ── */
+.field { margin-bottom: 20px; }
+.field label {
+  display: block;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  margin-bottom: 8px;
+}
+.field textarea,
+.field input[type="text"],
+.field input[type="password"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: .875rem;
+  padding: 14px;
+  resize: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.field textarea:focus,
+.field input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-dim);
+}
+.field textarea::placeholder,
+.field input::placeholder { color: var(--text-dim); font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+/* ── Generator ── */
+.gen-preview-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.gen-preview-wrap input {
+  flex: 1;
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  font-size: .9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.gen-preview-wrap input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-dim);
+}
+
+/* ── Slider ── */
+.slider-field { margin-bottom: 16px; }
+.slider-field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  margin-bottom: 10px;
+}
+.slider-field label span { color: var(--green); font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace; }
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #61cf5a;
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--green-glow);
+  transition: var(--transition);
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+/* ── Checkboxes ── */
+.checkboxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: .84rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+  user-select: none;
+}
+.check-label:hover { border-color: var(--border-hi); color: var(--text); }
+.check-label input { display: none; }
+.checkmark {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-hi);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.check-label input:checked ~ .checkmark {
+  background: #61cf5a;
+  border-color: #61cf5a;
+}
+.check-label input:checked ~ .checkmark svg { display: block; }
+.checkmark svg { display: none; width: 10px; height: 10px; color: #000; }
+.check-label input:checked ~ span { color: var(--text); }
+
+/* ── Strength ── */
+.strength-wrap { margin-bottom: 16px; }
+.strength-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .4s ease, background .4s ease;
+  width: 0%;
+}
+.strength-label { font-size: .78rem; color: var(--text-muted); }
+.strength-label span { font-weight: 600; }
+
+/* ── Email field ── */
+.email-field { margin-top: 14px; margin-bottom: 4px; }
+.email-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.email-input-wrap:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-dim);
+}
+.email-input-wrap svg { color: var(--text-dim); flex-shrink: 0; }
+.email-input-wrap input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: .88rem;
+}
+.email-input-wrap input::placeholder { color: var(--text-dim); }
+.email-hint { font-size: .74rem; color: var(--text-dim); margin-top: 6px; line-height: 1.5; }
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border); margin: 22px 0; }
+
+/* ── Byte counter ── */
+.byte-counter {
+  font-size: .72rem;
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Courier New', monospace;
+  color: var(--text-dim);
+  text-align: right;
+  margin-top: 5px;
+  transition: color var(--transition);
+}
+.byte-counter.byte-counter-warn   { color: var(--warn); }
+.byte-counter.byte-counter-danger { color: var(--danger); }
+
+/* ── Expiry pills ── */
+.expiry-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+.expiry-label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* Pills that don't fit scroll horizontally (like a pricing-card strip)
+   instead of wrapping to a second line - min-width: 0 is what lets this
+   flex item actually shrink below its content's natural width so the
+   overflow (and the scrollbar) kicks in rather than pushing .card wider. */
+.expiry-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.expiry-pills::-webkit-scrollbar { display: none; }
+.expiry-pill { display: flex; cursor: pointer; flex-shrink: 0; }
+.expiry-pill input { display: none; }
+.expiry-pill span {
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: .81rem;
+  color: var(--text-muted);
+  background: var(--bg);
+  transition: var(--transition);
+  user-select: none;
+}
+.expiry-pill:hover span { border-color: var(--border-hi); color: var(--text); }
+.expiry-pill input:checked + span {
+  border-color: var(--green);
+  color: var(--text);
+  font-weight: 600;
+  background: var(--green-dim);
+}
+
+/* Eye icon that toggles a passphrase field between masked and plain text */
+.input-toggle-visibility {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 1px;
+  margin-right: 2px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.input-toggle-visibility:hover { color: var(--text); }
+
+/* ── File drop zone ── */
+.file-drop-zone {
+  border: 1.5px dashed var(--border-hi);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  transition: border-color var(--transition), background var(--transition);
+  margin-bottom: 4px;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.file-drop-zone.drag-over {
+  border-color: var(--green);
+  background: var(--green-dim);
+}
+.file-input-hidden { display: none; }
+.file-drop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px;
+  color: var(--text-dim);
+  text-align: center;
+  pointer-events: none;
+}
+.file-drop-inner svg { color: var(--text-dim); margin-bottom: 4px; }
+.file-drop-text { font-size: .9rem; font-weight: 500; color: var(--text-muted); }
+.file-drop-sub  { font-size: .82rem; color: var(--text-dim); pointer-events: auto; }
+.file-drop-hint { font-size: .75rem; color: var(--text-dim); margin-top: 2px; }
+
+.file-selected-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  width: 100%;
+}
+.file-selected-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+}
+.file-selected-meta { flex: 1; min-width: 0; }
+.file-selected-name {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.file-selected-size { font-size: .75rem; color: var(--text-dim); }
+.btn-file-clear {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-file-clear:hover { border-color: var(--danger-border); color: var(--danger); }

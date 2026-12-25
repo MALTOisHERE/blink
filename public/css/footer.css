@@ -1,0 +1,30 @@
+/* ── Footer ── */
+.footer {
+  padding: 18px 0;
+  color: var(--text-dim);
+  font-size: .75rem;
+  border-top: 1px solid var(--border);
+}
+.footer-inner {
+  text-align: center;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.footer-link {
+  color: var(--green);
+  text-decoration: none;
+  transition: opacity var(--transition);
+}
+.footer-link:hover { opacity: .75; }
+.footer-logo {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 4px;
+  background-color: var(--text-muted);
+  -webkit-mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
+  mask: url('https://assets.malto.icu/malto.svg') center / contain no-repeat;
+}

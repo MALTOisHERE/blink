@@ -1,0 +1,388 @@
+/* ── Hero ── */
+.hero-top, .hero-bottom {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  animation: fadeUp .5s .08s ease both;
+  position: relative;
+  z-index: 1;
+}
+.hero-bottom { gap: 16px; }
+.hero-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 7px;
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--green);
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.25);
+  border-radius: 99px;
+  padding: 6px 12px;
+  margin-bottom: 22px;
+}
+.hero-badge svg { flex-shrink: 0; }
+.hero-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1.12;
+  margin-bottom: 14px;
+  text-wrap: balance;
+}
+.hero-title .hero-flash {
+  padding-right: .08em;
+  margin-right: -.08em;
+  background: linear-gradient(120deg, var(--green) 44%, #c9ffc4 50%, var(--green) 56%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+.hero-sub {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin: 0;
+  line-height: 1.6;
+}
+/* ── Main ── */
+.main {
+  flex: 1;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 32px 90px;
+}
+.hero-row {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 56px;
+  align-items: stretch;
+  margin-bottom: 52px;
+}
+/* Two columns side by side above 860px: hero-top sits over hero-bottom in
+   the left column (card spans both rows, same visual as before this was
+   split into separate grid items). Below 860px the layout drops to one
+   column, and the card is given an explicit row BETWEEN hero-top and
+   hero-bottom - the title/description should be the first thing a phone
+   screen shows, then the actual create-secret box, with the feature
+   badges/stat counter/FAQ link (hero-bottom) pushed below it instead of
+   between the title and the box. */
+.hero-top, .card, .hero-bottom { min-width: 0; }
+.hero-top    { grid-column: 1; grid-row: 1; }
+.card        { grid-column: 2; grid-row: 1 / 3; }
+.hero-bottom { grid-column: 1; grid-row: 2; }
+@media (max-width: 860px) {
+  .main { padding-left: 20px; padding-right: 20px; }
+  .hero-row {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .hero-top    { grid-column: 1; grid-row: 1; text-align: center; }
+  .card        { grid-column: 1; grid-row: 2; }
+  .hero-bottom { grid-column: 1; grid-row: 3; text-align: center; }
+  .hero-badge { margin-left: auto; margin-right: auto; }
+  .hero-sub { margin: 0 auto; }
+}
+
+/* ── Features ── */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  animation: fadeUp .5s .32s ease both;
+}
+.feature {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.feature:hover {
+  border-color: rgba(97,207,90,.2);
+  box-shadow: 0 0 24px rgba(97,207,90,.06);
+}
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+}
+.feature span {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+/* ── Stat card ── */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 32px;
+  text-align: left;
+  animation: fadeUp .4s ease both;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(97,207,90,.07), transparent);
+  pointer-events: none;
+}
+.stat-icon {
+  color: var(--green);
+  opacity: .55;
+  margin-bottom: 14px;
+}
+.stat-number {
+  font-family: 'Space Grotesk', ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.2ch;
+}
+.stat-label {
+  font-size: .92rem;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: .01em;
+}
+.stat-sub {
+  flex-basis: 100%;
+  margin-left: 0;
+  font-size: .78rem;
+  color: var(--text-dim);
+  letter-spacing: .01em;
+}
+@media (max-width: 600px) {
+  /* flex-wrap stays "wrap" from the base rule above unless reset here -
+     column-direction + wrap, with no explicit height, makes Chrome start a
+     second column once it decides the (auto, unconstrained) height ran out,
+     instead of just stacking all three children in one column. That's what
+     was pushing .stat-sub out to the right past the viewport edge. */
+  .stat-card { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
+  .stat-sub { margin-left: 0; }
+}
+
+.stat-card.hidden     { display: none; }
+
+/* ── About link (homepage) ── */
+.about-link {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  font-size: .86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+.about-link:hover { color: var(--green); }
+
+/* ── Pricing ── */
+.extension-section {
+  margin: 48px auto 0;
+  max-width: 760px;
+  text-align: center;
+  animation: fadeUp .4s ease both;
+}
+/* Same idea as .expiry-pills: badges that don't fit scroll horizontally
+   instead of wrapping to a second line. justify-content: center still
+   centers them when they do fit (overflow-x only kicks in once they don't). */
+.extension-badges {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px;
+}
+.extension-badges::-webkit-scrollbar { display: none; }
+.ext-badge {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.ext-badge:disabled { opacity: .55; cursor: not-allowed; }
+.ext-badge:disabled:hover { border-color: var(--border); color: var(--text-muted); background: var(--surface-2); }
+.ext-badge-chrome {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--text);
+}
+.ext-badge-bg-logo {
+  position: absolute;
+  right: -22px;
+  bottom: -28px;
+  opacity: .18;
+  pointer-events: none;
+  z-index: 0;
+}
+.ext-badge-chrome:hover .ext-badge-bg-logo { opacity: .28; }
+.ext-badge-chrome > :not(.ext-badge-bg-logo) { position: relative; z-index: 1; }
+.soon-badge {
+  display: inline-block;
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--text-dim);
+}
+.new-badge {
+  display: inline-block;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #61cf5a, #8df589);
+  color: #000;
+}
+.ext-badge svg { flex-shrink: 0; }
+
+.pricing {
+  margin: 48px auto 0;
+  max-width: 760px;
+  text-align: center;
+  animation: fadeUp .4s ease both;
+}
+.pricing-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -.3px;
+  margin-bottom: 8px;
+}
+.pricing-sub {
+  color: var(--text-muted);
+  font-size: .92rem;
+  margin-bottom: 28px;
+}
+.pricing-grid {
+  display: flex;
+  justify-content: center;
+  text-align: left;
+}
+.price-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+}
+.price-card-name {
+  font-size: .85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.price-card-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--green-dim);
+  border: 1px solid rgba(97,207,90,.25);
+  color: var(--green);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 22px;
+}
+.price-card-limits {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.price-card-limit {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.price-card-limit-num {
+  font-family: 'Space Grotesk', ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.1;
+  letter-spacing: -.3px;
+  font-variant-numeric: tabular-nums;
+}
+.price-card-limit-label {
+  font-size: .76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.price-card-features {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px 16px;
+  margin-bottom: 0;
+  flex: 1;
+}
+.price-card-features li {
+  position: relative;
+  padding-left: 22px;
+  font-size: .84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.price-card-features li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 12px;
+  height: 6px;
+  border-left: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
+  transform: rotate(-45deg);
+  opacity: .8;
+}
