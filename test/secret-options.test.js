@@ -14,54 +14,9 @@ process.env.USAGE_RATE_LIMIT  = '1000';
 
 const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');
-const crypto             = require('node:crypto');
 const request            = require('supertest');
+const { hashK1Header, makePayload, clientDecrypt } = require('./helpers');
 const { app }           = require('../server');
-
-function sha256B64(buf) {
-  return crypto.createHash('sha256').update(buf).digest('base64');
-}
-
-function hashK1Header(k1B64) {
-  return sha256B64(Buffer.from(k1B64, 'base64'));
-}
-
-function makePayload(plaintext = 'test secret value') {
-  const key = crypto.randomBytes(32);
-  const iv  = crypto.randomBytes(12);
-  const k1  = crypto.randomBytes(32);
-  const k2  = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) k2[i] = key[i] ^ k1[i];
-
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc    = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
-  const tag    = cipher.getAuthTag();
-
-  return {
-    payload: {
-      ciphertext: Buffer.concat([enc, tag]).toString('base64'),
-      iv:         iv.toString('base64'),
-      k2:         k2.toString('base64'),
-      k1Hash:     sha256B64(k1),
-    },
-    k1: k1.toString('base64'),
-    plaintext,
-  };
-}
-
-// Mirrors clientDecrypt() in public/view.js - the server never decrypts.
-function clientDecrypt(ciphertextB64, ivB64, k1B64, k2B64) {
-  const k1  = Buffer.from(k1B64, 'base64');
-  const k2  = Buffer.from(k2B64, 'base64');
-  const key = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) key[i] = k1[i] ^ k2[i];
-  const ctWithTag = Buffer.from(ciphertextB64, 'base64');
-  const tag = ctWithTag.subarray(ctWithTag.length - 16);
-  const ct  = ctWithTag.subarray(0, ctWithTag.length - 16);
-  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64'));
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8');
-}
 
 describe('Optional secret options', () => {
   test('a 7-day, 3-view secret can be created with no account at all', async () => {

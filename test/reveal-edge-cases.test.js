@@ -5,31 +5,18 @@
 // without k1Hash, a corrupted at-rest ciphertext, a failed OTP email send, and
 // the fire-and-forget view notification email.
 
-const http = require('node:http');
+const { mockResend } = require('./helpers');
 
 let otpSendShouldFail = false;
 let notifyReceived    = null;
-const mockResend = http.createServer((req, res) => {
-  let body = '';
-  req.on('data', (chunk) => { body += chunk; });
-  req.on('end', () => {
-    if (otpSendShouldFail) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ message: 'mock send failure' }));
-    }
-    if (body.includes('viewed') || body.includes('notif')) notifyReceived = body;
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ id: 'mock-email-id' }));
-  });
+const resend = mockResend(39541, body => {
+  if (otpSendShouldFail) return false;
+  if (body.includes('was viewed')) notifyReceived = body;
 });
-const MOCK_RESEND_PORT = 39541; // outside the Hyper-V/WSL excluded range that bit otp.test.js
-mockResend.listen(MOCK_RESEND_PORT, '127.0.0.1');
 
 process.env.NODE_ENV           = 'test';
 process.env.SECRET_KEY         = 'test-hmac-secret-key-for-k3';
 process.env.CIPHER_KEY         = 'deadbeef'.repeat(8);
-process.env.RESEND_API_KEY     = 'test-resend-key';
-process.env.RESEND_BASE_URL    = `http://127.0.0.1:${MOCK_RESEND_PORT}`;
 process.env.CREATE_RATE_LIMIT     = '1000';
 process.env.READ_RATE_LIMIT       = '1000';
 process.env.USAGE_RATE_LIMIT      = '1000';
@@ -37,42 +24,11 @@ process.env.EMAIL_RATE_LIMIT      = '1000';
 
 const { describe, test, after } = require('node:test');
 const assert                    = require('node:assert/strict');
-const crypto                    = require('node:crypto');
 const request                   = require('supertest');
+const { hashK1Header, makePayload } = require('./helpers');
 const { app, secrets }         = require('../server');
 
-after(() => { mockResend.close(); });
-
-function sha256B64(buf) {
-  return crypto.createHash('sha256').update(buf).digest('base64');
-}
-
-function hashK1Header(k1B64) {
-  return sha256B64(Buffer.from(k1B64, 'base64'));
-}
-
-function makePayload(plaintext = 'test secret value') {
-  const key = crypto.randomBytes(32);
-  const iv  = crypto.randomBytes(12);
-  const k1  = crypto.randomBytes(32);
-  const k2  = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) k2[i] = key[i] ^ k1[i];
-
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc    = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
-  const tag    = cipher.getAuthTag();
-
-  return {
-    payload: {
-      ciphertext: Buffer.concat([enc, tag]).toString('base64'),
-      iv:         iv.toString('base64'),
-      k2:         k2.toString('base64'),
-      k1Hash:     sha256B64(k1),
-    },
-    k1: k1.toString('base64'),
-    plaintext,
-  };
-}
+after(() => { resend.close(); });
 
 describe('GET /api/secret/:id edge cases', () => {
   test('an expired secret returns 410 and is deleted from the store', async () => {
