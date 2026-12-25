@@ -15,56 +15,15 @@ process.env.READ_RATE_LIMIT   = '1000';
 
 const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');
-const crypto             = require('node:crypto');
 const request            = require('supertest');
+const { makePayload, makeFilePayload } = require('./helpers');
 const { app }           = require('../server');
-
-function makeFilePayload(fileBytes = Buffer.from('fake file contents')) {
-  const key = crypto.randomBytes(32);
-  const iv  = crypto.randomBytes(12);
-  const k1  = crypto.randomBytes(32);
-  const k2  = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) k2[i] = key[i] ^ k1[i];
-
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc    = Buffer.concat([cipher.update(fileBytes), cipher.final()]);
-  const tag    = cipher.getAuthTag();
-
-  return {
-    ciphertext: Buffer.concat([enc, tag]).toString('base64'),
-    iv:         iv.toString('base64'),
-    k2:         k2.toString('base64'),
-    k1Hash:     crypto.createHash('sha256').update(k1).digest('base64'),
-    isFile:     true,
-    filename:   'notes.txt',
-    mimetype:   'text/plain',
-  };
-}
-
-function makeTextPayload(plaintext = 'test secret value') {
-  const key = crypto.randomBytes(32);
-  const iv  = crypto.randomBytes(12);
-  const k1  = crypto.randomBytes(32);
-  const k2  = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) k2[i] = key[i] ^ k1[i];
-
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc    = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
-  const tag    = cipher.getAuthTag();
-
-  return {
-    ciphertext: Buffer.concat([enc, tag]).toString('base64'),
-    iv:         iv.toString('base64'),
-    k2:         k2.toString('base64'),
-    k1Hash:     crypto.createHash('sha256').update(k1).digest('base64'),
-  };
-}
 
 describe('Daily file limit', () => {
   test('the 3rd file secret of the day from one IP is rejected with the file-cap message', async () => {
-    await request(app).post('/api/secret').send(makeFilePayload());
-    await request(app).post('/api/secret').send(makeFilePayload());
-    const res = await request(app).post('/api/secret').send(makeFilePayload());
+    await request(app).post('/api/secret').send(makeFilePayload().payload);
+    await request(app).post('/api/secret').send(makeFilePayload().payload);
+    const res = await request(app).post('/api/secret').send(makeFilePayload().payload);
 
     assert.equal(res.status, 429);
     assert.match(res.body.error, /Limited to 2 file uploads per day per IP/);
@@ -72,7 +31,7 @@ describe('Daily file limit', () => {
   });
 
   test('a text secret is unaffected once the file cap is spent', async () => {
-    const res = await request(app).post('/api/secret').send(makeTextPayload());
+    const res = await request(app).post('/api/secret').send(makePayload().payload);
     assert.equal(res.status, 201);
   });
 });

@@ -28,10 +28,19 @@ process.env.USAGE_RATE_LIMIT          = '2';
 
 const { describe, test, after } = require('node:test');
 const assert                    = require('node:assert/strict');
-const crypto                    = require('node:crypto');
 const request                   = require('supertest');
+const { hashK1Header, makePayload, clientDecrypt } = require('./helpers');
 
 const SERVER_PATH = require.resolve('../server');
+
+// What a new process starts without: every module of the server, except the
+// logger, whose process-wide hooks and open file must exist once.
+function forgetServer() {
+  const lib = path.join(__dirname, '..', 'lib');
+  for (const file of Object.keys(require.cache)) {
+    if (file === SERVER_PATH || (file.startsWith(lib) && !file.endsWith('logger.js'))) delete require.cache[file];
+  }
+}
 
 function cleanupSnapshotFiles() {
   for (const f of [SECRETS_SNAPSHOT_FILE, RATE_LIMITS_SNAPSHOT_FILE, SECRETS_SNAPSHOT_FILE + '.tmp', RATE_LIMITS_SNAPSHOT_FILE + '.tmp']) {
@@ -39,51 +48,6 @@ function cleanupSnapshotFiles() {
   }
 }
 after(cleanupSnapshotFiles);
-
-function sha256B64(buf) {
-  return crypto.createHash('sha256').update(buf).digest('base64');
-}
-
-function hashK1Header(k1B64) {
-  return sha256B64(Buffer.from(k1B64, 'base64'));
-}
-
-function makePayload(plaintext = 'test secret value') {
-  const key = crypto.randomBytes(32);
-  const iv  = crypto.randomBytes(12);
-  const k1  = crypto.randomBytes(32);
-  const k2  = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) k2[i] = key[i] ^ k1[i];
-
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc    = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
-  const tag    = cipher.getAuthTag();
-
-  return {
-    payload: {
-      ciphertext: Buffer.concat([enc, tag]).toString('base64'),
-      iv:         iv.toString('base64'),
-      k2:         k2.toString('base64'),
-      k1Hash:     sha256B64(k1),
-    },
-    k1: k1.toString('base64'),
-    plaintext,
-  };
-}
-
-// Mirrors clientDecrypt() in public/view.js - the server never decrypts.
-function clientDecrypt(ciphertextB64, ivB64, k1B64, k2B64) {
-  const k1  = Buffer.from(k1B64, 'base64');
-  const k2  = Buffer.from(k2B64, 'base64');
-  const key = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) key[i] = k1[i] ^ k2[i];
-  const ctWithTag = Buffer.from(ciphertextB64, 'base64');
-  const tag = ctWithTag.subarray(ctWithTag.length - 16);
-  const ct  = ctWithTag.subarray(0, ctWithTag.length - 16);
-  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64'));
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8');
-}
 
 describe('Graceful-restart snapshot', () => {
   test('a pending secret and the daily usage count both survive a simulated restart', async () => {
@@ -116,7 +80,7 @@ describe('Graceful-restart snapshot', () => {
     assert.ok(Array.isArray(savedLimits.usage), 'usage limiter state should be serialized by name');
 
     // ── Simulate the process exiting and a fresh one starting up ──────────
-    delete require.cache[SERVER_PATH];
+    forgetServer();
     const after_ = require(SERVER_PATH);
 
     // The snapshot is single-use: loaded once, then deleted immediately.
@@ -136,7 +100,7 @@ describe('Graceful-restart snapshot', () => {
 
   test('an already-expired secret in the snapshot is dropped, not restored', async () => {
     cleanupSnapshotFiles();
-    delete require.cache[SERVER_PATH]; // fresh instance - the previous test left its rate-limit counters exhausted
+    forgetServer(); // fresh instance - the previous test left its rate-limit counters exhausted
     const mod = require(SERVER_PATH);
     const { payload } = makePayload('about to expire');
     const createRes = await request(mod.app).post('/api/secret').send(payload);
@@ -148,7 +112,7 @@ describe('Graceful-restart snapshot', () => {
     mod.saveSecretsSnapshot();
     mod.saveRateLimitsSnapshot();
 
-    delete require.cache[SERVER_PATH];
+    forgetServer();
     const fresh = require(SERVER_PATH);
     assert.equal(fresh.secrets.has(id), false, 'an expired secret should not be restored into the new process');
   });
@@ -157,7 +121,7 @@ describe('Graceful-restart snapshot', () => {
     cleanupSnapshotFiles();
     fs.writeFileSync(SECRETS_SNAPSHOT_FILE, 'this is not json{{{');
 
-    delete require.cache[SERVER_PATH];
+    forgetServer();
     const mod = require(SERVER_PATH); // must not throw
     assert.equal(mod.secrets.size, 0);
   });
@@ -166,7 +130,7 @@ describe('Graceful-restart snapshot', () => {
     cleanupSnapshotFiles();
     fs.writeFileSync(SECRETS_SNAPSHOT_FILE, JSON.stringify({ not: 'an array' }));
 
-    delete require.cache[SERVER_PATH];
+    forgetServer();
     const mod = require(SERVER_PATH);
     assert.equal(mod.secrets.size, 0);
   });
@@ -193,7 +157,7 @@ describe('Graceful-restart snapshot', () => {
     ];
     fs.writeFileSync(SECRETS_SNAPSHOT_FILE, JSON.stringify(handCrafted));
 
-    delete require.cache[SERVER_PATH];
+    forgetServer();
     const mod = require(SERVER_PATH); // must not throw despite the garbage entries
     assert.equal(mod.secrets.size, 1, 'only the one well-formed entry should have been restored');
     assert.ok(mod.secrets.has(goodId));

@@ -15,34 +15,23 @@ process.env.READ_RATE_LIMIT   = '1000';
 
 const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');
-const crypto             = require('node:crypto');
 const request            = require('supertest');
+const { makePayload } = require('./helpers');
 const { app }           = require('../server');
 
-function makePayload(plaintext = 'test secret value') {
-  const key = crypto.randomBytes(32);
-  const iv  = crypto.randomBytes(12);
-  const k1  = crypto.randomBytes(32);
-  const k2  = Buffer.alloc(32);
-  for (let i = 0; i < 32; i++) k2[i] = key[i] ^ k1[i];
-
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc    = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
-  const tag    = cipher.getAuthTag();
-
-  return {
-    ciphertext: Buffer.concat([enc, tag]).toString('base64'),
-    iv:         iv.toString('base64'),
-    k2:         k2.toString('base64'),
-    k1Hash:     crypto.createHash('sha256').update(k1).digest('base64'),
-  };
-}
-
 describe('Daily limit message', () => {
+  // Runs first: with a limit of 2, any of these counting would fail the next test.
+  test('requests that are refused as invalid do not use up the day', async () => {
+    for (const bad of [{ nope: 1 }, { ...makePayload().payload, views: 99 }, { ...makePayload().payload, passphrase: 'ab' }]) {
+      assert.equal((await request(app).post('/api/secret').send(bad)).status, 400);
+    }
+    const { status } = await request(app).post('/api/secret').send(makePayload().payload);
+    assert.equal(status, 201);
+  });
+
   test('the 3rd secret of the day from one IP returns the real daily-cap message, not a generic one', async () => {
-    await request(app).post('/api/secret').send(makePayload());
-    await request(app).post('/api/secret').send(makePayload());
-    const res = await request(app).post('/api/secret').send(makePayload());
+    await request(app).post('/api/secret').send(makePayload().payload);
+    const res = await request(app).post('/api/secret').send(makePayload().payload);
 
     assert.equal(res.status, 429);
     assert.match(res.body.error, /Limited to 2 secrets per day per IP/);

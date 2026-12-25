@@ -22,6 +22,7 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-info}
       - USAGE_RATE_LIMIT=${USAGE_RATE_LIMIT}
       - FILE_RATE_LIMIT=${FILE_RATE_LIMIT}
+      - NOTIFY_RATE_LIMIT=${NOTIFY_RATE_LIMIT:-}
     volumes:
       - ./data:/data
     deploy:
