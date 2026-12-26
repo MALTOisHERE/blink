@@ -35,6 +35,8 @@
 .logo-wrap-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 /* Two shapes laid over each other, so each takes its color from the theme. */
 .logo { position: relative; flex-shrink: 0; height: 44px; aspect-ratio: 1896 / 841; }
+.header-floating .logo { height: 34px; }
+.header-animated .logo { transition: height .35s cubic-bezier(.4,0,.2,1); }
 .logo::before, .logo::after { content: ''; position: absolute; inset: 0; }
 .logo::before { background: var(--text);  -webkit-mask: url('/logo-letters.svg') center / contain no-repeat; mask: url('/logo-letters.svg') center / contain no-repeat; }
 .logo::after  { background: var(--green); -webkit-mask: url('/logo-accent.svg') center / contain no-repeat;  mask: url('/logo-accent.svg') center / contain no-repeat; }
