@@ -16,6 +16,14 @@
 
 require('./lib/check-config'); // first - see its comment
 
+// Before anything reads the snapshot of pending secrets, because reading it
+// deletes it: a stop during startup must still save them again. Node runs these
+// only once this file has finished loading, so shutdown() has all it needs.
+if (require.main === module) {
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT',  () => shutdown('SIGINT'));
+}
+
 const path    = require('node:path');
 const express = require('express');
 
@@ -162,36 +170,35 @@ app.use((err, req, res, _next) => {
 });
 
 // ── Start ────────────────────────────────────────────────────────────────────
+let server;
 if (require.main === module) {
-  const PORT   = parseInt(process.env.PORT || '3000', 10);
-  const server = app.listen(PORT, () => {
+  const PORT = parseInt(process.env.PORT || '3000', 10);
+  server = app.listen(PORT, () => {
     logger.info({ port: PORT, env: process.env.NODE_ENV || 'development', logsDir: LOGS_DIR }, 'Blink listening');
   });
+}
 
-  // ── Graceful shutdown ────────────────────────────────────────────────────────
-  // process.exit() never waits for pending disk I/O, so logging right before
-  // it is not enough on its own — flushLogs() must be awaited first, or the
-  // "shutting down" line (and anything just before it) can be lost exactly
-  // when it matters most. The 5s timer is the absolute last-resort kill if
-  // something above hangs; flushLogs()'s own 2s internal timeout keeps it
-  // from ever being what causes that.
-  const shutdown = (signal) => {
-    logger.info({ signal }, 'shutting down');
-    saveStats();
-    server.close(() => {
-      saveSecretsSnapshot();
-      saveRateLimitsSnapshot();
-      secrets.clear();
-      flushLogs().then(() => process.exit(0));
-    });
-    setTimeout(() => process.exit(1), 5_000).unref();
-  };
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
-  process.on('SIGINT',  () => shutdown('SIGINT'));
+// ── Graceful shutdown ────────────────────────────────────────────────────────
+// process.exit() never waits for pending disk I/O, so logging right before
+// it is not enough on its own — flushLogs() must be awaited first, or the
+// "shutting down" line (and anything just before it) can be lost exactly
+// when it matters most. The 5s timer is the absolute last-resort kill if
+// something above hangs; flushLogs()'s own 2s internal timeout keeps it
+// from ever being what causes that.
+function shutdown(signal) {
+  logger.info({ signal }, 'shutting down');
+  saveStats();
+  server.close(() => {
+    saveSecretsSnapshot();
+    saveRateLimitsSnapshot();
+    secrets.clear();
+    flushLogs().then(() => process.exit(0));
+  });
+  setTimeout(() => process.exit(1), 5_000).unref();
 }
 
 // Test-only hooks: the snapshot save functions are normally only reached via
-// the SIGTERM/SIGINT handlers above, which real signals can't reliably drive
+// the SIGTERM/SIGINT handlers, which real signals can't reliably drive
 // in an automated test (Windows in particular doesn't deliver SIGTERM to a
 // child process the way POSIX does). Exporting them lets tests exercise the
 // exact save path directly, then simulate a restart by re-requiring the

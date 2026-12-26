@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
     "lint": "eslint server.js lib/ test/ public/ && biome lint ."
   },
   "dependencies": {
@@ -27,6 +27,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-security": "^4.2.1",
     "globals": "^17.15.0",
+    "puppeteer-core": "^26.3.0",
     "supertest": "^7.0.0"
   }
 }

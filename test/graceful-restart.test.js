@@ -162,4 +162,35 @@ describe('Graceful-restart snapshot', () => {
     assert.equal(mod.secrets.size, 1, 'only the one well-formed entry should have been restored');
     assert.ok(mod.secrets.has(goodId));
   });
+
+  test('an entry whose protection is damaged is dropped, not restored without it', async () => {
+    cleanupSnapshotFiles();
+    forgetServer();
+    const before = require(SERVER_PATH);
+    const { payload } = makePayload('behind a passphrase');
+    const { id } = (await request(before.app).post('/api/secret').send({ ...payload, passphrase: 'open sesame' })).body;
+    const good = before.secrets.get(id);
+
+    const damaged = {
+      'no passphrase hash':     { passHash: undefined },
+      'a hash without its salt': { passSalt: null },
+      'a salt without its hash': { passHash: null },
+      'a hash cut short':        { passHash: good.passHash.slice(2) },
+      'a hash of another type':  { passHash: 7 },
+      'no code hash field':      { otpHash: undefined },
+      'a code hash cut short':   { otpHash: 'abcd' },
+      'an address of another type': { notifyEmail: ['a@example.com'] },
+      'a file name of another type': { filename: {} },
+      'a file type of another type': { mimetype: 5 },
+    };
+    for (const [what, change] of Object.entries(damaged)) {
+      fs.writeFileSync(SECRETS_SNAPSHOT_FILE, JSON.stringify([[id, { ...good, ...change }]]));
+      forgetServer();
+      assert.equal(require(SERVER_PATH).secrets.size, 0, what);
+    }
+
+    fs.writeFileSync(SECRETS_SNAPSHOT_FILE, JSON.stringify([[id, good]]));
+    forgetServer();
+    assert.ok(require(SERVER_PATH).secrets.has(id), 'the undamaged entry restores');
+  });
 });

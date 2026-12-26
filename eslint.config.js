@@ -36,6 +36,11 @@ module.exports = [
     rules: { 'max-lines-per-function': 'off' },
   },
   {
+    // Its callbacks run inside the page.
+    files: ['test/browser.test.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
     files: ['public/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
