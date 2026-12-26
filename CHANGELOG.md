@@ -2,6 +2,31 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v3.0.2 - 2026-12-26
+
+### Documentation
+
+- Regenerate changelog for v3.0.1
+
+
+### Features
+
+- Serve every image from the site itself
+
+- The hero eye arrives as part of a face
+
+- Replay the logo animation when the header moves
+
+- Animate the header logo on the first page of a visit
+
+- New logo, favicon and app icon
+
+
+### Other
+
+- The hero eye arrives as part of a face
+
+
 ## v3.0.1 - 2026-12-26
 
 ### Documentation
