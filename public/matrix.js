@@ -1,5 +1,5 @@
 // ── Password decode effect ───────────────────────────────────────────────────
-// When app.js makes a password, characters rain through its box while the text
+// When create/generator.js makes a password, characters rain through its box while the text
 // scrambles and locks in from left to right. All of it is a layer on top: the
 // real password is already in the field, so copying or sending it mid-effect
 // uses the right value.

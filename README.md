@@ -250,8 +250,10 @@ blink/
 │   ├── view.html        # View-once page
 │   ├── about.html       # How it works & FAQ
 │   ├── changelog.html   # What's new (page shell; fetches changelog-data.html)
-│   ├── app.js            # Encrypt, key split, generate password, create link
+│   ├── app.js            # Create page: tabs, options, and making the link
+│   ├── create/           # Its parts: password generator, file input, popups, the finished link
 │   ├── view.js           # Reveal flow, passphrase and OTP flow
+│   ├── shared/           # Used by both pages: encryption and key split, passphrase show/hide
 │   ├── otp-boxes.js      # The six boxes for the emailed code
 │   ├── eye.js            # Animated 3D eye on the home page (decorative, never reads the secret)
 │   ├── features.js       # Runs the small loops in the home page's feature tiles

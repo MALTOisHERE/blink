@@ -151,7 +151,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); box-s
 .check-label input:checked ~ span { color: var(--text); }
 
 /* ── Password strength ── */
-/* app.js sets data-level (1 to 6). Each level lights one more segment, and
+/* create/generator.js sets data-level (1 to 6). Each level lights one more segment, and
    all lit segments take that level's color. */
 .strength { --level: var(--border-hi); }
 .strength[data-level="1"] { --level: #ef4444; }

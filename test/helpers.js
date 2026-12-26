@@ -21,7 +21,7 @@ function xor(a, b) {
   return Buffer.from(a.map((byte, i) => byte ^ b[i]));
 }
 
-// Mirrors encryptSecret() in public/app.js: AES-256-GCM with K = K1 XOR K2.
+// Mirrors encrypt() in public/shared/crypto.js: AES-256-GCM with K = K1 XOR K2.
 function encrypt(plaintext) {
   const key = crypto.randomBytes(32);
   const iv  = crypto.randomBytes(12);
@@ -48,7 +48,7 @@ function makeFilePayload(fileBytes = Buffer.from('fake file contents')) {
   return { payload: { ...payload, isFile: true, filename: 'notes.txt', mimetype: 'text/plain' }, k1, fileBytes };
 }
 
-// Mirrors clientDecrypt() in public/view.js.
+// Mirrors decrypt() in public/shared/crypto.js.
 function clientDecryptRaw(ciphertextB64, ivB64, k1B64, k2B64) {
   const key = xor(Buffer.from(k1B64, 'base64'), Buffer.from(k2B64, 'base64'));
   const ct  = Buffer.from(ciphertextB64, 'base64');
