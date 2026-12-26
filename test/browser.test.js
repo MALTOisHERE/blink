@@ -170,6 +170,31 @@ describe('In the browser', { skip: !CHROME && !process.env.CI && 'Chrome not fou
     assert.equal(await textOf(page, '#file-reveal-name'), 'note.txt');
   });
 
+  test('a generated password is what the recipient gets', async () => {
+    const page = await open(site);
+    await page.click('[data-tab=generate]');
+    await (await page.waitForSelector('#gen-refresh', { visible: true })).click();
+    const password = await textOf(page, '#gen-preview');
+    assert.ok(password.length >= 8);
+    const recipient = await reveal(await submit(page));
+    await recipient.waitForSelector('#state-secret.active');
+    assert.equal(await textOf(recipient, '#secret-text'), password);
+  });
+
+  test('a link that was not copied is not lost without asking', async () => {
+    const { page, link } = await createText();
+    const created = await link();
+    await page.click('#result-close');
+    await (await page.waitForSelector('#tab-warn-stay', { visible: true })).click();
+    await page.waitForSelector('#tab-warn-overlay', { hidden: true });
+    assert.equal(await textOf(page, '#link-output'), created);
+    assert.ok(await page.$('#result:not(.hidden)'), 'the link is still shown');
+
+    await page.click('#result-close');
+    await (await page.waitForSelector('#tab-warn-leave', { visible: true })).click();
+    await page.waitForSelector('#result', { hidden: true });
+  });
+
   test('no page raised an error', () => {
     assert.deepEqual(pageErrors, []);
   });

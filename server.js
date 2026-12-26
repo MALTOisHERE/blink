@@ -6,8 +6,8 @@
 // lib/reveal-secret.js. See the README's "Key architecture" section for the
 // K1-K4 model; K3/K4 live in lib/sealing.js. AES-GCM decryption itself never
 // happens on the server, on purpose - it only ever sees ciphertext and key
-// *halves*, never the complete key or any plaintext; see clientDecrypt() in
-// public/view.js.
+// *halves*, never the complete key or any plaintext; see decrypt() in
+// public/shared/crypto.js.
 //
 // Blink is entirely free - every feature below (passphrase, multi-view,
 // 7-day expiry, view notifications) is available to anyone, no account or
