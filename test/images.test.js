@@ -37,7 +37,7 @@ describe('Images', () => {
   after(() => resend.close());
 
   test('each page is previewed with an image and address of this server', async () => {
-    for (const url of ['/', '/index.html', '/about', '/about.html', '/cli', '/changelog', '/privacy']) {
+    for (const url of ['/', '/index.html', '/about', '/about.html', '/cli', '/changelog', '/privacy', '/onetimesecret-alternative', '/share-api-key']) {
       const res  = await request(app).get(url).expect(200).expect('Content-Type', /html/).expect('Cache-Control', 'no-store');
       const meta = name => res.text.match(new RegExp(`property="${name}" content="(.*?)"`))?.[1];
       await assertIsImage(meta('og:image'));

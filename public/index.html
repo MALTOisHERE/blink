@@ -9,6 +9,7 @@
   <meta property="og:description" content="End-to-end encrypted view-once secrets. Share passwords and API keys through a one-time link that permanently self-destructs.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{SITE}}">
+  <link rel="canonical" href="{{SITE}}/">
   <meta property="og:image" content="{{SITE}}/icons/link-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -22,6 +23,41 @@
   <meta name="theme-color" content="#61cf5a">
   <link rel="stylesheet" href="/style.css">
   <script src="/theme-init.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "{{SITE}}/#organization",
+        "name": "MALTO",
+        "url": "https://github.com/MALTOisHERE",
+        "logo": "{{SITE}}/icons/app-512.png"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "{{SITE}}/#website",
+        "url": "{{SITE}}/",
+        "name": "Blink",
+        "description": "End-to-end encrypted view-once secrets. Share passwords and API keys through a one-time link that permanently self-destructs the moment it is opened.",
+        "publisher": { "@id": "{{SITE}}/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "{{SITE}}/#webapp",
+        "name": "Blink",
+        "url": "{{SITE}}/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web",
+        "description": "End-to-end encrypted view-once secrets. Share passwords and API keys through a one-time link that permanently self-destructs the moment it is opened.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@id": "{{SITE}}/#organization" },
+        "license": "https://github.com/MALTOisHERE/blink/blob/main/LICENSE"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="app">
