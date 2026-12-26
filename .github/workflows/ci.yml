@@ -90,7 +90,8 @@ jobs:
           sudo test -s data/logs/app.log
 
       # A stop that lands while the app is starting must not lose anything either:
-      # the CPU is held back so that it does.
+      # the CPU is held back so that it does. Each stop waits for the app's process:
+      # one sent before init is ready never reaches the app.
       - name: A secret survives a stop during startup
         run: |
           hash=$(openssl rand 32 | openssl dgst -sha256 -binary | base64)
@@ -100,6 +101,7 @@ jobs:
             docker stop blink
             docker update --cpus 0.1 blink
             docker start blink
+            timeout 20 sh -c "until docker top blink -eo pid,args | grep -qE '^ *[0-9]+ +node server.js'; do sleep 0.1; done"
             sleep "$delay"
             docker stop -t 20 blink
             docker update --cpus 1 blink
