@@ -4,7 +4,7 @@ Share secrets that disappear. Once seen, forever gone.
 
 **Live demo: [blink.malto.icu](https://blink.malto.icu)**
 
-Blink is a self-hosted, end-to-end encrypted secret sharing app. Paste a password or generate one, get a one-time link - the secret is deleted the moment it's opened.
+Blink is a self-hosted, end-to-end encrypted secret sharing app. Paste a password or generate one, get a one-time link - the secret is deleted the moment it's opened (or after the last of up to 5 views, if you allow more than one).
 
 ## How it works
 
@@ -13,7 +13,7 @@ Blink is a self-hosted, end-to-end encrypted secret sharing app. Paste a passwor
 3. The encryption key `K` is split into two halves: `K1` (stays in the URL fragment, never sent anywhere) and `K2` (sent to the server)
 4. The server masks `K2` with `HMAC-SHA256(K3, secret_id)` before storing it, where `K3` is a permanent secret that never leaves the server
 5. Your browser also sends `SHA-256(K1)` at creation time - a one-way hash, not `K1` itself - so the server has something to check a reveal request against later, without ever having seen `K1`
-6. When the recipient opens the link, their browser sends that same hash to prove it holds the real `K1`. If it matches, the server releases `K2` (and the ciphertext) and **immediately deletes the secret** - it never reconstructs `K`, never decrypts, and never sees the plaintext. **Decryption happens entirely in the recipient's browser.**
+6. When the recipient opens the link, their browser sends that same hash to prove it holds the real `K1`. If it matches, the server releases `K2` (and the ciphertext) and **immediately deletes the secret** (with a multi-view link, on the last allowed view) - it never reconstructs `K`, never decrypts, and never sees the plaintext. **Decryption happens entirely in the recipient's browser.**
 
 ## Architecture
 
@@ -30,15 +30,18 @@ The server gates every reveal (it decides whether to release `K2` at all), but i
 ## Features
 
 - **End-to-end encrypted** - AES-256-GCM with four-factor key splitting (K1 + K2 + K3 + K4)
-- **View once** - secret is deleted on first read, atomically
-- **Configurable expiry** - choose 1, 6, 24, or 48 hours; unviewed secrets are automatically purged at expiry
+- **View once** - secret is deleted on first read, atomically; or allow up to 5 views, and it goes with the last one
+- **Files** - share a file up to 5 MB. Its contents are encrypted like any secret; its name and type are not, and the server can read them
+- **Configurable expiry** - choose 1, 6, 24, or 48 hours, or 7 days; unviewed secrets are automatically purged at expiry
 - **Email verification (optional)** - lock a link to a specific recipient; they must enter a 6-digit code sent to their inbox to reveal the secret. Wrong code 5 times → secret self-destructs
+- **Passphrase (optional)** - the recipient must type it to reveal the secret. Same limit of 5 wrong attempts
+- **View notifications (optional)** - get an email when your secret is viewed
 - **Password generator** - configurable length, charset, with strength meter
 - **Browser extension** - create a link from the popup, the right-click menu, or a floating button on any text selection, without opening the site ([separate repo](https://github.com/MALTOisHERE/blink-extension))
 - **CLI** - create and reveal secrets from the terminal, same encryption and key split as the website ([separate repo](https://github.com/MALTOisHERE/blink-cli))
 - **Light/dark theme** - defaults to light, remembers your choice
 - **Rate limited** - 10 creates / 30 reads per minute, 3 email OTPs per hour, 20 secrets / 5 files / 20 view notifications per day, all per IP (per /64 network for IPv6)
-- **No database** - in-memory store, ephemeral by design. Both pending secrets and rate-limiter state (daily usage counts, burst windows) survive a graceful restart (a deploy) via a snapshot to disk, deleted the moment it's reloaded - but a hard crash or `SIGKILL` still loses everything in memory, by design, same as always
+- **No database** - in-memory store, ephemeral by design. Both pending secrets and rate-limiter state (daily usage counts, burst windows) survive a graceful restart (a deploy) via a snapshot to disk, deleted the moment it's reloaded - but a hard crash, `SIGKILL`, or power loss still loses everything in memory, by design, same as always
 - **Security headers** - CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy
 
 ## Browser extension
@@ -85,7 +88,7 @@ Run your own instance in a few minutes, then point the [browser extension](#brow
 
 - Docker and Docker Compose
 - A domain with Cloudflare (or any reverse proxy) - optional for local testing, required to put it on the internet with HTTPS
-- A [Resend](https://resend.com) account for email OTP (optional)
+- A [Resend](https://resend.com) account for email codes and view notifications (optional)
 
 ### Quick start
 
@@ -95,14 +98,18 @@ Pulls the prebuilt image - no clone, no build, no Node.js needed on the host:
 mkdir blink && cd blink
 curl -o docker-compose.yml https://raw.githubusercontent.com/MALTOisHERE/blink/main/docker-compose.yml
 
-# Generate a permanent server secret (do this once)
+# Generate the two permanent server keys (do this once)
 echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
+echo "CIPHER_KEY=$(openssl rand -hex 32)" >> .env
+
+# The container runs as user 1000, not root, and writes here
+mkdir -p data && sudo chown 1000:1000 data
 
 docker compose pull
 docker compose up -d
 ```
 
-Open `http://localhost:3001` - that's a real, working instance. `data/` (next to `docker-compose.yml`) holds everything the container persists across restarts: stats, graceful-restart snapshots, and logs.
+Open `http://localhost:3001` - that's a real, working instance. `data/` (next to `docker-compose.yml`) holds everything the container persists across restarts: stats, graceful-restart snapshots, and logs. It is the only place it can write to: the rest of the container is read-only. Keep both keys: if either one changes, secrets still pending at that moment can no longer be opened.
 
 To put it on a real domain, give it HTTPS, or enable email OTP, see Advanced below.
 
@@ -116,11 +123,14 @@ The container binds to `127.0.0.1:3001` only - put a reverse proxy in front for 
 | `PORT` | `3000` | Port to listen on |
 | `HOST` | - | Your domain (e.g. `yourdomain.com`). Required in production |
 | `TRUSTED_PROXIES` | - | Extra IPs/CIDRs to trust client IPs from (e.g. a CDN's ranges), beyond the bundled reverse proxy. See `.env.example` |
-| `SECRET_KEY` | - | K3 - HMAC-masks K2 at rest. Generate with `openssl rand -hex 32` |
-| `CIPHER_KEY` | - | K4 - AES-encrypts ciphertext at rest. Generate with `openssl rand -hex 32` |
-| `RESEND_API_KEY` | - | Resend API key. Required for email OTP feature |
+| `SECRET_KEY` | - | K3 - HMAC-masks K2 at rest. Required in production. Generate with `openssl rand -hex 32` |
+| `CIPHER_KEY` | - | K4 - AES-encrypts ciphertext at rest. Required in production. Generate with `openssl rand -hex 32` |
+| `RESEND_API_KEY` | - | Resend API key. Required for email codes and view notifications |
 | `EMAIL_FROM` | `Blink <noreply@yourdomain.com>` | Sender address (must be a verified domain in Resend) |
 | `LOGO_URL` | - | Absolute URL to a logo image shown in transactional emails. Leave unset for no logo image (text-only) |
+| `USAGE_RATE_LIMIT` | `20` | Secrets one IP can create per day |
+| `FILE_RATE_LIMIT` | `5` | Of those, how many can be files |
+| `NOTIFY_RATE_LIMIT` | `20` | View notification emails one IP can cause per day, counting one per view allowed |
 | `BLINK_IMAGE_TAG` | `latest` | Which published image tag `docker-compose.yml` pulls/runs. Set to a short commit SHA to pin a build or roll back |
 
 To pin a specific build (for example to roll back) instead of always running `latest`, set `BLINK_IMAGE_TAG=<short-sha>` in `.env` before pulling.
@@ -147,12 +157,14 @@ Only needed to work on Blink's own source, not to self-host it - see Quick start
 
 ```bash
 git clone https://github.com/MALTOisHERE/blink.git
-cd onlyonce
+cd blink
 npm install
 node server.js
 ```
 
 Open `http://localhost:3000`.
+
+Before opening a pull request, run `npm test` and `npm run lint`. The browser tests need Chrome, and are skipped without it; set `CHROME_PATH` if yours is in an unusual place.
 
 ### Commit messages
 
@@ -174,29 +186,30 @@ The test that usually settles `feat` vs `fix`: if this commit didn't exist, woul
 
 ### CI/CD
 
-- **`ci.yml`**: runs automatically on every push/PR to `main` (install, lint, test, `npm audit --audit-level=high`), and starts the image with `docker-compose.yml`'s restrictions to check that a secret survives a restart. Doesn't publish anything.
+- **`ci.yml`**: runs automatically on every push/PR to `main` (install, lint, test including in Chrome, `npm audit --audit-level=high`), and starts the image with `docker-compose.yml`'s restrictions to check that a secret survives a restart, even one that interrupts startup. Doesn't publish anything.
 - **`build.yml`**: manual only. Actions tab → "Build and Publish Image" → "Run workflow". Runs its own lint+test first (same pattern as `release.yml`), then builds the Docker image and publishes it to GHCR as both `ghcr.io/maltoishere/blink:latest` and `ghcr.io/maltoishere/blink:<short-sha>` of whichever commit it was run against.
 - **`release.yml`**: manual only. Actions tab → "Release" → "Run workflow" → pick `patch`/`minor`/`major`. Runs lint+test first, then bumps `package.json`'s version via `npm version`, commits, tags (`vX.Y.Z`), regenerates `CHANGELOG.md` and the `/changelog` page's data (via [git-cliff](https://git-cliff.org), parsing conventional-commit prefixes per `cliff.toml`/`cliff-site.toml`), pushes both commits and the tag, and publishes a GitHub Release with auto-generated notes. This only versions the source; it doesn't build or deploy.
-- **`deploy.yml`**: manual only, intentionally decoupled from both releases and builds (cutting a version, building an image, and deploying are three separate decisions). Takes an optional `tag` input (default `latest`). Set it to any earlier build's short SHA (shown in that build's "Image publish summary") to roll back to that exact image instead - either way, the image must already exist on GHCR (published by `build.yml`) or the pull fails. SSHes into the VPS, syncs `docker-compose.yml` (via `git fetch` + `reset --hard`, never a plain `git pull`, so a dirty VPS checkout can never block a deploy), logs into GHCR with that run's own short-lived `GITHUB_TOKEN`, then pulls and restarts the requested image tag. Needs `VPS_HOST`, `VPS_USER`, and `VPS_SSH_KEY` set as repo secrets (Settings → Secrets and variables → Actions). It connects only to the server whose key is in the `VPS_HOST_KEY` secret: the content of that server's `/etc/ssh/ssh_host_ed25519_key.pub`.
+- **`deploy.yml`**: manual only, intentionally decoupled from both releases and builds (cutting a version, building an image, and deploying are three separate decisions). Takes an optional `tag` input (default `latest`). Set it to any earlier build's short SHA (shown in that build's "Image publish summary") to roll back to that exact image instead - either way, the image must already exist on GHCR (published by `build.yml`) or the pull fails. SSHes into the VPS, syncs `docker-compose.yml` (via `git fetch` + `reset --hard`, never a plain `git pull`, so a dirty VPS checkout can never block a deploy), logs into GHCR with that run's own short-lived `GITHUB_TOKEN`, then pulls and restarts the requested image tag. Needs `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and `VPS_HOST_KEY` set as repo secrets (Settings → Secrets and variables → Actions). `VPS_HOST_KEY` is the content of the server's `/etc/ssh/ssh_host_ed25519_key.pub`: the deploy connects to no other server, so update it if the VPS is reinstalled.
 
 ## Security model
 
 | Threat | Mitigation |
 |---|---|
 | Server memory dump | `K2` stored masked with `HMAC(K3, id)` - useless without `K3` |
-| Replay attack | Secret deleted from memory on first read |
+| Replay attack | Secret deleted from memory on its last allowed view (the first, by default) |
 | Link interception | HTTPS enforced; `K1` lives only in the URL fragment and is never transmitted anywhere, not even to this app's own server |
 | Browser history exposure | `K1` cleared from URL via `history.replaceState` immediately on page load |
 | Offline decryption | Ciphertext alone is not enough - `K2` is only released after the server verifies a `SHA-256(K1)` match, and the server itself never decrypts, so a compromised server can't leak plaintext from a reveal in transit |
 | Passive server compromise (DB dump, backend RCE, insider access to logs/memory) | Yields only masked/encrypted-at-rest `K2` and ciphertext - never `K1` or plaintext, since decryption happens exclusively in the recipient's browser, not on the server |
-| Brute-force OTP | 5-attempt limit per secret, then self-destructs; 30 reads/min/IP |
+| Brute-force OTP or passphrase | 5-attempt limit per secret, then self-destructs; 30 reads/min/IP |
 | Email rate abuse | 3 OTP emails per hour and 20 view notifications per day per IP |
 | Brute-force IDs | UUID v4 (122 bits entropy) + rate limiting |
 | XSS | Strict CSP (`script-src 'self'`); user content set via `textContent` |
 | Host header injection | HTTPS redirect uses `process.env.HOST`, not `req.headers.host` |
-| Memory exhaustion | 10 000 secret cap; 1h-7 day TTL (user-chosen); purge interval every 60s |
+| Break-in through the app | Container runs without root or Linux capabilities, and can write only to `/data` and `/tmp` |
+| Memory exhaustion | 10 000 secret and 256 MB caps; 1h-7 day TTL (user-chosen); purge interval every 60s |
 
-**What this doesn't protect against:** like any browser-based encryption tool (Signal's web client and ProtonMail's webmail included), you're trusting this server to serve honest, unmodified JavaScript at the moment you load the page. An operator who actively tampers with the served frontend to target a specific visitor could still exfiltrate `K1` or the decrypted plaintext from that visitor's browser. What the key-splitting architecture above *does* rule out is every form of passive compromise - a database dump, a backend RCE, a subpoena for data at rest, an insider with server/log access - none of which can recover a secret without also controlling what JavaScript gets served at the exact moment someone opens that one link.
+**What this doesn't protect against:** the name and type of a shared file are not encrypted, so the server can read them. And like any browser-based encryption tool (Signal's web client and ProtonMail's webmail included), you're trusting this server to serve honest, unmodified JavaScript at the moment you load the page. An operator who actively tampers with the served frontend to target a specific visitor could still exfiltrate `K1` or the decrypted plaintext from that visitor's browser. What the key-splitting architecture above *does* rule out is every form of passive compromise - a database dump, a backend RCE, a subpoena for data at rest, an insider with server/log access - none of which can recover a secret without also controlling what JavaScript gets served at the exact moment someone opens that one link.
 
 ## Logging
 
@@ -238,7 +251,8 @@ blink/
 │   ├── about.html       # How it works & FAQ
 │   ├── changelog.html   # What's new (page shell; fetches changelog-data.html)
 │   ├── app.js            # Encrypt, key split, generate password, create link
-│   ├── view.js           # Reveal flow, OTP flow
+│   ├── view.js           # Reveal flow, passphrase and OTP flow
+│   ├── otp-boxes.js      # The six boxes for the emailed code
 │   ├── eye.js            # Animated 3D eye on the home page (decorative, never reads the secret)
 │   ├── features.js       # Runs the small loops in the home page's feature tiles
 │   ├── pills.js          # Slides the outline between the expiry and views options
@@ -256,7 +270,7 @@ blink/
 │   ├── manifest.json      # PWA manifest
 │   └── sw.js / register-sw.js  # Offline-capable service worker
 ├── .github/workflows/
-│   ├── ci.yml            # Lint, test, audit on every push/PR to main
+│   ├── ci.yml            # Lint, test, audit, run the container on every push/PR to main
 │   ├── codeql.yml        # Static security analysis
 │   ├── build.yml         # Manual: build + publish the Docker image to GHCR
 │   ├── release.yml       # Manual: bump version, tag, publish a GitHub Release

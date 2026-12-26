@@ -28,7 +28,7 @@
     }
   } catch {}
 
-  fetch('https://api.github.com/repos/MALTOisHERE/onlyonce')
+  fetch('https://api.github.com/repos/MALTOisHERE/blink')
     .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
     .then(data => {
       const count = data.stargazers_count;
