@@ -180,7 +180,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </div>
             <div class="security-card-title">View once, gone forever</div>
-            <div class="security-card-desc">Secret is deleted from memory atomically on first reveal. No database, no backup, no log. Even we cannot retrieve it after deletion.</div>
+            <div class="security-card-desc">Secret is deleted from memory atomically on its last allowed view, the first by default. No database, no backup. Even we cannot retrieve it after deletion.</div>
           </div>
           <div class="security-card">
             <div class="security-card-icon">
@@ -287,7 +287,7 @@
               Is my secret really deleted after being viewed?
               <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="faq-a"><div>Yes. The moment the recipient opens the link and reveals the secret, it is permanently deleted from the server's memory. There is no database, no backup, no log. Once gone, not even we can recover it. With a multi-view link, deletion happens after the last allowed view instead of the first.</div></div>
+            <div class="faq-a"><div>Yes. The moment the recipient opens the link and reveals the secret, it is permanently deleted from the server's memory. There is no database and no backup, and our logs only record that it was viewed, never what it was. Once gone, not even we can recover it. With a multi-view link, deletion happens after the last allowed view instead of the first.</div></div>
           </div>
 
           <div class="faq-item">
@@ -319,7 +319,7 @@
               What if the link stops working before anyone opens it?
               <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="faq-a"><div>The same design that keeps your secret off disk (it lives only in memory, never written anywhere) means that in the rare event of a server crash or unplanned restart, any secret that hasn't been opened yet is lost along with it. Planned maintenance is handled gracefully and doesn't lose anything in flight, but a genuine crash is, by design, unrecoverable: there's no backup to restore from, because there was never a copy to begin with. If a link you shared stops working and it's not past its expiry time, this is almost certainly why. There's nothing to recover; just create a new link and send it again.</div></div>
+            <div class="faq-a"><div>Your secret lives in the server's memory, not in a database. That means that in the rare event of a server crash or unplanned restart, any secret that hasn't been opened yet is lost along with it. For planned maintenance, pending secrets are saved to disk, still encrypted, and that file is deleted as soon as the server is back, so nothing is lost. A genuine crash is, by design, unrecoverable: there's no backup to restore from. If a link you shared stops working and it's not past its expiry time, this is almost certainly why. There's nothing to recover; just create a new link and send it again.</div></div>
           </div>
 
           <div class="faq-item">

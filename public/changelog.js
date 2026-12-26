@@ -19,7 +19,7 @@
       empty.className = 'changelog-empty';
       empty.textContent = 'No changelog generated yet. ';
       const link = document.createElement('a');
-      link.href = 'https://github.com/MALTOisHERE/onlyonce/releases';
+      link.href = 'https://github.com/MALTOisHERE/blink/releases';
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.className = 'footer-link';
