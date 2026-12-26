@@ -2,6 +2,26 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v3.0.4 - 2026-12-26
+
+### Documentation
+
+- Center the logo in the README
+
+- Regenerate changelog for v3.0.3
+
+
+### Features
+
+- A OneTimeSecret comparison and a guide to sharing API keys
+
+- Canonical addresses and structured data for search engines
+
+- Open the hero eye only the first time in a visit
+
+- A smaller logo in the floating header
+
+
 ## v3.0.3 - 2026-12-26
 
 ### Documentation
