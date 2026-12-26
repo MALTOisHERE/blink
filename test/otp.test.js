@@ -3,15 +3,16 @@
 // ── Email OTP: creation + reveal (full flow) ────────────────────────────────
 // Create and reveal flows for the email-OTP gate, including a real success
 // case - the mock Resend server below captures the actual generated code
-// from the sent email's body, so this isn't just testing failure paths -
+// from the sent email's subject, so this isn't just testing failure paths -
 // plus the 5-attempt lockout. otp-unconfigured.test.js covers the 503 case.
 
 const { mockResend } = require('./helpers');
 
-// Captures the generated code from the email's body.
+// Captures the generated code from the email's subject, where a notification
+// shows it without opening the email.
 let lastOtpSent = null;
 const resend = mockResend(39731, body => {
-  lastOtpSent = body.match(/Your Blink code: (\d{6})\./)?.[1] ?? lastOtpSent;
+  lastOtpSent = JSON.parse(body).subject.match(/^(\d{6}) is your Blink verification code$/)?.[1] ?? lastOtpSent;
 });
 
 process.env.NODE_ENV           = 'test';
