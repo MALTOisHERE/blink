@@ -137,7 +137,7 @@ app.get('/api/stats', (_req, res) => {
 });
 
 // ── Pages ────────────────────────────────────────────────────────────────────
-for (const name of ['about', 'privacy', 'changelog', 'cli']) {
+for (const name of ['about', 'privacy', 'changelog', 'cli', 'onetimesecret-alternative', 'share-api-key']) {
   app.get(`/${name}`, readLimiter.middleware(), (_req, res) => sendPage(res, name));
 }
 app.get('/view/:id', readLimiter.middleware(), (req, res) => {

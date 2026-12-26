@@ -254,6 +254,8 @@ blink/
 │   ├── index.html       # Create page
 │   ├── view.html        # View-once page
 │   ├── about.html       # How it works & FAQ
+│   ├── onetimesecret-alternative.html  # Blink compared with OneTimeSecret
+│   ├── share-api-key.html  # Guide: sharing an API key
 │   ├── changelog.html   # What's new (page shell; fetches changelog-data.html)
 │   ├── app.js            # Create page: tabs, options, and making the link
 │   ├── create/           # Its parts: password generator, file input, popups, the finished link
