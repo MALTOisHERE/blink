@@ -2,6 +2,24 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v3.0.3 - 2026-12-26
+
+### Documentation
+
+- The new logo in the README, and what the extension does now
+
+- Regenerate changelog for v3.0.2
+
+
+### Features
+
+- Put the verification code first in the email's subject
+
+- The new Blink design in emails
+
+- Show the extension's new button on the home page
+
+
 ## v3.0.2 - 2026-12-26
 
 ### Documentation
