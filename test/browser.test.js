@@ -156,18 +156,27 @@ describe('In the browser', { skip: !CHROME && !process.env.CI && 'Chrome not fou
     assert.equal(await textOf(page, '#secret-text'), 'top secret');
   });
 
-  test('a file arrives with its name', async (t) => {
+  test('a file arrives with its name, which the server never sees', async (t) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blink-file-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    const file = path.join(dir, 'note.txt');
+    const file = path.join(dir, 'salaires été.txt');
     fs.writeFileSync(file, 'file contents');
 
     const sender = await open(site);
     await sender.click('[data-tab=file]');
     await (await sender.$('#file-input')).uploadFile(file);
-    const page = await reveal(await submit(sender));
+    const sent = sender.waitForRequest(req => req.method() === 'POST');
+    const link = await submit(sender);
+    assert.doesNotMatch((await sent).postData(), /salaires|text\/plain/);
+    const page = await reveal(link);
     await page.waitForSelector('#state-file.active');
-    assert.equal(await textOf(page, '#file-reveal-name'), 'note.txt');
+    assert.equal(await textOf(page, '#file-reveal-name'), 'salaires été.txt');
+    // Reads the bytes behind the download button instead of saving a file.
+    const contents = await page.evaluate(() => new Promise(resolve => {
+      URL.createObjectURL = blob => { resolve(blob.text()); return '#'; };
+      document.getElementById('btn-download-file').click();
+    }));
+    assert.equal(contents, 'file contents');
   });
 
   test('a generated password is what the recipient gets', async () => {

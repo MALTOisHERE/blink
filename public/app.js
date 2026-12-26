@@ -7,6 +7,7 @@ import { readFile } from './create/file-input.js';
 import { hideError, showError } from './create/messages.js';
 import { putLinkAway, showLink } from './create/result.js';
 import { encrypt } from './shared/crypto.js';
+import { packFile } from './shared/file.js';
 import { setupPassphraseToggle } from './shared/passphrase-toggle.js';
 import './create/generator.js';
 import './create/intro-video.js';
@@ -98,13 +99,9 @@ function readSecretInput() {
 
 // Encrypts, stores, and returns the link. Null after showing the server's reason.
 async function createLink({ file, text }, options) {
-  const { k1, ...encrypted } = await encrypt(file ? new Uint8Array(await file.arrayBuffer()) : encodeText(text));
+  const { k1, ...encrypted } = await encrypt(file ? await packFile(file) : encodeText(text));
   const payload = { ...encrypted, ...options };
-  if (file) {
-    payload.isFile   = true;
-    payload.filename = file.name;
-    payload.mimetype = file.type || 'application/octet-stream';
-  }
+  if (file) payload.isFile = true;
 
   const res = await fetch('/api/secret', {
     method:  'POST',

@@ -43,9 +43,12 @@ function makePayload(plaintext = 'test secret value') {
   return { ...encrypt(plaintext), plaintext };
 }
 
+// Mirrors packFile() in public/shared/file.js: name and type in the first 1 KB.
 function makeFilePayload(fileBytes = Buffer.from('fake file contents')) {
-  const { payload, k1 } = encrypt(fileBytes);
-  return { payload: { ...payload, isFile: true, filename: 'notes.txt', mimetype: 'text/plain' }, k1, fileBytes };
+  const header = JSON.stringify({ name: 'notes.txt', type: 'text/plain' }).padEnd(1024);
+  const packed = Buffer.concat([Buffer.from(header), fileBytes]);
+  const { payload, k1 } = encrypt(packed);
+  return { payload: { ...payload, isFile: true }, k1, packed };
 }
 
 // Mirrors decrypt() in public/shared/crypto.js.

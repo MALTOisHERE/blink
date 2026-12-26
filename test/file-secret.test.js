@@ -1,9 +1,9 @@
 'use strict';
 
 // ── File secrets ─────────────────────────────────────────────────────────────
-// The isFile payload path on POST /api/secret and GET /api/secret/:id:
-// filename/mimetype validation and the create-then-reveal round trip
-// returning the original bytes intact.
+// The isFile payload path on POST /api/secret and GET /api/secret/:id: the
+// bytes come back intact, and the server never handles a file's name or type,
+// which travel inside the ciphertext.
 process.env.NODE_ENV           = 'test';
 process.env.SECRET_KEY         = 'test-hmac-secret-key-for-k3';
 process.env.CIPHER_KEY         = 'deadbeef'.repeat(8);
@@ -16,43 +16,42 @@ const { describe, test } = require('node:test');
 const assert             = require('node:assert/strict');
 const request            = require('supertest');
 const { hashK1Header, makeFilePayload, clientDecryptRaw } = require('./helpers');
-const { app }           = require('../server');
+const { app, secrets }  = require('../server');
 
 describe('File secrets', () => {
-  test('creates and reveals a file secret with filename and mimetype intact', async () => {
-    const { payload, k1, fileBytes } = makeFilePayload();
-    const createRes = await request(app).post('/api/secret').send(payload);
-    assert.equal(createRes.status, 201);
+  test('returns the bytes intact, and knows neither name nor type', async () => {
+    const { payload, k1, packed } = makeFilePayload();
+    const { id } = (await request(app).post('/api/secret').send(payload).expect(201)).body;
+    assert.doesNotMatch(JSON.stringify(secrets.get(id)), /filename|mimetype/);
 
-    const revealRes = await request(app)
-      .get(`/api/secret/${createRes.body.id}`)
-      .set('X-Key-Hash', hashK1Header(k1));
-    assert.equal(revealRes.status, 200);
-    assert.equal(revealRes.body.filename, 'notes.txt');
-    assert.equal(revealRes.body.mimetype, 'text/plain');
-    assert.equal(typeof revealRes.body.data, 'undefined'); // server never decrypts
-    const decrypted = clientDecryptRaw(revealRes.body.ciphertext, revealRes.body.iv, k1, revealRes.body.k2);
-    assert.equal(decrypted.toString(), fileBytes.toString());
+    const { body } = await request(app).get(`/api/secret/${id}`).set('X-Key-Hash', hashK1Header(k1)).expect(200);
+    assert.deepEqual(Object.keys(body).sort(), ['ciphertext', 'isFile', 'iv', 'k2', 'viewsLeft']);
+    assert.equal(body.isFile, true);
+    assert.deepEqual(clientDecryptRaw(body.ciphertext, body.iv, k1, body.k2), packed);
   });
 
-  test('rejects a file secret with a missing filename', async () => {
-    const { payload } = makeFilePayload();
-    delete payload.filename;
-    const res = await request(app).post('/api/secret').send(payload);
-    assert.equal(res.status, 400);
+  // A page or CLI from before names were encrypted, which would leak the name
+  // and make a file the recipient's page can't unpack.
+  test('refuses a file whose name is readable', async () => {
+    for (const readable of [{ filename: 'notes.txt', mimetype: 'text/plain' }, { filename: 'notes.txt' }, { mimetype: 'text/plain' }]) {
+      const res = await request(app).post('/api/secret').send({ ...makeFilePayload().payload, ...readable });
+      assert.equal(res.status, 400);
+      assert.match(res.body.error, /reload/i);
+    }
   });
 
-  test('rejects a file secret with a missing mimetype', async () => {
-    const { payload } = makeFilePayload();
-    delete payload.mimetype;
-    const res = await request(app).post('/api/secret').send(payload);
-    assert.equal(res.status, 400);
+  test('accepts a file of exactly 5 MB, and nothing larger', async () => {
+    const MAX = 5 * 1024 * 1024;
+    await request(app).post('/api/secret').send(makeFilePayload(Buffer.alloc(MAX)).payload).expect(201);
+    await request(app).post('/api/secret').send(makeFilePayload(Buffer.alloc(MAX + 3)).payload).expect(400);
   });
 
-  test('rejects a filename over the max length', async () => {
-    const { payload } = makeFilePayload();
-    payload.filename = 'a'.repeat(256);
-    const res = await request(app).post('/api/secret').send(payload);
-    assert.equal(res.status, 400);
+  test('a file stored before names were encrypted still opens with its name', async () => {
+    const { payload, k1 } = makeFilePayload();
+    const { id } = (await request(app).post('/api/secret').send(payload)).body;
+    Object.assign(secrets.get(id), { filename: 'old.txt', mimetype: 'text/plain' });
+    const { body } = await request(app).get(`/api/secret/${id}`).set('X-Key-Hash', hashK1Header(k1));
+    assert.equal(body.filename, 'old.txt');
+    assert.equal(body.mimetype, 'text/plain');
   });
 });
