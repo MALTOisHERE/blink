@@ -2,6 +2,118 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v3.0.0 - 2026-12-26
+
+### Bug Fixes
+
+- Keep pending secrets when stopped during startup
+
+- Pick the animation's letters without a modulo
+
+- Drop a restored secret whose passphrase or code hash is damaged
+
+- Use the secure random generator in the ciphertext animation
+
+- Serve the header and footer logo from the site itself
+
+- Centre the wordmark in the header
+
+- Keep the form's height when a file is picked
+
+- Stop the password jumping when the decode effect ends
+
+- Wrap long commands on the CLI page
+
+- Keep the hero still between tabs and stop cutting off letters
+
+
+### Documentation
+
+- Bring the docs in line with what Blink does
+
+- Regenerate changelog for v2.4.0
+
+
+### Features
+
+- Show the features and the extension at work
+
+- Slide the form's panes with the tab highlight
+
+- Decode effect while a password is generated
+
+- Glide the expiry and views selection like the tabs
+
+- Add motion across the site, redesign error messages
+
+- Show the password in its options popup, tighten the form
+
+- Turn the header into a floating frosted bar on scroll
+
+- Float letters behind the whole home page
+
+- Add a 3D eye of random characters to the home page
+
+- Restyle the site on an Apple-inspired design system
+
+
+### Maintenance
+
+- Open pages without motion, and list failures last
+
+- Deploy only to the server with the known key
+
+- Restrict the container, and start it in CI
+
+- Open the pages in a real browser
+
+- Bring the FAQ's scroll effect to every page, line by line
+
+- Keep a grey pill on the current page's header link
+
+- Let the extension section follow the page theme
+
+- Match the real extension and refine the feature tiles
+
+- Tighten every popup
+
+- Build the password actions into their box, add a top level
+
+- Ease the weight of Blink and give "by MALTO" 1px more room
+
+- Set "by MALTO" tight under the right end of Blink
+
+- Organize the footer into three groups
+
+- Bring back the plain footer, much slimmer
+
+- Make the footer a bar as wide as the floating header
+
+- Give every password strength level its own color
+
+- Bring back the option pills, with a traveling outline
+
+- Keep CLI commands on one line with a thin scroll bar
+
+- Align the header in three balanced zones
+
+- Turn the hero badge line into a row of facts
+
+
+### Other
+
+- Revert "feat(ui): float letters behind the whole home page"
+
+This reverts commit ad2c479b057d28f4b1eaadb6a3f06e11ebc3aac7.
+
+
+### Refactor
+
+- Split the create page's script, share the encryption
+
+- Split style.css into one file per component and page
+
+
 ## v2.4.0 - 2026-12-25
 
 ### Bug Fixes
