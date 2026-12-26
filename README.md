@@ -17,11 +17,11 @@ Blink is a self-hosted, end-to-end encrypted secret sharing app. Paste a passwor
 
 ## Architecture
 
-<a href="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-light.png">
+<a href=".docs/architecture-light.png">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-light.png">
-    <img alt="Blink architecture: browser encrypts and splits the key into K1/K2, sending only a SHA-256 hash of K1 (never K1 itself) alongside K2 to the server, which masks K2 with K3 and wraps the ciphertext with K4 for storage. On reveal, the server checks the K1 hash and releases K2 and the ciphertext without ever decrypting, then deletes the secret; the recipient's browser reconstructs K and decrypts locally" src="https://raw.githubusercontent.com/MALTOisHERE/blink/main/.docs/architecture-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset=".docs/architecture-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".docs/architecture-light.png">
+    <img alt="Blink architecture: browser encrypts and splits the key into K1/K2, sending only a SHA-256 hash of K1 (never K1 itself) alongside K2 to the server, which masks K2 with K3 and wraps the ciphertext with K4 for storage. On reveal, the server checks the K1 hash and releases K2 and the ciphertext without ever decrypting, then deletes the secret; the recipient's browser reconstructs K and decrypts locally" src=".docs/architecture-light.png">
   </picture>
 </a>
 
@@ -121,13 +121,12 @@ The container binds to `127.0.0.1:3001` only - put a reverse proxy in front for 
 |---|---|---|
 | `NODE_ENV` | `development` | Set to `production` to enable HTTPS redirect and HSTS |
 | `PORT` | `3000` | Port to listen on |
-| `HOST` | - | Your domain (e.g. `yourdomain.com`). Required in production |
+| `HOST` | - | Your domain (e.g. `yourdomain.com`). Required in production. Also used for the logo in emails and the picture in link previews |
 | `TRUSTED_PROXIES` | - | Extra IPs/CIDRs to trust client IPs from (e.g. a CDN's ranges), beyond the bundled reverse proxy. See `.env.example` |
 | `SECRET_KEY` | - | K3 - HMAC-masks K2 at rest. Required in production. Generate with `openssl rand -hex 32` |
 | `CIPHER_KEY` | - | K4 - AES-encrypts ciphertext at rest. Required in production. Generate with `openssl rand -hex 32` |
 | `RESEND_API_KEY` | - | Resend API key. Required for email codes and view notifications |
 | `EMAIL_FROM` | `Blink <noreply@yourdomain.com>` | Sender address (must be a verified domain in Resend) |
-| `LOGO_URL` | - | Absolute URL to a logo image shown in transactional emails. Leave unset for no logo image (text-only) |
 | `USAGE_RATE_LIMIT` | `20` | Secrets one IP can create per day |
 | `FILE_RATE_LIMIT` | `5` | Of those, how many can be files |
 | `NOTIFY_RATE_LIMIT` | `20` | View notification emails one IP can cause per day, counting one per view allowed |
@@ -239,6 +238,7 @@ blink/
 │   ├── stats.js             # Counters, saved once a minute
 │   ├── data-files.js        # Safe reads and writes in data/
 │   ├── security-headers.js  # CSP and the other headers
+│   ├── pages.js         # Serves the HTML pages, with the site's own address filled in
 │   ├── request-log.js       # One line per API request, without IPs or full ids
 │   ├── logger.js            # Structured logging (pino): console + rotating file
 │   ├── check-config.js      # Refuses to start on a bad configuration
@@ -272,7 +272,7 @@ blink/
 │   ├── logo.svg           # Footer logo, used as a CSS mask
 │   ├── logo-intro.js      # The header logo's animation, on arrival and when the header moves
 │   ├── favicon.svg        # Browser tab icon
-│   ├── icons/             # Icons of the installed app
+│   ├── icons/             # Installed app, logo in emails, link preview picture
 │   ├── manifest.json      # PWA manifest
 │   └── sw.js / register-sw.js  # Offline-capable service worker
 ├── .github/workflows/
@@ -289,7 +289,7 @@ blink/
 └── .env.example
 ```
 
-To use your own branding when you self-host, replace `logo-letters.svg` and `logo-accent.svg` (header), `logo.svg` (footer), `favicon.svg` and `icons/` in `public/`. The link preview image is not in this repo: it loads from `https://assets.malto.icu/malto.svg`, so swap that URL in `public/*.html` for your own.
+To use your own branding when you self-host, replace `logo-letters.svg` and `logo-accent.svg` (header), `logo.svg` (footer), `favicon.svg` and `icons/` (installed app, emails, link preview) in `public/`. Every image is served by your own server.
 
 ## License
 

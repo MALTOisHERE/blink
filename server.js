@@ -36,6 +36,7 @@ const { requestLog }      = require('./lib/request-log');
 const { revealSecret }    = require('./lib/reveal-secret');
 const { secrets, saveSecretsSnapshot } = require('./lib/secret-store');
 const { securityHeaders } = require('./lib/security-headers');
+const { sendPage, servePageFiles } = require('./lib/pages');
 const { stats, saveStats } = require('./lib/stats');
 const { version: APP_VERSION } = require('./package.json');
 
@@ -95,6 +96,7 @@ if (process.env.NODE_ENV === 'production' && process.env.HOST) {
 }
 
 // ── Static files (HTML pages served no-store) ──────────────────────────────
+app.get(['/', '/:name.html'], servePageFiles);
 app.use(express.static(path.join(__dirname, 'public'), {
   etag: true,
   lastModified: true,
@@ -135,10 +137,6 @@ app.get('/api/stats', (_req, res) => {
 });
 
 // ── Pages ────────────────────────────────────────────────────────────────────
-function sendPage(res, name) {
-  res.setHeader('Cache-Control', 'no-store');
-  res.sendFile(path.join(__dirname, 'public', `${name}.html`));
-}
 for (const name of ['about', 'privacy', 'changelog', 'cli']) {
   app.get(`/${name}`, readLimiter.middleware(), (_req, res) => sendPage(res, name));
 }

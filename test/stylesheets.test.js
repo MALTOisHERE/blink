@@ -35,7 +35,7 @@ test('service worker precaches every file the create page imports', () => {
   for (const file of seen) assert.ok(sw.includes(`'/${file}'`), `${file} is not precached`);
 });
 
-// The CSP blocks other hosts unless LOGO_URL is set, and a host that is down
+// The CSP blocks other hosts, and a host that is down
 // takes the header's logo with it.
 test('stylesheets load nothing from another host', () => {
   for (const file of imported) assert.doesNotMatch(read(file), /url\(['"]?(https?:)?\/\//, file);
