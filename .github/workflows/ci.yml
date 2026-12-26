@@ -59,14 +59,15 @@ jobs:
   # The image as production runs it, with docker-compose.yml's restrictions.
   container:
     runs-on: ubuntu-latest
+    # For every step: a different value would make compose replace the container.
+    env:
+      BLINK_IMAGE_TAG: ci
+      HOST: localhost
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Start the container
-        env:
-          BLINK_IMAGE_TAG: ci
-          HOST: localhost
         run: |
           echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
           echo "CIPHER_KEY=$(openssl rand -hex 32)" >> .env
@@ -75,8 +76,6 @@ jobs:
           docker compose up -d --wait --wait-timeout 90
 
       - name: A secret survives a restart, and opens once
-        env:
-          BLINK_IMAGE_TAG: ci
         run: |
           b64() { openssl rand -base64 "$1"; }
           hash=$(openssl rand 32 | openssl dgst -sha256 -binary | base64)
@@ -85,12 +84,32 @@ jobs:
           docker compose restart
           docker compose up -d --wait --wait-timeout 90
           reveal() { curl -s -o /dev/null -w '%{http_code}' -H "X-Key-Hash: $hash" "http://127.0.0.1:3001/api/secret/$id"; }
-          test "$(reveal)" = 200
-          test "$(reveal)" = 404
+          expect() { echo "$1: $2, expected $3"; test "$2" = "$3"; }
+          expect "first reveal" "$(reveal)" 200
+          expect "second reveal" "$(reveal)" 404
           sudo test -s data/logs/app.log
+
+      # A stop that lands while the app is starting must not lose anything either:
+      # the CPU is held back so that it does.
+      - name: A secret survives a stop during startup
+        run: |
+          hash=$(openssl rand 32 | openssl dgst -sha256 -binary | base64)
+          id=$(curl -fsS http://127.0.0.1:3001/api/secret -H 'Content-Type: application/json' \
+            -d "{\"ciphertext\":\"$(openssl rand -base64 40)\",\"iv\":\"$(openssl rand -base64 12)\",\"k2\":\"$(openssl rand -base64 32)\",\"k1Hash\":\"$hash\"}" | jq -er .id)
+          for delay in 0 1 2 3 4; do
+            docker stop blink
+            docker update --cpus 0.1 blink
+            docker start blink
+            sleep "$delay"
+            docker stop -t 20 blink
+            docker update --cpus 1 blink
+            docker start blink
+          done
+          docker compose up -d --wait --wait-timeout 90
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Key-Hash: $hash" "http://127.0.0.1:3001/api/secret/$id")
+          echo "reveal: $code, expected 200"
+          test "$code" = 200
 
       - name: Container logs
         if: failure()
-        env:
-          BLINK_IMAGE_TAG: ci
         run: docker compose logs
