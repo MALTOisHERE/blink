@@ -31,7 +31,7 @@ The server gates every reveal (it decides whether to release `K2` at all), but i
 
 - **End-to-end encrypted** - AES-256-GCM with four-factor key splitting (K1 + K2 + K3 + K4)
 - **View once** - secret is deleted on first read, atomically; or allow up to 5 views, and it goes with the last one
-- **Files** - share a file up to 5 MB. Its contents are encrypted like any secret; its name and type are not, and the server can read them
+- **Files** - share a file up to 5 MB. Its name and type are encrypted along with its contents
 - **Configurable expiry** - choose 1, 6, 24, or 48 hours, or 7 days; unviewed secrets are automatically purged at expiry
 - **Email verification (optional)** - lock a link to a specific recipient; they must enter a 6-digit code sent to their inbox to reveal the secret. Wrong code 5 times → secret self-destructs
 - **Passphrase (optional)** - the recipient must type it to reveal the secret. Same limit of 5 wrong attempts
@@ -209,7 +209,7 @@ The test that usually settles `feat` vs `fix`: if this commit didn't exist, woul
 | Break-in through the app | Container runs without root or Linux capabilities, and can write only to `/data` and `/tmp` |
 | Memory exhaustion | 10 000 secret and 256 MB caps; 1h-7 day TTL (user-chosen); purge interval every 60s |
 
-**What this doesn't protect against:** the name and type of a shared file are not encrypted, so the server can read them. And like any browser-based encryption tool (Signal's web client and ProtonMail's webmail included), you're trusting this server to serve honest, unmodified JavaScript at the moment you load the page. An operator who actively tampers with the served frontend to target a specific visitor could still exfiltrate `K1` or the decrypted plaintext from that visitor's browser. What the key-splitting architecture above *does* rule out is every form of passive compromise - a database dump, a backend RCE, a subpoena for data at rest, an insider with server/log access - none of which can recover a secret without also controlling what JavaScript gets served at the exact moment someone opens that one link.
+**What this doesn't protect against:** the server can tell that a secret is a file, and about how big it is. And like any browser-based encryption tool (Signal's web client and ProtonMail's webmail included), you're trusting this server to serve honest, unmodified JavaScript at the moment you load the page. An operator who actively tampers with the served frontend to target a specific visitor could still exfiltrate `K1` or the decrypted plaintext from that visitor's browser. What the key-splitting architecture above *does* rule out is every form of passive compromise - a database dump, a backend RCE, a subpoena for data at rest, an insider with server/log access - none of which can recover a secret without also controlling what JavaScript gets served at the exact moment someone opens that one link.
 
 ## Logging
 
@@ -253,7 +253,7 @@ blink/
 │   ├── app.js            # Create page: tabs, options, and making the link
 │   ├── create/           # Its parts: password generator, file input, popups, the finished link
 │   ├── view.js           # Reveal flow, passphrase and OTP flow
-│   ├── shared/           # Used by both pages: encryption and key split, passphrase show/hide
+│   ├── shared/           # Used by both pages: encryption and key split, packing a file with its name, passphrase show/hide
 │   ├── otp-boxes.js      # The six boxes for the emailed code
 │   ├── eye.js            # Animated 3D eye on the home page (decorative, never reads the secret)
 │   ├── features.js       # Runs the small loops in the home page's feature tiles

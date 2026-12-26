@@ -6,6 +6,7 @@
 // passphrase, an email OTP), and once it releases K2, decrypts entirely
 // client-side - the server never sees the plaintext.
 import { decrypt, fromB64, hashK1 } from './shared/crypto.js';
+import { unpackFile } from './shared/file.js';
 import { setupPassphraseToggle } from './shared/passphrase-toggle.js';
 
 const UUID_RE  = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -26,19 +27,19 @@ function viewsLeftLabel(viewsLeft) {
   return `Can still be viewed ${viewsLeft} more time${viewsLeft === 1 ? '' : 's'} before it is destroyed`;
 }
 
-function showFile(bytes, filename, mimetype, viewsLeft = 0) {
-  document.getElementById('file-reveal-name').textContent = filename;
+function showFile({ bytes, name, type }, viewsLeft = 0) {
+  document.getElementById('file-reveal-name').textContent = name;
   if (viewsLeft > 0) {
     document.getElementById('file-notice-text').textContent = viewsLeftLabel(viewsLeft);
   }
   setState('state-file');
 
   document.getElementById('btn-download-file').onclick = () => {
-    const blob = new Blob([bytes], { type: mimetype });
+    const blob = new Blob([bytes], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -136,7 +137,11 @@ async function revealSecret(id, k1B64, auth = {}, onDone = null) {
     // never on the server.
     const plainBytes = await decrypt(data, fromB64(k1B64));
     if (data.isFile) {
-      showFile(plainBytes, data.filename, data.mimetype, viewsLeft);
+      // Files stored before v3.1.0 came with a readable name, for at most 7 days.
+      const file = data.filename
+        ? { bytes: plainBytes, name: data.filename, type: data.mimetype }
+        : unpackFile(plainBytes);
+      showFile(file, viewsLeft);
     } else {
       showSecret(new TextDecoder().decode(plainBytes), viewsLeft);
     }

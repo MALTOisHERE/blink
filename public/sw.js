@@ -3,7 +3,7 @@
 // and serves them when the network fetch fails. Deliberately stays out of
 // the way of anything dynamic - see the fetch handler below for exactly
 // what it will and won't intercept.
-const CACHE = 'blink-v7';
+const CACHE = 'blink-v8';
 const STATIC = [
   '/style.css',
   '/css/tokens.css',
@@ -35,6 +35,7 @@ const STATIC = [
   '/create/result.js',
   '/create/secrets-count.js',
   '/shared/crypto.js',
+  '/shared/file.js',
   '/shared/passphrase-toggle.js',
   '/features.js',
   '/eye.js',
