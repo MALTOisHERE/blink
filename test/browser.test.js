@@ -60,6 +60,9 @@ describe('In the browser', { skip: !CHROME && !process.env.CI && 'Chrome not fou
     const page    = await context.newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', err => pageErrors.push(err.message));
+    // Otherwise the page is still sliding into place, and a click can land beside
+    // the button it was aimed at.
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await page.setRequestInterception(true);
     page.on('request', req => (/^(data|blob):/.test(req.url()) || req.url().startsWith(site) ? req.continue() : req.abort()));
     await page.evaluateOnNewDocument(() => { localStorage.setItem('blinkIntroVideoSeen', '1'); });
