@@ -55,7 +55,7 @@ module.exports = [
     },
   },
   {
-    files: ['public/app.js', 'public/view.js', 'public/eye.js', 'public/eye-face.js', 'public/create/*.js', 'public/shared/*.js'],
+    files: ['public/app.js', 'public/view.js', 'public/create/*.js', 'public/shared/*.js'],
     languageOptions: {
       sourceType: 'module',
       globals: { qrcode: 'readonly' },

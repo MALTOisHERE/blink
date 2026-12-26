@@ -256,7 +256,6 @@ blink/
 │   ├── shared/           # Used by both pages: encryption and key split, packing a file with its name, passphrase show/hide
 │   ├── otp-boxes.js      # The six boxes for the emailed code
 │   ├── eye.js            # Animated 3D eye on the home page (decorative, never reads the secret)
-│   ├── eye-face.js       # The face it arrives with in a new tab
 │   ├── features.js       # Runs the small loops in the home page's feature tiles
 │   ├── pills.js          # Slides the outline between the expiry and views options
 │   ├── matrix.js         # Decode effect while a password is generated (decorative)

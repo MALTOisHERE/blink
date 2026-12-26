@@ -40,7 +40,6 @@ const STATIC = [
   '/shared/passphrase-toggle.js',
   '/features.js',
   '/eye.js',
-  '/eye-face.js',
   '/pills.js',
   '/matrix.js',
   '/logo.svg',

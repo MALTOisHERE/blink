@@ -1,11 +1,8 @@
 // ── Hero eye ─────────────────────────────────────────────────────────────────
 // A 3D eye built from random characters: it follows the pointer, blinks, takes
 // in new characters while a secret is typed, and bursts once the link exists.
-// In a new tab it arrives as the eye of a face that comes closer from far away.
 // Decorative only. It reacts to the fact that something was typed and never
 // reads a field's value, so no part of a secret can reach the canvas.
-import { buildFace, OTHER_EYE } from './eye-face.js';
-
 (() => {
   const box = document.getElementById('eye');
   if (!box) return;
@@ -17,11 +14,9 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
 
   const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghkmnpqrstuvwxyz23456789+/=#%&@$?!';
   const GRID = 8; // the atlas is GRID x GRID glyphs, matching GLYPHS.length
-  const KIND = { iris: 0, white: 1, lid: 2, edge: 3, dust: 4, stream: 5, face: 6 };
+  const KIND = { iris: 0, white: 1, lid: 2, edge: 3, dust: 4, stream: 5 };
   const STREAM_SIZE = 240;
   const STREAM_LIFE = 1.3;
-  const FAR = 0.125; // the zoom at which the whole face is about as tall as the eye's box
-  const APPROACH = 3.4; // seconds
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = window.matchMedia('(max-width: 833px)');
 
@@ -30,8 +25,8 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
     attribute vec3 aShape;   // kind, then two coordinates on that part
     attribute vec4 aSeed;
     attribute float aBirth;
-    uniform float uTime, uOpen, uBurst, uPupil, uPoint, uZoom, uShift, uFace;
-    uniform vec2 uLook, uFrom, uCenter, uUnit, uOffset;
+    uniform float uTime, uOpen, uBurst, uPupil, uPoint;
+    uniform vec2 uLook, uFrom, uCenter, uUnit;
     uniform vec3 uGreen, uInk, uSoft, uGlint, uPupilInk;
     varying vec4 vColor;
     varying vec2 vGlyph;
@@ -111,9 +106,9 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
         float a = u + uTime * (.03 + .05 * aSeed.x);
         float r = 1.5 + v * 1.3;
         p = vec3(cos(a) * r, (aSeed.y - .5) * 2.5 + sin(uTime * .5 + aSeed.z * 6.3) * .08, sin(a) * r * .8);
-        alpha = (.14 + .22 * aSeed.w) * smoothstep(.6, 1., uZoom);
+        alpha = .14 + .22 * aSeed.w;
         size = .8;
-      } else if (kind < 5.5) {
+      } else {
         float t = (uTime - aBirth) / ${STREAM_LIFE.toFixed(1)};
         float e = t * t * (3. - 2. * t);
         vec3 from = vec3(uFrom + (aSeed.xy - .5) * vec2(.4, 1.6), .6 + aSeed.z);
@@ -122,28 +117,21 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
         color = uGreen;
         alpha = step(0., t) * step(t, 1.) * smoothstep(0., .15, t) * smoothstep(1., .85, t);
         size = mix(1.35, .6, e);
-      } else {
-        // The face: built in eye-face.js, with its depth and strength as seeds.
-        p = vec3(u, v, aSeed.x);
-        color = mix(uSoft, uInk, aSeed.w);
-        alpha = aSeed.w * uFace;
-        size = mix(1.4, 3.6, smoothstep(.5, .125, uZoom));
       }
 
       // Burst: each character leaves along its own path, curling as it goes.
-      float gone = kind > 5.5 ? 0. : clamp(uBurst * 1.5 - aSeed.x * .5, 0., 1.);
+      float gone = clamp(uBurst * 1.5 - aSeed.x * .5, 0., 1.);
       float ease = 1. - pow(1. - gone, 2.);
       vec3 away = normalize(p + (aSeed.yzw - .5) * 1.6 + vec3(0., .12, .1));
       p += away * ease * (1. + aSeed.y * 2.6);
       p.xz = mat2(cos(ease), sin(ease), -sin(ease), cos(ease)) * p.xz;
       alpha *= 1. - gone;
 
-      p.x += uShift;
       p = turn(uLook * .30 + sway) * p;
 
-      float depth = 5.2 / uZoom - p.z;
+      float depth = 5.2 - p.z;
       float near = 4.2 / depth;
-      vec2 at = uCenter + (p.xy * near + uOffset) * uUnit;
+      vec2 at = uCenter + p.xy * uUnit * near;
       gl_Position = vec4(at, 0., 1.);
       // Dissolve before the canvas ends, so no edge ever shows.
       alpha *= smoothstep(1., .86, abs(at.x)) * smoothstep(1., .86, abs(at.y));
@@ -207,28 +195,11 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
     const across = () => [Math.random() * 2 - 1, Math.random()];
     add(STREAM_SIZE, KIND.stream, () => [0, 0]);
     add(320 * density, KIND.dust, around);
-    const firstEyePart = parts.length / 7;
     add(1300 * density, KIND.white, around);
     add(2500 * density, KIND.iris, around);
     add(1300 * density, KIND.lid, across);
     add(850 * density, KIND.edge, across);
-    const eyeCount = parts.length / 7;
-    // Last, so that leaving it out is a matter of drawing fewer.
-    if (approach < 1) {
-      for (const [x, y, z, strength] of buildFace(5200 * density)) parts.push(KIND.face, x, y, z, Math.random(), Math.random(), strength);
-    }
-    return { parts: new Float32Array(parts), firstEyePart, eyeCount };
-  }
-
-  // Once per tab; a refresh finds the eye already there.
-  function firstTimeInTab() {
-    try {
-      if (sessionStorage.getItem('blinkFaceIntro')) return false;
-      sessionStorage.setItem('blinkFaceIntro', '1');
-      return true;
-    } catch {
-      return false;
-    }
+    return new Float32Array(parts);
   }
 
   const program = buildProgram();
@@ -239,12 +210,11 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
   buildAtlas();
 
   const uniforms = {};
-  for (const name of ['uTime', 'uOpen', 'uBurst', 'uPupil', 'uPoint', 'uZoom', 'uShift', 'uFace', 'uOffset', 'uLook', 'uFrom', 'uCenter', 'uUnit', 'uGreen', 'uInk', 'uSoft', 'uGlint', 'uPupilInk']) {
+  for (const name of ['uTime', 'uOpen', 'uBurst', 'uPupil', 'uPoint', 'uLook', 'uFrom', 'uCenter', 'uUnit', 'uGreen', 'uInk', 'uSoft', 'uGlint', 'uPupilInk']) {
     uniforms[name] = gl.getUniformLocation(program, name);
   }
 
-  let approach = !still.matches && firstTimeInTab() ? 0 : 1; // 0: the face is far away, 1: only the eye is left
-  const { parts, firstEyePart, eyeCount } = buildParts(narrow.matches ? 0.5 : 1);
+  const parts = buildParts(narrow.matches ? 0.5 : 1);
   const total = parts.length / 7;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, parts, gl.STATIC_DRAW);
@@ -263,8 +233,8 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
   // ── State ──────────────────────────────────────────────────────────────────
   const look = { x: 0, y: 0, toX: 0, toY: 0 };
   let time = 0, last = 0, frame = 0;
-  let open = still.matches ? 1 : 0, blinkAt = 1.3;
-  let burst = 0, sealed = false;
+  let open = 1, blinkAt = 2.5;
+  let burst = still.matches ? 0 : 1, sealed = false; // starts scattered, then assembles
   let pupil = 0.24, excited = 0, nextStream = 0;
   let onScreen = true, lost = false;
 
@@ -300,20 +270,8 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
     gl.uniform1f(uniforms.uBurst, burst);
     gl.uniform1f(uniforms.uPupil, pupil);
     gl.uniform2f(uniforms.uLook, look.x, look.y);
-    const arrived = approach * approach * (3 - 2 * approach);
-    const zoom = FAR ** (1 - arrived);
-    gl.uniform1f(uniforms.uZoom, zoom);
-    gl.uniform1f(uniforms.uShift, 0);
-    // Fades in far away, and out as it grows past the edges.
-    gl.uniform1f(uniforms.uFace, Math.min(1, approach * 8) * Math.max(0, Math.min(1, (0.6 - zoom) / 0.4)));
-    // Far away the whole face is centred, close up the eye is.
-    gl.uniform2f(uniforms.uOffset, -OTHER_EYE / 2 * 0.8 * FAR * (1 - arrived), 0.4 * FAR * (1 - arrived));
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.POINTS, 0, approach < 1 ? total : eyeCount);
-    if (approach < 1) {
-      gl.uniform1f(uniforms.uShift, OTHER_EYE);
-      gl.drawArrays(gl.POINTS, firstEyePart, eyeCount - firstEyePart);
-    }
+    gl.drawArrays(gl.POINTS, 0, total);
   }
 
   function blinkShape() {
@@ -327,7 +285,6 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
 
   function step(dt) {
     time += dt;
-    approach = Math.min(1, approach + dt / APPROACH);
     const follow = 1 - Math.exp(-dt * 5);
     look.x += (look.toX - look.x) * follow;
     look.y += (look.toY - look.y) * follow;
@@ -354,7 +311,7 @@ import { buildFace, OTHER_EYE } from './eye-face.js';
     cancelAnimationFrame(frame);
     if (lost) return;
     if (still.matches) {
-      burst = 0; open = 1; approach = 1; look.x = look.y = 0;
+      burst = 0; open = 1; look.x = look.y = 0;
       draw();
     } else if (onScreen && !document.hidden) {
       last = performance.now();
