@@ -2,6 +2,18 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v3.0.1 - 2026-12-26
+
+### Documentation
+
+- Regenerate changelog for v3.0.0
+
+
+### Features
+
+- Encrypt the name and type of shared files
+
+
 ## v3.0.0 - 2026-12-26
 
 ### Bug Fixes
