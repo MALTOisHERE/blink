@@ -1,4 +1,9 @@
-# Blink
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".docs/logo-dark.svg">
+    <img alt="Blink" src=".docs/logo-light.svg" width="180">
+  </picture>
+</h1>
 
 Share secrets that disappear. Once seen, forever gone.
 
@@ -50,12 +55,12 @@ The server gates every reveal (it decides whether to release `K2` at all), but i
 
 Same encryption model as the website - the secret is encrypted locally before anything leaves the browser - just reachable without a tab switch:
 
-- **Popup** - create a text or password-generator link from the toolbar icon
+- **Popup** - create a link from a text or a generated password, with the same options as the website: expiry, recipient email, passphrase, number of views, and an email when it's viewed
 - **Right-click menu** - select text on any page → "Send via Blink" → link copied to your clipboard
 - **Floating selection button** - a small button appears next to any text you select on a page; click it for the same one-click link
-- **Options page** - toggle the right-click menu and the floating button independently, pick a theme
+- **Settings page** - turn the right-click menu and the floating button on or off, pick the default expiry, use your own server
 
-The extension talks directly to a Blink server's API, `blink.malto.icu` by default - its options page lets you point it at a self-hosted instance instead. It needs no server-side changes and lives in its own repo, [blink-extension](https://github.com/MALTOisHERE/blink-extension), versioned separately from the web app.
+The extension talks directly to a Blink server's API, `blink.malto.icu` by default - its settings page lets you point it at a self-hosted instance instead. It needs no server-side changes and lives in its own repo, [blink-extension](https://github.com/MALTOisHERE/blink-extension), versioned separately from the web app.
 
 ## CLI
 
