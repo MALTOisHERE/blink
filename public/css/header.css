@@ -33,20 +33,11 @@
 /* ── Logo ── */
 .logo-wrap { display: flex; align-items: center; gap: 12px; }
 .logo-wrap-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-/* "by MALTO" sits tight under the right end of "Blink", a touch past the k. */
-/* The letters sit low in their line boxes: the padding centres what you see. */
-.logo-title { display: flex; flex-direction: column; align-items: flex-end; padding-bottom: 6px; }
-.logo-text { font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -.01em; color: var(--green); }
-.logo-by { margin: -1px -2px 0 0; font-size: .625rem; letter-spacing: 0; line-height: 1; color: var(--text-muted); white-space: nowrap; }
-.logo-blink-icon {
-  display: inline-block;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  background-color: var(--green);
-  -webkit-mask: url('/logo.svg') center / contain no-repeat;
-  mask: url('/logo.svg') center / contain no-repeat;
-}
+/* Two shapes laid over each other, so each takes its color from the theme. */
+.logo { position: relative; flex-shrink: 0; height: 44px; aspect-ratio: 1896 / 841; }
+.logo::before, .logo::after { content: ''; position: absolute; inset: 0; }
+.logo::before { background: var(--text);  -webkit-mask: url('/logo-letters.svg') center / contain no-repeat; mask: url('/logo-letters.svg') center / contain no-repeat; }
+.logo::after  { background: var(--green); -webkit-mask: url('/logo-accent.svg') center / contain no-repeat;  mask: url('/logo-accent.svg') center / contain no-repeat; }
 .logo-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
 
 /* ── Links and actions: one text size, one height ── */

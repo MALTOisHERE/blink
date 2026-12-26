@@ -268,7 +268,11 @@ blink/
 │   ├── theme-init.js      # Applies saved theme before first paint
 │   ├── theme-toggle.js    # Light/dark toggle button
 │   ├── version.js         # Shows the running app version in the footer
-│   ├── logo.svg           # Header and footer logo, used as a CSS mask
+│   ├── logo-letters.svg / logo-accent.svg  # Header logo, two CSS masks so each part follows the theme
+│   ├── logo.svg           # Footer logo, used as a CSS mask
+│   ├── logo-intro.js      # The header logo's animation, on arrival and when the header moves
+│   ├── favicon.svg        # Browser tab icon
+│   ├── icons/             # Icons of the installed app
 │   ├── manifest.json      # PWA manifest
 │   └── sw.js / register-sw.js  # Offline-capable service worker
 ├── .github/workflows/
@@ -285,7 +289,7 @@ blink/
 └── .env.example
 ```
 
-The header and footer logo is `public/logo.svg`. The favicon, the PWA icon and the link preview image are not in this repo: they load from `https://assets.malto.icu/malto.svg`. If you self-host, replace `public/logo.svg` and swap that URL in `public/*.html` and `public/manifest.json` for your own.
+To use your own branding when you self-host, replace `logo-letters.svg` and `logo-accent.svg` (header), `logo.svg` (footer), `favicon.svg` and `icons/` in `public/`. The link preview image is not in this repo: it loads from `https://assets.malto.icu/malto.svg`, so swap that URL in `public/*.html` for your own.
 
 ## License
 
