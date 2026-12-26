@@ -7,7 +7,7 @@ Both encryption and decryption happen entirely in the browser via the Web Crypto
 ## Docs
 
 - [README](https://raw.githubusercontent.com/MALTOisHERE/blink/main/README.md): Full project docs - how it works, key architecture (K1-K4), features, self-hosting, environment variables, security model
-- [About / FAQ](https://blink.malto.icu/about.html): How it works and frequently asked questions, in plain language for end users
+- [About / FAQ](https://blink.malto.icu/about): How it works and frequently asked questions, in plain language for end users
 - [Repository](https://github.com/MALTOisHERE/blink): Source code (AGPL-3.0)
 
 ## API

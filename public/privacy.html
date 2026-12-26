@@ -9,6 +9,7 @@
   <meta property="og:description" content="What Blink's website and browser extension do and don't collect, why, and for how long.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{SITE}}/privacy">
+  <link rel="canonical" href="{{SITE}}/privacy">
   <meta property="og:image" content="{{SITE}}/icons/link-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -21,6 +22,17 @@
   <meta name="theme-color" content="#61cf5a">
   <link rel="stylesheet" href="/style.css">
   <script src="/theme-init.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "{{SITE}}/privacy#webpage",
+    "url": "{{SITE}}/privacy",
+    "name": "Blink: Privacy Policy",
+    "description": "What Blink's website and browser extension do and don't collect, why, and for how long.",
+    "isPartOf": { "@id": "{{SITE}}/#website" }
+  }
+  </script>
 </head>
 <body>
   <div class="app">

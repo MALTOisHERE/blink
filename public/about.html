@@ -9,6 +9,7 @@
   <meta property="og:description" content="Four-factor key splitting, E2E encryption, view-once links. Learn how Blink keeps your secrets truly private.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{SITE}}/about">
+  <link rel="canonical" href="{{SITE}}/about">
   <meta property="og:image" content="{{SITE}}/icons/link-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -22,6 +23,17 @@
   <meta name="theme-color" content="#61cf5a">
   <link rel="stylesheet" href="/style.css">
   <script src="/theme-init.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": "{{SITE}}/about#webpage",
+    "url": "{{SITE}}/about",
+    "name": "Blink: How It Works",
+    "description": "Learn how Blink uses four-factor key splitting and end-to-end encryption to share view-once secrets that permanently self-destruct.",
+    "isPartOf": { "@id": "{{SITE}}/#website" }
+  }
+  </script>
 </head>
 <body>
   <div class="app">
@@ -383,7 +395,7 @@
               Is Blink open source?
               <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="faq-a"><div>Yes. The full source code is on <a href="https://github.com/MALTOisHERE/blink" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a> under the AGPL-3.0 license, so anyone can audit the encryption instead of taking our word for it. You can also self-host Blink on your own server for free - pull the published Docker image and point the browser extension or the <a href="/cli" class="footer-link">CLI</a> at it instead of blink.malto.icu. See the <a href="https://github.com/MALTOisHERE/blink#self-hosting" target="_blank" rel="noopener noreferrer" class="footer-link">README</a> for the setup guide.</div></div>
+            <div class="faq-a"><div>Yes. The full source code is on <a href="https://github.com/MALTOisHERE/blink" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a> under the AGPL-3.0 license, so anyone can audit the encryption instead of taking our word for it. You can also self-host Blink on your own server for free - pull the published Docker image and point the browser extension or the <a href="/cli" class="footer-link">CLI</a> at it instead of blink.malto.icu. See the <a href="https://github.com/MALTOisHERE/blink#self-hosting" target="_blank" rel="noopener noreferrer" class="footer-link">README</a> for the setup guide. Found a security issue? See our <a href="https://github.com/MALTOisHERE/blink/security/policy" target="_blank" rel="noopener noreferrer" class="footer-link">responsible disclosure policy</a>.</div></div>
           </div>
 
         </div>
