@@ -131,7 +131,7 @@
 .browser-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-hi); }
 .browser-bar span { flex: 1; margin: 0 10px; padding: 5px 14px; border-radius: var(--radius-pill); background: var(--surface-3); font-size: var(--text-fine); text-align: center; color: var(--text-muted); }
-.browser-bar svg { width: 20px; height: 20px; color: var(--green); }
+.browser-bar img { width: 20px; height: 20px; }
 .browser-page { padding: 32px 32px 28px; color: var(--text-muted); }
 .browser-title { display: block; margin-bottom: 8px; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
 .browser-line { margin: 44px 0 52px; }
@@ -151,36 +151,35 @@
    (src/content.js in the blink-extension repo). */
 .bubble {
   position: absolute;
-  left: calc(100% - 30px);
+  left: calc(100% - 34px);
   bottom: calc(100% + 8px);
   display: flex;
   align-items: center;
-  gap: 7px;
-  width: 30px;
-  height: 30px;
-  padding-left: 5.5px;
+  gap: 8px;
+  width: 34px;
+  height: 34px;
+  padding-left: 6px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.16);
   border-radius: var(--radius-pill);
-  background: #161616;
-  box-shadow: 0 4px 16px rgba(0,0,0,.35);
-  font: 600 12px/1 var(--font);
+  background: #111;
+  box-shadow: 0 6px 20px rgba(0,0,0,.28);
+  font: 400 13px/1 var(--font);
   color: #fff;
   white-space: nowrap;
-  transition: width .35s var(--ease-out), background-color .25s, opacity .15s, transform var(--spring);
+  transition: width .35s var(--ease-out), padding .35s var(--ease-out), background-color .25s, opacity .15s, transform var(--spring);
 }
-.bubble-icon, .bubble-icon svg { display: block; flex-shrink: 0; width: 17px; height: 17px; }
-.bubble-icon { color: var(--accent); }
-.bubble-spin { display: none; flex-shrink: 0; width: 13px; height: 13px; margin: 0 2px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: bubbleSpin .6s linear infinite; }
-@keyframes bubbleSpin { to { transform: rotate(360deg); } }
+.bubble-icon, .bubble-icon svg { display: block; flex-shrink: 0; width: 20px; height: 20px; }
+.bubble-eye { fill: var(--accent); }
+@keyframes bubblePulse { to { opacity: .35; } }
 .bubble-busy, .bubble-done { display: none; }
 .browser:is([data-step="0"], [data-step="1"], [data-step="7"], [data-step="8"], [data-step="9"]) .bubble { opacity: 0; transform: scale(.4); }
 .browser[data-step="3"] .bubble { transform: scale(1.08); }
-.browser[data-step="4"] .bubble { width: 112px; }
-.browser[data-step="4"] .bubble-icon { display: none; }
-.browser[data-step="4"] :is(.bubble-spin, .bubble-busy) { display: block; }
-.browser:is([data-step="5"], [data-step="6"]) .bubble { width: 178px; background: #2f9e2a; }
-.browser:is([data-step="5"], [data-step="6"]) .bubble-icon { color: #fff; }
+.browser[data-step="4"] .bubble { width: 128px; padding-left: 11px; }
+.browser[data-step="4"] .bubble-icon { animation: bubblePulse .8s ease-in-out infinite alternate; }
+.browser[data-step="4"] .bubble-busy { display: block; }
+.browser:is([data-step="5"], [data-step="6"]) .bubble { width: 186px; padding-left: 11px; background: var(--accent); color: var(--on-accent); }
+.browser:is([data-step="5"], [data-step="6"]) .bubble-eye { fill: currentColor; }
 .browser:is([data-step="5"], [data-step="6"]) .bubble-done { display: block; }
 
 /* The pointer drags over the text, presses the button, then clicks into the
@@ -240,6 +239,6 @@
   .browser-pick { font-size: .9375rem; }
   /* Not enough width for the countdown. */
   .bubble-done span { display: none; }
-  .browser:is([data-step="5"], [data-step="6"]) .bubble { width: 108px; }
+  .browser:is([data-step="5"], [data-step="6"]) .bubble { width: 123px; }
   .notify-card time { display: none; }
 }
