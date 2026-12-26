@@ -1,6 +1,8 @@
 /* The parts of the logo while its intro plays (logo-intro.js). Each is the
    whole letters or accent shape, cut down to one piece of it by clip-path. */
-.logo-intro::before, .logo-intro::after { content: none; }
+.logo-intro:not(.logo-again)::before, .logo-intro:not(.logo-again)::after { content: none; }
+/* On a replay the logo is already there, and fades as the spark comes in. */
+.logo-again::before, .logo-again::after { animation: logoLeave .4s ease both; }
 .logo-part { position: absolute; inset: 0; animation: logoPop .5s cubic-bezier(.34,1.7,.64,1) both; }
 .logo-b, .logo-l, .logo-i, .logo-n, .logo-k { background: var(--text); -webkit-mask: url('/logo-letters.svg') center / contain no-repeat; mask: url('/logo-letters.svg') center / contain no-repeat; }
 .logo-eye, .logo-dot, .logo-arm, .logo-by { background: var(--green); -webkit-mask: url('/logo-accent.svg') center / contain no-repeat; mask: url('/logo-accent.svg') center / contain no-repeat; }
@@ -10,7 +12,7 @@
 .logo-i { clip-path: inset(0 44.7% 0 47%);   transform-origin: 51% 76%; animation-delay: .88s; }
 .logo-n { clip-path: inset(0 23% 0 56%);     transform-origin: 66% 76%; animation-delay: .96s; }
 .logo-k { clip-path: inset(0 0 0 78%);       transform-origin: 81% 76%; animation-delay: 1.04s; }
-.logo-eye { clip-path: inset(0 62.5% 0 0);   transform-origin: 23% 49%; animation: logoEye .5s cubic-bezier(.34,1.5,.64,1) .5s both; }
+.logo-eye { clip-path: inset(0 62.5% 0 0);   transform-origin: 23% 49%; animation: logoEye .5s cubic-bezier(.34,1.5,.64,1) .54s both; }
 .logo-dot { clip-path: inset(0 44% 70% 46%); animation: logoDrop .5s cubic-bezier(.34,1.7,.64,1) 1.05s both; }
 .logo-arm { clip-path: inset(0 0 25% 84%);   animation: logoSlide .4s var(--ease-out) 1.15s both; }
 .logo-by  { clip-path: inset(76% 0 0 40%);   animation: logoFade .4s ease 1.3s both; }
@@ -29,6 +31,7 @@
   offset-anchor: right center;
   animation: logoFly .55s cubic-bezier(.45,.05,.75,.6) both;
 }
+.logo-from-below .logo-spark { transform: scaleY(-1); }
 .logo-burst::before {
   content: '';
   position: absolute;
@@ -36,9 +39,10 @@
   border-radius: 50%;
   color: var(--accent);
   box-shadow: 0 -9px, 6.4px -6.4px, 9px 0, 6.4px 6.4px, 0 9px, -6.4px 6.4px, -9px 0, -6.4px -6.4px;
-  animation: logoBurst .5s var(--ease-out) .5s both;
+  animation: logoBurst .5s var(--ease-out) .54s both;
 }
 
+@keyframes logoLeave { to { opacity: 0; } }
 @keyframes logoPop   { from { opacity: 0; transform: translateY(35%) scale(.3); } 40% { opacity: 1; } }
 @keyframes logoEye   { from { opacity: 0; transform: scale(.5, .02); } 30% { opacity: 1; } }
 @keyframes logoDrop  { from { opacity: 0; transform: translateY(-45%); } 40% { opacity: 1; } }

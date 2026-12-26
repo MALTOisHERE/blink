@@ -1,10 +1,12 @@
 // ── Logo intro ───────────────────────────────────────────────────────────────
-// Once per visit, a spark flies in, opens the eye, and the letters pop up. The
-// parts exist only while that plays; the logo itself is drawn by header.css.
+// A spark flies in, opens the eye, and the letters pop up: on the first page of
+// a visit, and faster each time the header starts or stops floating. The parts
+// exist only while that plays; the logo itself is drawn by header.css.
 // Loaded right after the header's markup, so the logo is hidden before the
 // first paint and doesn't flash. logo-intro.css owns the timing.
 (() => {
   const logo = document.querySelector('.logo');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const PARTS = ['b', 'l', 'i', 'n', 'k', 'eye', 'dot', 'arm', 'by', 'burst', 'spark'];
 
   function firstTimeThisVisit() {
@@ -23,23 +25,41 @@
     return image.decode();
   }
 
-  async function play() {
-    logo.classList.add('logo-intro');
+  let shapes = null;
+  function loadShapes() {
+    shapes ??= Promise.all([load('/logo-letters.svg'), load('/logo-accent.svg')]);
+    return shapes;
+  }
+
+  // One that is still playing moves along with the header, so it isn't restarted.
+  let playing = false;
+
+  async function play(speed, ...classes) {
+    if (playing || still.matches) return;
+    playing = true;
+    logo.classList.add('logo-intro', ...classes);
     try {
-      await Promise.all([load('/logo-letters.svg'), load('/logo-accent.svg')]);
+      await loadShapes();
       logo.append(...PARTS.map(name => {
         const part = document.createElement('i');
         part.className = `logo-part logo-${name}`;
         return part;
       }));
-      await Promise.all(logo.getAnimations({ subtree: true }).map(animation => animation.finished));
+      const animations = logo.getAnimations({ subtree: true });
+      for (const animation of animations) animation.playbackRate = speed;
+      await Promise.all(animations.map(animation => animation.finished));
+    } catch {
+      // The finished logo shows either way.
     } finally {
       logo.replaceChildren();
-      logo.classList.remove('logo-intro');
+      logo.className = 'logo';
+      playing = false;
     }
   }
 
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && firstTimeThisVisit()) {
-    play().catch(() => {}); // The finished logo is showing either way.
-  }
+  document.querySelector('.header').addEventListener('header-moved', e => {
+    // The spark comes from where the header is heading away from.
+    play(1.5, 'logo-again', e.detail.floating ? 'logo-from-above' : 'logo-from-below');
+  });
+  if (!still.matches && firstTimeThisVisit()) play(1);
 })();

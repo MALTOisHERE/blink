@@ -204,14 +204,22 @@ describe('In the browser', { skip: !CHROME && !process.env.CI && 'Chrome not fou
     await page.waitForSelector('#result', { hidden: true });
   });
 
-  test('the logo intro plays once per visit, and never with reduced motion', async () => {
+  test('the logo intro plays on arrival and when the header moves, never with reduced motion', async () => {
     const page = await open(site);
     assert.equal(await page.$('.logo-intro'), null, 'reduced motion');
 
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await page.goto(site);
-    await page.waitForSelector('.logo-spark');
-    await page.waitForFunction(() => document.querySelector('.logo').outerHTML === '<span class="logo" role="img" aria-label="Blink by MALTO"></span>');
+    const playsAndEnds = async () => {
+      await page.waitForSelector('.logo-spark');
+      await page.waitForFunction(() => document.querySelector('.logo').outerHTML === '<span class="logo" role="img" aria-label="Blink by MALTO"></span>');
+    };
+    await playsAndEnds();
+    await page.waitForSelector('.header-animated');
+    for (const top of [400, 0]) {
+      await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await playsAndEnds();
+    }
 
     await page.goto(`${site}/about`);
     assert.equal(await page.$('.logo-intro'), null, 'second page');

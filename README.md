@@ -270,7 +270,7 @@ blink/
 │   ├── version.js         # Shows the running app version in the footer
 │   ├── logo-letters.svg / logo-accent.svg  # Header logo, two CSS masks so each part follows the theme
 │   ├── logo.svg           # Footer logo, used as a CSS mask
-│   ├── logo-intro.js      # The header logo's opening animation, once per visit
+│   ├── logo-intro.js      # The header logo's animation, on arrival and when the header moves
 │   ├── favicon.svg        # Browser tab icon
 │   ├── icons/             # Icons of the installed app
 │   ├── manifest.json      # PWA manifest

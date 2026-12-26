@@ -6,16 +6,19 @@
 // in its final shape for the first paint.
 (() => {
   const header = document.querySelector('.header');
+  let settled = false;
   const update = () => {
     // Asks where the header is, since the banner above it can be dismissed.
-    header.classList.toggle('header-floating', window.scrollY > 8 && header.getBoundingClientRect().top <= 0);
+    const floating = window.scrollY > 8 && header.getBoundingClientRect().top <= 0;
+    if (floating === header.classList.contains('header-floating')) return;
+    header.classList.toggle('header-floating', floating);
+    if (settled) header.dispatchEvent(new CustomEvent('header-moved', { detail: { floating } }));
   };
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   // Restoring scroll only fires a scroll event one frame later, so check every
   // frame until the page has loaded. Animate from then on: only changes the
   // visitor makes, never the browser's own.
-  let settled = false;
   (function settle() {
     update();
     if (settled) header.classList.add('header-animated');
