@@ -230,11 +230,23 @@
   gl.enableVertexAttribArray(birthAt);
   gl.vertexAttribPointer(birthAt, 1, gl.FLOAT, false, 0, 0);
 
+  // Assembling from scattered characters is for the first time in a visit, like
+  // the logo's intro. After that, or if storage is blocked, the eye is just there.
+  function firstTimeThisVisit() {
+    try {
+      if (sessionStorage.getItem('blinkEyeIntro')) return false;
+      sessionStorage.setItem('blinkEyeIntro', '1');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // ── State ──────────────────────────────────────────────────────────────────
   const look = { x: 0, y: 0, toX: 0, toY: 0 };
   let time = 0, last = 0, frame = 0;
   let open = 1, blinkAt = 2.5;
-  let burst = still.matches ? 0 : 1, sealed = false; // starts scattered, then assembles
+  let burst = !still.matches && firstTimeThisVisit() ? 1 : 0, sealed = false; // 1 is scattered, 0 assembled
   let pupil = 0.24, excited = 0, nextStream = 0;
   let onScreen = true, lost = false;
 
