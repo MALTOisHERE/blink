@@ -46,9 +46,18 @@ describe('Images', () => {
     }
   });
 
-  test('emails show the logo of this server', async () => {
+  test('emails show the logos of this server', async () => {
     await request(app).post('/api/secret').send({ ...makePayload().payload, recipientEmail: 'a@example.com' }).expect(201);
-    await assertIsImage(emails[0].match(/<img src="(.*?)"/)[1]);
+    const logos = [...emails[0].matchAll(/<img src="(.*?)"/g)].map(m => m[1]);
+    assert.equal(logos.length, 2);
+    for (const url of logos) await assertIsImage(url);
+  });
+
+  test('emails link to pages this server has', async () => {
+    await request(app).post('/api/secret').send({ ...makePayload().payload, recipientEmail: 'a@example.com' }).expect(201);
+    const pages = [...emails.at(-1).matchAll(/href="(.*?)"/g)].map(m => m[1]).filter(url => url.startsWith(`${ORIGIN}/`));
+    assert.ok(pages.length > 0);
+    for (const url of pages) await request(app).get(url.slice(ORIGIN.length)).expect(200);
   });
 
   test('nothing in public/ loads an image from another host', () => {
