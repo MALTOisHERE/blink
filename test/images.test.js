@@ -51,6 +51,13 @@ describe('Images', () => {
     await assertIsImage(emails[0].match(/<img src="(.*?)"/)[1]);
   });
 
+  test('emails link to pages this server has', async () => {
+    await request(app).post('/api/secret').send({ ...makePayload().payload, recipientEmail: 'a@example.com' }).expect(201);
+    const pages = [...emails.at(-1).matchAll(/href="(.*?)"/g)].map(m => m[1]).filter(url => url.startsWith(`${ORIGIN}/`));
+    assert.ok(pages.length > 0);
+    for (const url of pages) await request(app).get(url.slice(ORIGIN.length)).expect(200);
+  });
+
   test('nothing in public/ loads an image from another host', () => {
     const files = fs.readdirSync(PUBLIC, { recursive: true }).filter(f => /\.(html|css|js|json)$/.test(f) && !f.includes('changelog-data'));
     assert.ok(files.length > 20);
