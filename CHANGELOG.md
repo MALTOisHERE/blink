@@ -2,6 +2,29 @@
 
 All notable changes to Blink, generated automatically from commit history on every release.
 
+## v3.0.5 - 2026-12-31
+
+### Documentation
+
+- Regenerate changelog for v3.0.4
+
+
+### Features
+
+- A grey logo at the top of the email footer
+
+- A footer for emails, with links
+
+
+### Maintenance
+
+- Show the end of a link as ...d3cca427 in emails
+
+- Line the email footer up with the card
+
+- Wait for the app before stopping it during startup
+
+
 ## v3.0.4 - 2026-12-26
 
 ### Documentation
