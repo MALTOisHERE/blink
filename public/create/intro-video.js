@@ -19,7 +19,7 @@ onBackdropClick(introVideoOverlay, closeIntroVideo);
 if (!localStorage.getItem(INTRO_VIDEO_SEEN_KEY)) {
   localStorage.setItem(INTRO_VIDEO_SEEN_KEY, '1');
   setTimeout(() => {
-    introVideoIframe.src = 'https://www.youtube-nocookie.com/embed/ZAFwWRxTtjs?autoplay=1&mute=1';
+    introVideoIframe.src = 'https://www.youtube-nocookie.com/embed/ZY5HISlwovI?autoplay=1&mute=1';
     openModal(introVideoOverlay);
   }, 1200);
 }
